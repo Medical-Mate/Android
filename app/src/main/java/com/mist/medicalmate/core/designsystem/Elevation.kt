@@ -114,6 +114,13 @@ object MedicalMateEffects {
 
     val floatTight: Shadow = Shadow(radius = 3.dp, color = Color(0x0F1B255A), offset = DpOffset(0.dp, 1.dp))
 
+    /** `Elevation/Sheet` 넓은 겹. 위로 4 · blur 24 · `#1B255A` 10%. 홈의 흰 시트가 배너 위로 올라온다. */
+    val sheetWide: Shadow =
+        Shadow(radius = 24.dp, color = ShadowTint.copy(alpha = 0.10f), offset = DpOffset(0.dp, (-4).dp))
+
+    /** `Elevation/Sheet` 좁은 겹. 제자리 blur 2 · 5%. */
+    val sheetTight: Shadow = Shadow(radius = 2.dp, color = ShadowTint.copy(alpha = 0.05f))
+
     /** `Elevation/Card`의 두 겹. 내보내기 미리보기의 축소 카드(`Card Thumbnail / Long Image`)가 쓴다. */
     val cardWide: Shadow = Shadow(radius = 10.dp, color = Color(0x141B255A), offset = DpOffset(0.dp, 3.dp))
 

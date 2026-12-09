@@ -1,38 +1,22 @@
 package com.mist.medicalmate.card.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.mist.medicalmate.core.designsystem.MedicalMateIcons
-import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
-import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBadge
-import com.mist.medicalmate.core.designsystem.component.MedicalMateCheckbox
+import com.mist.medicalmate.core.designsystem.component.MedicalMateListRow
+import com.mist.medicalmate.core.designsystem.component.MedicalMateListRowSummaryTone
+import com.mist.medicalmate.core.designsystem.component.MedicalMateListRowType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
-import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 import com.mist.medicalmate.core.voice.rememberVoiceLazyListState
 import com.mist.medicalmate.core.voice.voicePanelInset
 
@@ -133,126 +117,28 @@ private fun GroupHeader(
 }
 
 /**
- * 기록 한 줄.
+ * 기록 한 줄. DS `List Row`(`335:1114`)의 `Type=Badge`다.
  *
- * `MedicalMateListRow`를 쓰지 않는다. 그 컴포넌트는 제목과 메타 한 줄까지인데 이 화면은
- * 메타가 두 줄이고 작성 중일 때 이어서 하라는 줄이 하나 더 붙는다. 대신 마스터
- * `List Row`(`335:1114`)의 겉모양을 여기서 그린다 — 면 · 반경 16 · 좌 18 우 14 · 위아래
- * 16 · `Elevation/Card`다.
+ * 1j-1 · 1j-4는 `Show Summary`로 셋째 줄을 켠다 — 카드 요약이나 들은 내용은 `fg/subtle`,
+ * 이어서 하라는 줄은 `fg/warning`이다. 둘이 한 줄에 함께 오는 기록은 없다.
  *
- * **`MedicalMateCard`로 짜지 않는다**(#229). 그 컴포넌트는 최소 높이 116과 안쪽 여백 20을
- * 강제한다. 시안의 줄은 104이고 편집에서는 80이라, 카드로 두면 글이 끝난 아래에 빈 자리가
- * 남아 한 줄이 빠진 것처럼 보인다.
- *
- * [selected]가 null이 아니면 편집 중이다. 왼쪽에 체크가 붙고 아래 줄이 하나로 줄어든다.
- * 시안이 편집에서 줄 높이를 104에서 80으로 낮췄다. 고르는 동안에는 어느 기록인지만
- * 알아보면 되고, 목록이 짧아야 한 번에 더 많이 보인다.
- *
- * 고른 줄은 테두리로 알린다. 체크 표시 하나만으로는 목록을 훑을 때 눈에 들어오지 않는다.
+ * [selected]가 null이 아니면 편집 중이다(`Show Select`). 왼쪽에 체크가 붙고 셋째 줄을 감춘다.
+ * 시안이 편집에서 줄 높이를 104에서 80으로 낮춘 것이 이 한 줄만큼이다. 고르는 동안에는 어느
+ * 기록인지만 알아보면 되고, 목록이 짧아야 한 번에 더 많이 보인다.
  */
 @Composable
 private fun RecordRow(item: RecordItem, selected: Boolean?, onClick: () -> Unit) {
-    val editing = selected != null
-    Box(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .medicalMateCardShadow(MedicalMateRadius.md)
-            .background(color = MedicalMateTheme.colors.bgSurface, shape = MedicalMateRadius.md)
-            .let { base ->
-                if (selected == true) {
-                    base.border(
-                        width = SelectedBorderWidth,
-                        color = MedicalMateTheme.colors.bgPrimarySubtle,
-                        shape = MedicalMateRadius.md,
-                    )
-                } else {
-                    base
-                }
-            }
-            .clip(MedicalMateRadius.md)
-            .clickable(onClick = onClick)
-            .padding(
-                start = MedicalMateSpace.insetCard,
-                end = MedicalMateSpace.s14,
-                top = MedicalMateSpace.s16,
-                bottom = MedicalMateSpace.s16,
-            ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (editing) {
-                MedicalMateCheckbox(
-                    checked = selected == true,
-                    onCheckedChange = { onClick() },
-                    label = null,
-                    modifier = Modifier.padding(end = MedicalMateSpace.s4),
-                )
-            }
-            RowText(item = item, editing = editing, modifier = Modifier.weight(1f))
-            // 편집에서는 이동 표시를 빼고 체크만 둔다. 누르면 고르는 것이지 들어가는 것이
-            // 아니다.
-            if (!editing) {
-                Icon(
-                    painter = painterResource(MedicalMateIcons.ChevronRight),
-                    contentDescription = null,
-                    tint = MedicalMateTheme.colors.fgMuted,
-                )
-            }
-        }
-    }
+    val summary = if (selected != null) null else item.resumeLabel ?: item.detail
+    MedicalMateListRow(
+        title = item.title,
+        meta = item.meta,
+        badge = recordStatusLabel(item.status),
+        badgeTone = recordStatusTone(item.status),
+        type = MedicalMateListRowType.BADGE,
+        summary = summary,
+        summaryTone =
+        if (item.resumeLabel != null) MedicalMateListRowSummaryTone.WARNING else MedicalMateListRowSummaryTone.DEFAULT,
+        selected = selected,
+        onClick = onClick,
+    )
 }
-
-/**
- * 줄의 글자 묶음.
- *
- * 편집에서는 마지막 줄을 감춘다. 이어서 하라는 안내도 들은 내용도 고르는 동안에는 할 일이
- * 아니다. 시안이 편집에서 줄 높이를 104에서 80으로 낮춘 것이 이 한 줄만큼이다.
- */
-@Composable
-private fun RowText(item: RecordItem, editing: Boolean, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4)) {
-        // 마스터의 `Title Row`가 제목과 배지를 6으로 묶는다. 목록마다 다르면 같은 칩이
-        // 화면마다 다른 거리에 선다.
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = item.title,
-                style = MedicalMateTheme.typography.headingS,
-                color = MedicalMateTheme.colors.fgDefault,
-            )
-            MedicalMateBadge(
-                label = recordStatusLabel(item.status),
-                tone = recordStatusTone(item.status),
-            )
-        }
-        Text(
-            text = item.meta,
-            style = MedicalMateTheme.typography.bodyS,
-            color = MedicalMateTheme.colors.fgSubtle,
-        )
-        if (editing) return@Column
-        item.detail?.let {
-            Text(
-                text = it,
-                style = MedicalMateTheme.typography.bodyS,
-                color = MedicalMateTheme.colors.fgSubtle,
-            )
-        }
-        item.resumeLabel?.let {
-            Text(
-                text = it,
-                style = MedicalMateTheme.typography.bodyS,
-                color = MedicalMateTheme.colors.fgWarning,
-            )
-        }
-    }
-}
-
-/** 고른 줄의 테두리. 브리핑 카드 편집(1e-1-E)이 카드를 두르는 것과 같은 굵기다. */
-private val SelectedBorderWidth = 1.5.dp

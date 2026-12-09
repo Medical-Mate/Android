@@ -1,5 +1,6 @@
 package com.mist.medicalmate.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -18,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -182,10 +185,24 @@ enum class MedicalMateListRowType {
 }
 
 /**
- * DESIGN.md의 `List Row`.
+ * `List Row`의 `Show Summary` 줄 색. 마스터의 `Summary`는 `Body/S` 한 줄이다.
  *
- * 제목과 메타를 2단으로 둔다. chevron은 들어갈 상세가 있을 때만 붙인다. 눌러도 아무 일이
- * 없는데 chevron이 있으면 사용자가 눌러본다.
+ * [WARNING]은 1j-1의 "이어서 정리하기"처럼 할 일이 남은 줄에 쓴다(`fg/warning`).
+ */
+enum class MedicalMateListRowSummaryTone {
+    DEFAULT,
+    WARNING,
+}
+
+/**
+ * DESIGN.md의 `List Row`(`335:1114`).
+ *
+ * 면 · 반경 16 · `Elevation/Card`에 여백 위아래 16 · 왼쪽 16 · 오른쪽 14다(D02). 제목과 메타를
+ * 2단으로 두고, [summary]가 있으면 셋째 줄(`Show Summary`)을 붙인다 — 1j-1 · 1j-4가 104 높이로
+ * 그리는 줄이다.
+ *
+ * chevron은 들어갈 상세가 있을 때만 붙인다. 눌러도 아무 일이 없는데 chevron이 있으면 사용자가
+ * 눌러본다.
  *
  * **[badge]는 제목 바로 옆에 붙는다**(#227). 마스터의 `Title Row`가 제목과 배지를 간격 6으로
  * 한 줄에 묶는다. 오른쪽 끝에 두면 chevron과 나란히 서서 누르는 것으로 보이고, 제목이 길어질
@@ -196,6 +213,10 @@ enum class MedicalMateListRowType {
  *
  * [badgeTone]은 배지가 무엇을 뜻하는지에 따라 고른다. 완료는 Success, 남은 일수처럼
  * 브랜드 정보는 Brand다. 기본은 중립이다.
+ *
+ * [selected]가 null이 아니면 `Show Select`다(1j-1-D · 1j-4-D). 왼쪽에 체크 상자가 서고 chevron이
+ * 빠지며, 줄 전체가 체크를 바꾼다. 고른 줄은 `bg/primary-subtle` 1.5 테두리로 두른다 — 체크
+ * 표시 하나만으로는 목록을 훑을 때 눈에 들어오지 않는다. 이때 [onClick]이 고르고 푸는 일을 한다.
  */
 @Composable
 fun MedicalMateListRow(
@@ -205,6 +226,9 @@ fun MedicalMateListRow(
     badge: String? = null,
     badgeTone: MedicalMateBadgeTone = MedicalMateBadgeTone.NEUTRAL,
     type: MedicalMateListRowType = MedicalMateListRowType.DEFAULT,
+    summary: String? = null,
+    summaryTone: MedicalMateListRowSummaryTone = MedicalMateListRowSummaryTone.DEFAULT,
+    selected: Boolean? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = MedicalMateTheme.colors
@@ -216,40 +240,26 @@ fun MedicalMateListRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = RowHeightLg)
-                .padding(start = RowStartPadding, end = RowEndPadding),
+                .padding(
+                    start = MedicalMateSpace.insetCard,
+                    end = RowEndPadding,
+                    top = MedicalMateSpace.s16,
+                    bottom = MedicalMateSpace.s16,
+                ),
             horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
+            if (selected != null) MedicalMateCheckboxBox(checked = selected)
+            ListRowText(
+                title = title,
+                meta = meta,
+                badge = badge.takeIf { type == MedicalMateListRowType.BADGE },
+                badgeTone = badgeTone,
+                summary = summary,
+                summaryTone = summaryTone,
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // 마스터가 `Heading/S`다. `Body/L`은 같은 17이지만 Regular라 제목이 메타와
-                    // 같은 무게로 읽힌다.
-                    // 제목은 한 줄까지이고 넘치면 줄인다(#294). 배지는 늘 제 크기로 제목 바로 옆에 선다 —
-                    // 제목이 폭을 먼저 가져가면 긴 병원 이름에 배지가 눌려 글자가 꺾였다. `fill = false`라
-                    // 짧은 제목은 제 폭만 쓰고 배지가 바로 붙는다.
-                    Text(
-                        text = title,
-                        style = typography.headingS,
-                        color = colors.fgDefault,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (type == MedicalMateListRowType.BADGE && badge != null) {
-                        MedicalMateBadge(label = badge, tone = badgeTone)
-                    }
-                }
-                meta?.let {
-                    Text(text = it, style = typography.bodyS, color = colors.fgSubtle)
-                }
-            }
-            if (type != MedicalMateListRowType.PLAIN && onClick != null) {
+            )
+            if (selected == null && type != MedicalMateListRowType.PLAIN && onClick != null) {
                 Icon(
                     painter = painterResource(MedicalMateIcons.ChevronRight),
                     contentDescription = null,
@@ -260,36 +270,114 @@ fun MedicalMateListRow(
         }
     }
 
-    RowSurface(onClick = onClick, modifier = modifier, content = row)
+    RowSurface(onClick = onClick, selected = selected, modifier = modifier, content = row)
+}
+
+/** `List Row`의 글 묶음 — `Title Row`(제목 · 배지 6) · `Meta` · `Summary`를 4 간격으로 쌓는다. */
+@Composable
+private fun ListRowText(
+    title: String,
+    meta: String?,
+    badge: String?,
+    badgeTone: MedicalMateBadgeTone,
+    summary: String?,
+    summaryTone: MedicalMateListRowSummaryTone,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MedicalMateTheme.colors
+    val typography = MedicalMateTheme.typography
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // 마스터가 `Heading/S`다. `Body/L`은 같은 17이지만 Regular라 제목이 메타와
+            // 같은 무게로 읽힌다.
+            // 제목은 한 줄까지이고 넘치면 줄인다(#294). 배지는 늘 제 크기로 제목 바로 옆에 선다 —
+            // 제목이 폭을 먼저 가져가면 긴 병원 이름에 배지가 눌려 글자가 꺾였다. `fill = false`라
+            // 짧은 제목은 제 폭만 쓰고 배지가 바로 붙는다.
+            Text(
+                text = title,
+                style = typography.headingS,
+                color = colors.fgDefault,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (badge != null) {
+                MedicalMateBadge(label = badge, tone = badgeTone)
+            }
+        }
+        meta?.let {
+            Text(text = it, style = typography.bodyS, color = colors.fgSubtle)
+        }
+        summary?.let {
+            Text(
+                text = it,
+                style = typography.bodyS,
+                color =
+                when (summaryTone) {
+                    MedicalMateListRowSummaryTone.DEFAULT -> colors.fgSubtle
+                    MedicalMateListRowSummaryTone.WARNING -> colors.fgWarning
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 /** 줄의 면. 마스터가 카드 모양으로 띄운다 — 반경 16에 `Elevation/Card`다. */
 @Composable
-private fun RowSurface(onClick: (() -> Unit)?, modifier: Modifier, content: @Composable () -> Unit) {
+private fun RowSurface(
+    onClick: (() -> Unit)?,
+    selected: Boolean?,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
     val colors = MedicalMateTheme.colors
     val shape = MedicalMateRadius.md
     val surface =
         modifier
             .fillMaxWidth()
             .medicalMateCardShadow(shape)
+    val border = if (selected == true) BorderStroke(SelectedBorderWidth, colors.bgPrimarySubtle) else null
 
-    if (onClick == null) {
-        Surface(
-            color = colors.bgSurface,
-            contentColor = colors.fgDefault,
-            shape = shape,
-            modifier = surface,
-            content = content,
-        )
-    } else {
-        Surface(
-            onClick = onClick,
-            color = colors.bgSurface,
-            contentColor = colors.fgDefault,
-            shape = shape,
-            modifier = surface,
-            content = content,
-        )
+    when {
+        selected != null ->
+            Surface(
+                color = colors.bgSurface,
+                contentColor = colors.fgDefault,
+                shape = shape,
+                border = border,
+                modifier =
+                surface
+                    .clip(shape)
+                    .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick?.invoke() }),
+                content = content,
+            )
+
+        onClick == null ->
+            Surface(
+                color = colors.bgSurface,
+                contentColor = colors.fgDefault,
+                shape = shape,
+                modifier = surface,
+                content = content,
+            )
+
+        else ->
+            Surface(
+                onClick = onClick,
+                color = colors.bgSurface,
+                contentColor = colors.fgDefault,
+                shape = shape,
+                modifier = surface,
+                content = content,
+            )
     }
 }
 
@@ -435,10 +523,11 @@ private val RowHeightSm = 54.dp
 /** 문서의 List Row 높이. */
 private val RowHeightLg = 79.dp
 
-/** 마스터 `List Row`의 좌우 여백. 오른쪽 끝의 chevron·배지가 제 여백을 갖고 있다. */
-private val RowStartPadding = 18.dp
-
+/** 마스터 `List Row`의 오른쪽 여백 14. 오른쪽 끝 chevron 자리라 카드 안쪽 16보다 좁다(D02). */
 private val RowEndPadding = 14.dp
+
+/** 고른 줄의 테두리. 마스터 `List Row`(`Show Select`)의 선 1.5 `bg/primary-subtle`이다. */
+private val SelectedBorderWidth = 1.5.dp
 
 /** 문서의 컴포넌트 규격이 고정한 key 열 폭. 값 열이 세로로 정렬되게 만든다. */
 private val KeyColumnWidth = 72.dp

@@ -97,7 +97,7 @@ internal val INTAKE_DONE_SUGGESTIONS =
         VoiceSuggestion(
             R.string.voice_suggest_done_hospital,
             R.string.voice_suggest_done_hospital_do,
-            MedicalMateIcons.Hospital,
+            MedicalMateIcons.LocationPin,
         ),
     )
 

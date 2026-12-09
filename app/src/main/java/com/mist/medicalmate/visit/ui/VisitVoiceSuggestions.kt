@@ -15,12 +15,12 @@ internal val HOSPITAL_PICK_SUGGESTIONS =
         VoiceSuggestion(
             R.string.voice_suggest_pick_ordinal,
             R.string.voice_suggest_pick_ordinal_do,
-            MedicalMateIcons.Hospital,
+            MedicalMateIcons.LocationPin,
         ),
         VoiceSuggestion(
             R.string.voice_suggest_pick_area,
             R.string.voice_suggest_pick_area_do,
-            MedicalMateIcons.Hospital,
+            MedicalMateIcons.LocationPin,
         ),
         VoiceSuggestion(
             R.string.voice_suggest_pick_search,
