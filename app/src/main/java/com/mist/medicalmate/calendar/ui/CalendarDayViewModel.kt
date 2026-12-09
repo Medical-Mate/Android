@@ -207,11 +207,13 @@ internal constructor(
      * 일정이 없으면 보낼 곳이 없다. 할 일은 일정에 매달린 값이라 그 날 일정이 없으면 화면에도
      * 할 일이 없다.
      */
-    private fun saveTodos() {
+    private fun saveTodos(onSaved: () -> Unit) {
         val state = mutableUiState.value ?: return
         val id = state.schedule?.id?.toLongOrNull() ?: return
         val todos = state.todos.map { AppointmentTodo(text = it.label, done = it.done) }
-        viewModelScope.launch { repository.update(id = id, edit = AppointmentEdit(todos = todos)) }
+        viewModelScope.launch {
+            if (repository.update(id = id, edit = AppointmentEdit(todos = todos)) is ApiResult.Success) onSaved()
+        }
     }
 
     fun onScheduleDeleteClick() {

@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
@@ -68,6 +67,7 @@ fun BriefCardScreen(
     openExport: Boolean = false,
     exportRequest: Int = 0,
     today: LocalDate = remember { LocalDate.now() },
+    retryToast: (() -> Unit)? = null,
 ) {
     val content = state as? BriefCardUiState.Content
     // 공유할 때 찍을 카드 본문(#275). 스크롤로 가려진 아래까지 한 장에 담는다.
@@ -114,6 +114,7 @@ fun BriefCardScreen(
                     callbacks = callbacks,
                     export = export,
                     toastMessage = toastMessage,
+                    retryToast = retryToast,
                     today = today,
                 )
         }
@@ -206,6 +207,7 @@ private fun ColumnScope.CardContent(
     callbacks: BriefCardCallbacks,
     export: BriefCardExport,
     toastMessage: String?,
+    retryToast: (() -> Unit)?,
     today: LocalDate,
 ) {
     val capture = export.capture
@@ -220,8 +222,8 @@ private fun ColumnScope.CardContent(
                 .padding(
                     start = MedicalMateSize.gutter,
                     end = MedicalMateSize.gutter,
-                    top = MedicalMateSpace.s12,
-                    bottom = MedicalMateSpace.s16,
+                    top = MedicalMateSize.contentTop,
+                    bottom = MedicalMateSize.contentBottom,
                 ),
             verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
         ) {
@@ -233,7 +235,7 @@ private fun ColumnScope.CardContent(
                 modifier =
                 if (state.editing) {
                     Modifier.border(
-                        width = EditingBorderWidth,
+                        width = MedicalMateSize.borderWidth2,
                         color = MedicalMateTheme.colors.borderFocus,
                         shape = MedicalMateRadius.lg,
                     )
@@ -264,7 +266,7 @@ private fun ColumnScope.CardContent(
                 onChangeClick = callbacks.onHospitalChangeClick,
             )
         }
-        BriefCardExportToast(message = toastMessage)
+        BriefCardExportToast(message = toastMessage, onRetry = retryToast)
     }
     BriefCardFooter(state = state, today = today, callbacks = callbacks)
 }
@@ -332,7 +334,6 @@ private fun FailedContent(onRetryClick: () -> Unit, modifier: Modifier = Modifie
 }
 
 /** 문서의 컴포넌트 규격이 포커스 테두리에 쓰는 두께. Figma 1e-1-E의 카드 테두리와 같다. */
-private val EditingBorderWidth = 2.dp
 
 /**
  * 접근성 이름의 질문 번호 자리.

@@ -3,12 +3,16 @@ package com.mist.medicalmate.card.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
 /** 와이어프레임 1j. 하단 탭의 기록이다. */
@@ -38,6 +42,13 @@ private fun RecordRoute(
     viewModel: RecordViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var deleteToast by remember { mutableIntStateOf(0) }
+    LaunchedEffect(deleteToast) {
+        if (deleteToast > 0) {
+            delay(3_000L)
+            deleteToast = 0
+        }
+    }
 
     LaunchedEffect(Unit) { viewModel.load() }
     // 말로 기록을 찾아 연다(#324).
@@ -55,9 +66,10 @@ private fun RecordRoute(
             onEditCancel = viewModel::onEditCancel,
             onSelectChange = viewModel::onSelectChange,
             onDeleteClick = viewModel::onDeleteClick,
-            onDeleteConfirm = viewModel::onDeleteConfirm,
+            onDeleteConfirm = { viewModel.onDeleteConfirm { deleteToast++ } },
             onDeleteDismiss = viewModel::onDeleteDismiss,
         ),
         modifier = modifier,
+        showDeletedToast = deleteToast > 0,
     )
 }

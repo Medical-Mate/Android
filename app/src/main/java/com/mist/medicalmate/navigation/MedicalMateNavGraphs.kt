@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import com.mist.medicalmate.auth.ui.SessionUiState
 import com.mist.medicalmate.auth.ui.loginDestination
 import com.mist.medicalmate.calendar.ui.CalendarDayDestination
+import com.mist.medicalmate.calendar.ui.CalendarDestination
 import com.mist.medicalmate.calendar.ui.ScheduleAddDestination
 import com.mist.medicalmate.calendar.ui.calendarDayDestination
 import com.mist.medicalmate.calendar.ui.calendarDestination
@@ -15,6 +16,7 @@ import com.mist.medicalmate.card.ui.RecordDetailDestination
 import com.mist.medicalmate.card.ui.briefCardListDestination
 import com.mist.medicalmate.card.ui.recordDestination
 import com.mist.medicalmate.card.ui.recordDetailDestination
+import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
 import com.mist.medicalmate.home.ui.HomeDestination
 import com.mist.medicalmate.intake.ui.IntakeDestination
 import com.mist.medicalmate.intake.ui.IntakeDoneDestination
@@ -82,6 +84,7 @@ internal fun NavGraphBuilder.entryDestinations(
         onFinished = {
             onOnboardingCompleted()
             navController.resetTo(HomeDestination)
+            navController.currentBackStackEntry?.savedStateHandle?.set(NavResult.REGISTRATION_COMPLETE, "complete")
         },
     )
 }
@@ -136,10 +139,13 @@ internal fun NavGraphBuilder.profileDestinations(
         onExit = { navController.popBackStack() },
     )
     healthEditDestination(
-        onSaved = { navController.popBackStack() },
+        onSaved = { navController.popWithResult(NavResult.PROFILE_SAVED to "health") },
         onExit = { navController.popBackStack() },
     )
-    reminderTimeDestination(onExit = { navController.popBackStack() })
+    reminderTimeDestination(
+        onSaved = { navController.popWithResult(NavResult.PROFILE_SAVED to "reminderTime") },
+        onExit = { navController.popBackStack() },
+    )
 }
 
 /**
@@ -191,6 +197,12 @@ internal fun NavGraphBuilder.calendarDestinations(navController: NavHostControll
             )
         },
         onExit = { navController.popBackStack() },
+        onDeleted = {
+            if (!navController.popBackStack<CalendarDestination>(inclusive = false)) {
+                navController.selectTab(MedicalMateTab.CALENDAR)
+            }
+            navController.currentBackStackEntry?.savedStateHandle?.set(NavResult.SCHEDULE_DELETED, "deleted")
+        },
     )
     scheduleAddDestination(
         // 병원 칸에 적힌 이름(예약 문자에서 읽은 것 포함)으로 검색된 채 연다(#270).
@@ -230,11 +242,11 @@ internal fun NavGraphBuilder.visitDestinations(navController: NavHostController)
     clinicConfirmFlow(navController)
     visitDetailDestination(onExit = { navController.popBackStack() })
     hospitalPickDestination(
-        // 진료 후(1m). 고른 병원 이름과 붙일 카드를 메모 화면으로 넘긴다.
+        // 진료 후(1m). 고른 병원이 있으면 이름을 메모 화면으로 넘긴다.
         onPicked = { cardId, cardTitle, visitedOn, hospital ->
             navController.navigate(
                 VisitNoteDestination(
-                    clinic = hospital.name,
+                    clinic = hospital?.name,
                     cardId = cardId,
                     cardTitle = cardTitle,
                     visitedOn = visitedOn,

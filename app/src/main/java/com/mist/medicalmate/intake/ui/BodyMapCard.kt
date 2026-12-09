@@ -78,7 +78,7 @@ private fun OrientationLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MedicalMateTheme.typography.labelS,
-        color = MedicalMateTheme.colors.fgMuted,
+        color = MedicalMateTheme.colors.fgTertiary,
         modifier =
         modifier
             .clearAndSetSemantics { }

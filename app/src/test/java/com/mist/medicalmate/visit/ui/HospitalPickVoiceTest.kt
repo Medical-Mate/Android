@@ -87,27 +87,25 @@ class HospitalPickVoiceTest {
     }
 
     @Test
-    fun `진료 전에는 카드를 만들자는 말이 버튼처럼 넘어간다`() = runTest(dispatcher) {
-        // 화면이 받지 않으면 전역 명령이 새 증상 정리를 열어 하던 흐름을 버렸다(#333). 병원은 안 골라도 된다.
+    fun `진료 전에는 카드를 만들자는 말도 선택이 필요하다`() = runTest(dispatcher) {
         val viewModel = HospitalPickViewModel(SearchRepository()).apply { load(HospitalPickPurpose.BEFORE_VISIT) }
         var submitted = false
 
         val reply = viewModel.onVoice("브리핑 카드 만들어 줘") { submitted = true }
 
-        assertTrue(submitted)
-        assertEquals(VoiceReply.Done(R.string.voice_hospital_make_card), reply)
+        assertFalse(submitted)
+        assertEquals(VoiceReply.Done(R.string.voice_hospital_none_selected), reply)
     }
 
     @Test
-    fun `진료 전에는 병원을 안 골라도 이걸로 할게가 버튼처럼 넘어간다`() = runTest(dispatcher) {
-        // 버튼이 병원 없이도 눌리는 화면이다(#336).
+    fun `진료 전에는 병원을 안 골랐으면 이걸로 할게를 처리하지 않는다`() = runTest(dispatcher) {
         val viewModel = HospitalPickViewModel(SearchRepository()).apply { load(HospitalPickPurpose.BEFORE_VISIT) }
         var submitted = false
 
         val reply = viewModel.onVoice("이걸로 할게") { submitted = it == null }
 
-        assertTrue(submitted)
-        assertEquals(VoiceReply.Done(R.string.voice_hospital_skipped), reply)
+        assertFalse(submitted)
+        assertEquals(VoiceReply.Done(R.string.voice_hospital_none_selected), reply)
     }
 
     @Test

@@ -92,16 +92,17 @@ class HospitalPickViewModelTest {
     }
 
     @Test
-    fun `0건이면 직전 결과를 남긴다`() = runTest(dispatcher) {
-        // 한글 조합 중간 상태가 0건으로 지나간다. 그대로 그리면 목록이 깜빡인다.
+    fun `서버 검색이 0건이면 결과 없음으로 전환한다`() = runTest(dispatcher) {
         val repository = FakeHospitalRepository(hospitals = SEOUL, total = 2)
         val viewModel = searched(repository)
 
         repository.hospitals = emptyList()
+        repository.total = 0
         viewModel.onQueryChange("서울ㅇ")
         advanceUntilIdle()
 
-        assertEquals(SEOUL, viewModel.uiState.value.results)
+        assertTrue(viewModel.uiState.value.results.isEmpty())
+        assertTrue(viewModel.uiState.value.canSkipAfterVisit)
     }
 
     @Test
@@ -237,12 +238,13 @@ class HospitalPickViewModelTest {
     }
 
     @Test
-    fun `진료 전에는 고르지 않아도 넘어간다`() {
+    fun `진료 전에는 선택 전 주 버튼을 끄고 건너뛰기를 제공한다`() {
         val viewModel = viewModel()
 
         viewModel.load(HospitalPickPurpose.BEFORE_VISIT)
 
-        assertTrue(viewModel.uiState.value.canSubmit)
+        assertFalse(viewModel.uiState.value.canSubmit)
+        assertTrue(viewModel.uiState.value.canSkipBeforeVisit)
     }
 
     @Test

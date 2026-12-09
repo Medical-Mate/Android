@@ -3,6 +3,9 @@ package com.mist.medicalmate.visit.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -21,6 +24,7 @@ import com.mist.medicalmate.core.voice.VoiceSave
 import com.mist.medicalmate.core.voice.VoiceTargetEffect
 import com.mist.medicalmate.core.voice.VoiceText
 import com.mist.medicalmate.core.voice.rememberVoicePrompt
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -173,7 +177,7 @@ internal fun NavGraphBuilder.clinicConfirmDestination(
 }
 
 internal fun NavGraphBuilder.hospitalPickDestination(
-    onPicked: (cardId: String?, cardTitle: String?, visitedOn: String?, hospital: Hospital) -> Unit,
+    onPicked: (cardId: String?, cardTitle: String?, visitedOn: String?, hospital: Hospital?) -> Unit,
     onCardRequested: (cardId: String?, sessionId: Long?, hospital: Hospital?) -> Unit,
     onScheduleRequested: (Hospital?) -> Unit,
     onExit: () -> Unit,
@@ -232,7 +236,7 @@ private fun HospitalPickRoute(
     visitedOn: String?,
     query: String?,
     voicePick: Boolean,
-    onPicked: (cardId: String?, cardTitle: String?, visitedOn: String?, hospital: Hospital) -> Unit,
+    onPicked: (cardId: String?, cardTitle: String?, visitedOn: String?, hospital: Hospital?) -> Unit,
     onCardRequested: (cardId: String?, sessionId: Long?, hospital: Hospital?) -> Unit,
     onScheduleRequested: (Hospital?) -> Unit,
     onExit: () -> Unit,
@@ -245,12 +249,11 @@ private fun HospitalPickRoute(
         viewModel.load(purpose, forExistingCard = cardId != null, initialQuery = query, voicePick = voicePick)
     }
 
-    // 목적마다 돌아가는 자리가 다르다. 진료 후에는 고른 병원의 id만 다음 화면으로 가고,
-    // 진료 전에는 카드가 이름과 주소를 바로 그려야 해서 병원을 그대로 넘긴다. 일정
-    // 추가는 필드에 이름만 채우고 돌아간다. 버튼과 말(#282)이 같은 길로 간다.
+    // 진료 후에는 메모, 진료 전에는 카드로 간다. 병원 없이 넘어가면 병원 데이터는 비워 둔다.
+    // 일정 추가의 병원 선택은 이름만 전달하고 기존 일정 폼으로 돌아간다.
     val submit: (Hospital?) -> Unit = { selected ->
         when (purpose) {
-            HospitalPickPurpose.AFTER_VISIT -> selected?.let { onPicked(cardId, cardTitle, visitedOn, it) }
+            HospitalPickPurpose.AFTER_VISIT -> onPicked(cardId, cardTitle, visitedOn, selected)
             HospitalPickPurpose.BEFORE_VISIT -> onCardRequested(cardId, sessionId, selected)
             HospitalPickPurpose.SCHEDULE -> onScheduleRequested(selected)
         }
@@ -283,6 +286,8 @@ private fun HospitalPickRoute(
         onQueryChange = viewModel::onQueryChange,
         onHospitalClick = viewModel::onHospitalClick,
         onSubmitClick = { submit(state.selected) },
+        onSkipClick = { submit(null) },
+        onRetry = viewModel::retrySearch,
         onBackClick = onExit,
         modifier = modifier,
     )
@@ -374,13 +379,25 @@ private fun VisitRecordRoute(
     val loaded = state is VisitRecordUiState.Content
     LaunchedEffect(loaded) { if (loaded) prompt(VoicePrompt(question = VoiceText(R.string.voice_record_ask))) }
 
+    var editToast by remember { mutableIntStateOf(0) }
+    LaunchedEffect(editToast) {
+        if (editToast > 0) {
+            delay(3_000L)
+            editToast = 0
+        }
+    }
+
     VisitRecordScreen(
         state = state,
         callbacks =
         VisitRecordCallbacks(
             onBackClick = onExit,
             onEditClick = viewModel::onEditClick,
-            onEditDoneClick = viewModel::onEditDoneClick,
+            onEditDoneClick = {
+                viewModel.onEditDoneClick(cardId = route.cardId, onFailed = { prompt(it.voicePrompt()) }) {
+                    editToast++
+                }
+            },
             onCancelClick = viewModel::onCancelClick,
             edit = viewModel.editActions,
             // 편집 중에는 하단에 저장하기가 없다. 그 자리가 삭제이고 사본을 옮기는 것은
@@ -388,10 +405,7 @@ private fun VisitRecordRoute(
             onSaveClick = save,
             onDeleteClick = viewModel::onDeleteClick,
             onDeleteDismiss = viewModel::onDeleteDismiss,
-            onDeleteConfirm = {
-                viewModel.onDeleteConfirm()
-                onDeleted()
-            },
+            onDeleteConfirm = { viewModel.onDeleteConfirm(onDeleted) },
             onRetryClick = {
                 viewModel.load(
                     clinic = route.clinic,
@@ -401,5 +415,6 @@ private fun VisitRecordRoute(
             },
         ),
         modifier = modifier,
+        showEditToast = editToast > 0,
     )
 }

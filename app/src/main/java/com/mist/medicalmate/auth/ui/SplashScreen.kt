@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -30,11 +29,12 @@ import com.mist.medicalmate.core.designsystem.MedicalMateLogo
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
+import com.mist.medicalmate.core.designsystem.MedicalMateStatusBarIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 
 /**
- * 와이어프레임 스플래시. Figma `V2 · 스플래시`(`1320:4553`). 옛 `1a-1`(`397:1179`)이
- * 삭제되고 이 프레임이 그 자리다. 내용은 그대로다.
+ * 와이어프레임 스플래시. Figma `V2 · 스플래시`(`3663:6845`).
  *
  * 저장된 토큰으로 세션을 복구하는 동안 보이는 화면이다. `auth`에 두는 이유는 이 화면이
  * 세션 복구 상태([SessionUiState.Checking])의 그림이기 때문이다. Figma는 진입 플로우의
@@ -48,6 +48,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  */
 @Composable
 fun SplashScreen(modifier: Modifier = Modifier) {
+    MedicalMateStatusBarIcons(light = true)
     Column(
         modifier =
         modifier
@@ -72,7 +73,7 @@ fun SplashScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        Box(modifier = Modifier.height(MedicalMateSize.safeBottom))
+        Box(modifier = Modifier.medicalMateBottomInset())
     }
 }
 
@@ -89,8 +90,7 @@ fun SplashScreen(modifier: Modifier = Modifier) {
  * 자간 -3%는 한글 다섯 자를 기본 자간으로 두면 워드마크가 심볼보다 넓어져 무게중심이
  * 오른쪽으로 쏠리기 때문이다.
  *
- * 크기는 마스터(심볼 36 · 워드마크 22 · 간격 10)의 1.4배다. Figma 인스턴스를 키운 값이라
- * 반올림하지 않았다.
+ * Figma의 Logo Lockup L 규격은 심볼 48dp, 워드마크 30/40, 간격 12dp다.
  *
  * **워드마크가 글꼴 배율을 따라가지 않는다.** 심볼은 `dp`라서 그대로인데 글자만 커지면
  * 락업의 비율이 깨진다. 로고는 읽는 문장이 아니라 그림이고, 락업 규정도 비율을 고정하라고
@@ -117,13 +117,11 @@ private fun MonoLightLockup() {
     }
 }
 
-/** 마스터 36의 1.4배. */
-private val LockupSymbolSize = 50.4.dp
+private val LockupSymbolSize = MedicalMateSize.controlMd
 
-/** 마스터 10의 1.4배. 심볼 높이의 약 1/4을 유지한다. */
-private val LockupGap = 14.dp
+private val LockupGap = MedicalMateSpace.s12
 
-/** 마스터 22 Bold의 1.4배. 자간 -3%는 락업 규정이다. */
+/** Logo Lockup L의 워드마크. */
 @Composable
 private fun wordmarkStyle(): TextStyle {
     val density = LocalDensity.current
@@ -136,10 +134,9 @@ private fun wordmarkStyle(): TextStyle {
     )
 }
 
-/** 마스터 22의 1.4배. `dp`로 두는 이유는 위 KDoc에 있다. */
-private val WordmarkSize = 30.8.dp
+private val WordmarkSize = 30.dp
 
-private val WordmarkLineHeight = 39.2.dp
+private val WordmarkLineHeight = 40.dp
 
 @MedicalMateScreenPreviews
 @Composable

@@ -3,6 +3,9 @@ package com.mist.medicalmate.calendar.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +23,7 @@ import com.mist.medicalmate.core.voice.VoiceWords
 import com.mist.medicalmate.core.voice.rememberVoicePrompt
 import com.mist.medicalmate.navigation.ConsumeResult
 import com.mist.medicalmate.navigation.NavResult
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
@@ -116,8 +120,7 @@ internal fun NavGraphBuilder.scheduleAddDestination(
 /**
  * 일정 추가의 진입점.
  *
- * 저장은 아직 서버로 나가지 않는다. 누르면 화면만 닫힌다. `POST /api/visits`가 붙으면
- * ViewModel이 그 호출을 맡는다.
+ * 저장과 수정은 기존 일정 API를 사용한다. 실패하면 입력값을 유지하고 다시 시도할 수 있다.
  */
 @Composable
 private fun ScheduleAddRoute(
@@ -176,11 +179,22 @@ private fun ScheduleAddRoute(
         if (state.hospitalSearch == null) prompt(VoicePrompt(question = state.nextQuestion()))
     }
 
+    var saveFailure by remember { mutableIntStateOf(0) }
+    LaunchedEffect(saveFailure) {
+        if (saveFailure > 0) {
+            delay(5_000L)
+            saveFailure = 0
+        }
+    }
     val save = {
+        saveFailure = 0
         // 일정을 잡는 순간이 진료 알림이 왜 필요한지 보이는 자리다.
         requestNotificationPermission()
-        // 결과는 막대에도 알린다(#350). 이 화면은 저장 실패를 따로 그리지 않는다.
-        viewModel.onSaveClick(onFailed = { prompt(VoiceSave.failed) }) {
+        // 화면과 음성에 실패를 함께 알린다.
+        viewModel.onSaveClick(onFailed = {
+            saveFailure++
+            prompt(VoiceSave.failed)
+        }) {
             prompt(VoiceSave.saved)
             onSaved()
         }
@@ -215,6 +229,7 @@ private fun ScheduleAddRoute(
             onSaveClick = save,
         ),
         modifier = modifier,
+        showSaveFailure = saveFailure > 0,
     )
 }
 

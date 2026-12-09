@@ -38,6 +38,7 @@ data class CalendarUiState(
     val cardSheet: DayCard? = null,
     val appointments: List<Appointment> = emptyList(),
     val cards: List<CardListItem> = emptyList(),
+    val scheduleLoadFailed: Boolean = false,
 )
 
 /**
@@ -222,9 +223,10 @@ data class DayNextEvent(
 )
 
 /** 그 날에 찍을 표시. 기록이 예정보다 앞선다. 이미 지난 일은 사실이고 예정은 계획이다. */
-internal fun CalendarUiState.markerOn(day: Int): MedicalMateDateMarker = when (day) {
-    in recordDays -> MedicalMateDateMarker.RECORD
-    in plannedDays -> MedicalMateDateMarker.PLANNED
+internal fun CalendarUiState.markerOn(day: Int): MedicalMateDateMarker = when {
+    day in recordDays && day in plannedDays -> MedicalMateDateMarker.BOTH
+    day in recordDays -> MedicalMateDateMarker.RECORD
+    day in plannedDays -> MedicalMateDateMarker.PLANNED
     else -> MedicalMateDateMarker.NONE
 }
 

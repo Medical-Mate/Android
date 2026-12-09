@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -134,20 +135,34 @@ private fun BriefCardRoute(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // 갤러리에 저장했는지 알리는 글(#306). 잠깐 띄우고 걷는다.
-    var saveResult by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(saveResult) {
-        if (saveResult != null) {
-            delay(TOAST_MS)
-            saveResult = null
+    var saveMessage by remember { mutableStateOf<Int?>(null) }
+    var failedImage by remember { mutableStateOf<ImageBitmap?>(null) }
+    var toastSequence by remember { mutableIntStateOf(0) }
+    fun showSaveResult(message: Int, retryImage: ImageBitmap? = null) {
+        saveMessage = message
+        failedImage = retryImage
+        toastSequence++
+    }
+    LaunchedEffect(toastSequence) {
+        if (saveMessage != null) {
+            delay(if (failedImage == null) 3_000L else 5_000L)
+            saveMessage = null
+            failedImage = null
         }
     }
-    val saveImage = rememberBriefCardSaver { saved -> saveResult = saved }
+    val saveImage = rememberBriefCardSaver { image, saved ->
+        if (saved) {
+            showSaveResult(R.string.brief_card_export_saved)
+        } else {
+            showSaveResult(R.string.brief_card_export_save_failed, retryImage = image)
+        }
+    }
 
     val callbacks =
         BriefCardCallbacks(
             onBackClick = exit,
             onEditClick = viewModel::onEditClick,
-            onEditDoneClick = viewModel::onEditDoneClick,
+            onEditDoneClick = { viewModel.onEditDoneClick { showSaveResult(R.string.toast_saved) } },
             onCancelClick = viewModel::onCancelClick,
             edit = viewModel.editActions,
             onDeleteClick = viewModel::onDeleteClick,
@@ -172,7 +187,14 @@ private fun BriefCardRoute(
         state = state,
         callbacks = callbacks,
         modifier = modifier,
-        toastMessage = saveResult?.let { stringResource(saveMessage(it)) },
+        toastMessage = saveMessage?.let { stringResource(it) },
+        retryToast = failedImage?.let { image ->
+            {
+                failedImage = null
+                saveMessage = null
+                saveImage(image)
+            }
+        },
         openExport = export,
         exportRequest = exportRequest,
     )
@@ -196,12 +218,6 @@ private fun BriefCardCallbacks.withSchedule(
         card?.let { routes.onRecordVisit(it.id, it.title, appointment.date, appointment.clinic ?: it.hospital?.name) }
     },
 )
-
-private fun saveMessage(saved: Boolean): Int =
-    if (saved) R.string.brief_card_export_saved else R.string.brief_card_export_save_failed
-
-/** 저장 결과를 띄워 두는 시간. */
-private const val TOAST_MS = 2_000L
 
 /**
  * 라우트가 들고 온 병원.

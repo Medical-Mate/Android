@@ -124,7 +124,7 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
      */
     fun onQueryChange(query: String) {
         searchJob?.cancel()
-        mutableUiState.update { it.copy(query = query) }
+        mutableUiState.update { it.copy(query = query, failed = false, searching = query.isNotBlank()) }
 
         val keyword = query.trim()
         if (keyword.isEmpty()) {
@@ -151,6 +151,13 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
             }
     }
 
+    /** 토스트의 다시 시도는 같은 검색어로 서버를 다시 조회한다. */
+    fun retrySearch() {
+        val query = mutableUiState.value.query
+        cache.remove(query.trim())
+        onQueryChange(query)
+    }
+
     /**
      * 답을 기다리는 동안 보이는 목록에서 먼저 좁힌다.
      *
@@ -163,7 +170,15 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
     private fun narrow(keyword: String) {
         mutableUiState.update { state ->
             val narrowed = state.results.filter { it.name.contains(keyword, ignoreCase = true) }
-            if (narrowed.isEmpty()) state else state.copy(results = narrowed, total = narrowed.size)
+            if (narrowed.isEmpty()) {
+                state
+            } else {
+                state.copy(
+                    results = narrowed,
+                    selected = state.selected?.takeIf { it in narrowed },
+                    total = narrowed.size,
+                )
+            }
         }
     }
 
@@ -180,24 +195,34 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
     /**
      * 결과를 화면에 넣는다.
      *
-     * **0건이면 직전 결과를 남긴다.** 한글은 마지막 글자가 조합되는 동안 중간 상태가 되어
-     * 한 글자마다 목록이 비었다 찼다 한다. 부위 검색과 같은 이유다.
-     *
-     * 못 닿은 것과 못 찾은 것을 가른다. 앞은 다시 시도할 일이고 뒤는 검색어를 바꿀 일이다.
+     * 0건이면 결과 없음으로 전환한다. 연결 실패라면 해당 질의에서 찾은 로컬 결과만 남긴다.
      */
     private fun apply(result: ApiResult<HospitalSearchResult>) {
         mutableUiState.update { state ->
             when (result) {
                 is ApiResult.Success ->
                     state.copy(
-                        results = result.value.hospitals.ifEmpty { state.results },
+                        results = result.value.hospitals,
                         selected = state.selected?.takeIf { it in result.value.hospitals },
                         total = result.value.total,
                         searching = false,
+                        failed = false,
                     )
 
-                is ApiResult.Rejected, is ApiResult.NetworkUnavailable ->
-                    state.copy(searching = false, failed = true)
+                is ApiResult.Rejected, is ApiResult.NetworkUnavailable -> {
+                    val query = state.query.trim()
+                    val matches = cache.values
+                        .flatMap { it.hospitals }
+                        .distinct()
+                        .filter { it.name.contains(query, ignoreCase = true) }
+                    state.copy(
+                        results = matches,
+                        selected = state.selected?.takeIf { it in matches },
+                        total = matches.size,
+                        searching = false,
+                        failed = true,
+                    )
+                }
             }
         }
     }
@@ -235,7 +260,7 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
                 val state = mutableUiState.value
                 val selected = state.selected
                 if (selected == null && state.canSubmit) {
-                    // 진료 전 · 일정 추가는 병원 없이도 버튼이 눌린다(#336). 말도 같다. 진료 후는 병원이 있어야 한다.
+                    // 일정 추가의 병원 선택 흐름에서는 기존 완료 동작을 유지한다.
                     submit(null)
                     VoiceReply.Done(R.string.voice_hospital_skipped)
                 } else if (selected == null) {
@@ -246,11 +271,13 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
                 }
             }
 
-            // 버튼과 같다(#333). 병원을 안 골랐어도 카드로 간다 — 버튼도 그렇다. 진료 전이 아니면 이 화면의 말이 아니다.
+            // 브리핑 카드 만들기 주 버튼과 같은 선택 조건을 적용한다.
             HospitalPickVoice.MakeCard -> {
                 val state = mutableUiState.value
                 if (state.purpose != HospitalPickPurpose.BEFORE_VISIT || state.forExistingCard) {
                     VoiceReply.NotMine
+                } else if (!state.canSubmit) {
+                    VoiceReply.Done(R.string.voice_hospital_none_selected)
                 } else {
                     submit(state.selected)
                     VoiceReply.Done(R.string.voice_hospital_make_card)

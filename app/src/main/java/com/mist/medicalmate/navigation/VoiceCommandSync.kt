@@ -3,7 +3,9 @@ package com.mist.medicalmate.navigation
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -103,9 +105,12 @@ internal fun VoiceCommandHost(
     }
 
     // 막대는 화면 위에 겹쳐 뜬다. 화면을 줄이지 않고 그 높이만 내려 주어 스크롤 끝에 빈자리를 붙인다(#284).
-    // Mate Card는 탭바 위 12에 뜬다(#312). 탭바가 없는 화면은 바닥 위 12다. 잰 높이에 탭바를 넣지 않는다 —
-    // 탭바 화면의 스크롤은 탭바 위에서 끝나서 그만큼 비우면 너무 많이 빈다.
-    val gap = MedicalMateSpace.s12
+    // Mate Card는 탭 바 또는 화면의 아래 안전 여백 위 16dp에 뜬다.
+    val gap = MedicalMateSpace.s16
+    val density = LocalDensity.current
+    val bottomInset = with(density) { WindowInsets.safeDrawing.getBottom(density).toDp() }
+    val extraBottom = (MedicalMateSize.safeBottom - bottomInset).coerceAtLeast(0.dp)
+    val tabHeight = MedicalMateSize.tabBarHeight - MedicalMateSize.safeBottom + extraBottom
     var panelHeight by remember { mutableIntStateOf(0) }
     val inset = with(LocalDensity.current) { if (state.panel != null) panelHeight.toDp() + gap else 0.dp }
     Box(modifier = modifier) {
@@ -122,8 +127,12 @@ internal fun VoiceCommandHost(
                     onDismiss = viewModel::dismiss,
                     modifier =
                     Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = if (entry.onTabRoot()) MedicalMateSize.tabBarHeight + gap else gap)
+                        .align(Alignment.BottomStart)
+                        .padding(
+                            start = MedicalMateSize.gutter,
+                            end = MedicalMateSize.gutter,
+                            bottom = (if (entry.onTabRoot()) tabHeight else extraBottom) + gap,
+                        )
                         .onSizeChanged { panelHeight = it.height },
                 )
             }

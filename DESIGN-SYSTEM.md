@@ -1,5 +1,7 @@
 # 진료메이트 디자인 시스템 — Claude Code 작업용 (v3.0)
 
+> **10월 디자인 시스템 기록입니다.** 신규 구현은 2026-12-09 전달본 `design.md` v5.18과 [현재 Figma 디자인 시스템](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=291-636)을 따릅니다.
+
 **기준일** 2026-10-10 · **정본** Figma `OWKWtDt8lLQLmltq0ztT5O` → 페이지 `디자인시스템 · 최종`(291:636) · 섹션 `Design System`(1864:1443)
 **값 출처** Figma 변수·스타일을 Plugin API로 직접 덤프한 값이다. 손으로 옮긴 값이 아니다.
 **짝 문서** `진료메이트-PRD.md`

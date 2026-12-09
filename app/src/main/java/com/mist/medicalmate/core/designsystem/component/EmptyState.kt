@@ -90,7 +90,7 @@ fun MedicalMateEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12, Alignment.CenterVertically),
     ) {
-        IconCircle(shown)
+        MedicalMateStatusIconBadge(shown)
         // 글 묶음은 마스터에서 한 칸이다. 원과의 간격이 12 + 4이고 제목과 설명 사이는 6이라,
         // 바깥 간격 하나로 셋을 벌리면 제목과 설명이 한 덩어리로 읽히지 않는다.
         Column(
@@ -151,7 +151,7 @@ private fun EmptyStateAction(label: String, onClick: () -> Unit) {
 
 /** 옅은 브랜드 원 안의 아이콘. 맨 아이콘만 두면 빈 화면 가운데에 획만 남는다. */
 @Composable
-private fun IconCircle(@DrawableRes icon: Int) {
+internal fun MedicalMateStatusIconBadge(@DrawableRes icon: Int) {
     Box(
         modifier =
         Modifier
@@ -166,13 +166,10 @@ private fun IconCircle(@DrawableRes icon: Int) {
             painter = painterResource(icon),
             contentDescription = null,
             tint = MedicalMateTheme.colors.fgPrimary,
-            modifier = Modifier.size(EmptyStateIconSize),
+            modifier = Modifier.size(MedicalMateSize.iconXl),
         )
     }
 }
-
-/** 빈 상태 그림은 기본 아이콘보다 크게 둔다. 화면 가운데를 채우는 유일한 요소다. */
-private val EmptyStateIconSize = 32.dp
 
 /** 아이콘을 감싸는 옅은 원. 마스터가 72이고 반경이 36이다. */
 private val EmptyStateCircleSize = 72.dp

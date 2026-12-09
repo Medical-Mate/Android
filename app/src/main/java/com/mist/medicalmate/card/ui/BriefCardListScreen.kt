@@ -1,6 +1,7 @@
 package com.mist.medicalmate.card.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,15 +14,19 @@ import androidx.compose.ui.res.stringResource
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
+import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomCtaBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDialog
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 
 /**
  * 와이어프레임 1j-4. Figma `1122:4830`.
@@ -40,34 +45,47 @@ fun BriefCardListScreen(
     state: BriefCardListUiState,
     callbacks: BriefCardListCallbacks,
     modifier: Modifier = Modifier,
+    showDeletedToast: Boolean = false,
 ) {
     val content = state as? BriefCardListUiState.Content
     val editing = content?.editing == true
 
-    Column(
-        modifier =
-        modifier
-            .fillMaxSize()
-            .background(MedicalMateTheme.colors.bgSurface),
-    ) {
-        MedicalMateNavBar(
-            title = stringResource(R.string.brief_card_list_title),
-            onLeadingClick = callbacks.onBackClick,
-            actionLabel = navActionLabel(content),
-            onActionClick = if (editing) callbacks.onEditCancel else callbacks.onEditStart,
-        )
-        when (state) {
-            BriefCardListUiState.Loading -> MedicalMateLoadingSpinner(modifier = Modifier.weight(1f))
-            BriefCardListUiState.Failed -> FailedContent(onRetryClick = callbacks.onRetryClick)
-            is BriefCardListUiState.Content ->
-                if (state.groups.isEmpty()) {
-                    EmptyContent(onStartIntakeClick = callbacks.onStartIntakeClick)
-                } else {
-                    CardGroups(state = state, callbacks = callbacks)
-                }
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier =
+            Modifier
+                .fillMaxSize()
+                .background(MedicalMateTheme.colors.bgSurface),
+        ) {
+            MedicalMateNavBar(
+                title = stringResource(R.string.brief_card_list_title),
+                onLeadingClick = callbacks.onBackClick,
+                actionLabel = navActionLabel(content),
+                onActionClick = if (editing) callbacks.onEditCancel else callbacks.onEditStart,
+            )
+            when (state) {
+                BriefCardListUiState.Loading -> MedicalMateLoadingSpinner(modifier = Modifier.weight(1f))
+                BriefCardListUiState.Failed -> FailedContent(onRetryClick = callbacks.onRetryClick)
+                is BriefCardListUiState.Content ->
+                    if (state.groups.isEmpty()) {
+                        EmptyContent(onStartIntakeClick = callbacks.onStartIntakeClick)
+                    } else {
+                        CardGroups(state = state, callbacks = callbacks)
+                    }
+            }
+            if (editing) {
+                DeleteBar(count = content?.selectedCount ?: 0, onDeleteClick = callbacks.onDeleteClick)
+            }
         }
-        if (editing) {
-            DeleteBar(count = content?.selectedCount ?: 0, onDeleteClick = callbacks.onDeleteClick)
+
+        if (showDeletedToast && !editing) {
+            MedicalMateToast(
+                message = stringResource(R.string.toast_card_deleted),
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .medicalMateBottomInset()
+                    .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                tone = MedicalMateToastTone.SUCCESS,
+            )
         }
     }
 
@@ -121,7 +139,7 @@ private fun ColumnScope.CardGroups(state: BriefCardListUiState.Content, callback
 /** 편집 중 하단. 기록 목록과 같은 자리에 같은 모양이다. */
 @Composable
 private fun DeleteBar(count: Int, onDeleteClick: () -> Unit) {
-    MedicalMateBottomCtaBar {
+    MedicalMateFooter {
         MedicalMateButton(
             label =
             if (count == 0) {

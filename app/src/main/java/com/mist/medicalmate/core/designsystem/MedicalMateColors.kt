@@ -5,7 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * DESIGN.md의 시맨틱 컬러. 2026-10-15 게시로 세 개(`bg/primary-strong` · `bg/on-dark` · `border/on-dark`)가 늘었다.
+ * 12월 9일 전달본 design.md v5.18의 시맨틱 컬러.
  *
  * Material3 `ColorScheme`에는 `bg/canvas`, `fg/subtle`, `border/subtle`, `severity/1~5`에
  * 대응하는 역할이 없어서 별도 홀더를 둔다. 매핑되는 역할은 `ColorScheme`에도 같은 값으로
@@ -33,16 +33,17 @@ data class MedicalMateColors(
     /**
      * Tooltip Bubble의 면. `bg/inverse`보다 옅다.
      *
-     * Figma가 나중에 늘린 토큰이라 처음 옮긴 40개에 없었다. 화면에 겹쳐 뜨는 짧은
-     * 설명이라 Toast만큼 무겁지 않게 둔 것으로 보인다.
+     * 툴팁과 토스트에 함께 쓴다.
      */
     val bgInverseSoft: Color,
-    /** Overlay Scrim. 컴포넌트에서 opacity 50%를 적용한다(DESIGN.md의 컴포넌트 규격). */
-    val bgScrim: Color,
+    /** 모달과 시트 뒤에 쓰는 반투명 배경. */
+    val bgDim: Color,
     /** 사진·`bg/primary` 면 위 반투명 면. 흰 20%다. 홈 배너 아바타 원과 `Card / Action` 아이콘 원. 2026-10-15 추가. */
     val bgOnDark: Color,
     val fgDefault: Color,
     val fgSubtle: Color,
+    /** 흰 배경에 쓰는 플레이스홀더와 보조 글자. */
+    val fgTertiary: Color,
     /** 비활성 아이콘·장식 획 전용. 텍스트에 쓰지 않는다(DESIGN.md의 접근성 기준). */
     val fgMuted: Color,
     val fgDisabled: Color,
@@ -93,10 +94,11 @@ internal val LightMedicalMateColors =
         bgDanger = Red50,
         bgInverse = Neutral900,
         bgInverseSoft = Neutral700,
-        bgScrim = Neutral900,
+        bgDim = Neutral900.copy(alpha = 0.5f),
         bgOnDark = Neutral0.copy(alpha = ON_DARK_FILL_ALPHA),
         fgDefault = Neutral900,
         fgSubtle = Neutral600,
+        fgTertiary = Neutral550,
         fgMuted = Neutral500,
         fgDisabled = Neutral300,
         fgOnPrimary = Neutral0,

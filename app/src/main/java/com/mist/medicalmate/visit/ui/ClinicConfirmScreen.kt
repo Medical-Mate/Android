@@ -6,24 +6,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomCtaBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
-import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonSize
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
-import com.mist.medicalmate.core.designsystem.component.MedicalMateDivider
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMateOptionRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -42,8 +41,7 @@ import java.util.Locale
  * 병원 줄은 1m의 고른 결과 줄과 같은 모양이다 — 시안이 그 줄을 그대로 가져다 두었다. 눌리지
  * 않는다. 고르는 자리가 아니라 확인하는 자리라 CTA 둘이 답이다.
  *
- * "다른 병원이에요"는 Ghost 버튼이다. 시안이 왼쪽에 맞춰 두었고 채움 없는 글자라 CTA와
- * 무게가 다르다 — 보통은 맞는 병원이고 바꾸는 쪽이 예외다.
+ * Figma 1m-12는 같은 하단 영역에 확인과 병원 변경 버튼을 배치한다.
  */
 @Composable
 fun ClinicConfirmScreen(
@@ -70,12 +68,17 @@ fun ClinicConfirmScreen(
             clinic = clinic,
             address = address,
             scheduledOn = scheduledOn,
-            onOtherClick = onOtherClick,
         )
-        MedicalMateBottomCtaBar {
+        MedicalMateFooter(buttonSpacing = MedicalMateSpace.s12) {
             MedicalMateButton(
                 label = stringResource(R.string.clinic_confirm_submit),
                 onClick = onConfirmClick,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            MedicalMateButton(
+                label = stringResource(R.string.clinic_confirm_other),
+                onClick = onOtherClick,
+                type = MedicalMateButtonType.OUTLINE,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -83,19 +86,19 @@ fun ClinicConfirmScreen(
 }
 
 @Composable
-private fun ColumnScope.ConfirmContent(
-    clinic: String,
-    address: String?,
-    scheduledOn: LocalDate,
-    onOtherClick: () -> Unit,
-) {
+private fun ColumnScope.ConfirmContent(clinic: String, address: String?, scheduledOn: LocalDate) {
     Column(
         modifier =
         Modifier
             .fillMaxWidth()
             .weight(1f)
             .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s12),
+            .padding(
+                start = MedicalMateSize.gutter,
+                end = MedicalMateSize.gutter,
+                top = MedicalMateSize.contentTop,
+                bottom = MedicalMateSize.contentBottom,
+            ),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20),
     ) {
         Column(
@@ -113,47 +116,14 @@ private fun ColumnScope.ConfirmContent(
                 color = MedicalMateTheme.colors.fgSubtle,
             )
         }
-        Column {
-            ClinicRow(clinic = clinic, address = address)
-            MedicalMateDivider()
-        }
-        // 시안은 글자가 콘텐츠 왼쪽 끝에 붙는다. 버튼의 좌우 여백 20을 그만큼 왼쪽으로 물려 글자를
-        // 그 자리에 두고 터치 영역은 그대로 남긴다 — 버튼 컴포넌트의 여백을 건드리지 않는다.
-        MedicalMateButton(
-            label = stringResource(R.string.clinic_confirm_other),
-            onClick = onOtherClick,
-            type = MedicalMateButtonType.GHOST,
-            size = MedicalMateButtonSize.M,
-            modifier = Modifier.offset(x = -MedicalMateSpace.s20),
+        MedicalMateOptionRow(
+            title = clinic,
+            meta = address,
+            selected = true,
+            onClick = null,
+            showDivider = false,
+            horizontalPadding = 0.dp,
         )
-    }
-}
-
-/**
- * 등록해 둔 병원 한 줄. 1m의 고른 결과 줄(`I1576:8525;335:1110`)이다.
- *
- * 주소는 같은 이름의 다른 지점을 구별하는 값이라 이름 아래에 붙인다. 일정 응답에는 주소가
- * 없어서 카드에 남은 것을 받고, 그것도 없으면 줄을 그리지 않는다 — 빈 줄이 남으면 주소가
- * 없는 병원이 아니라 주소가 빈 병원으로 읽힌다.
- */
-@Composable
-private fun ClinicRow(clinic: String, address: String?) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = MedicalMateSpace.s16),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
-    ) {
-        Text(
-            text = clinic,
-            style = MedicalMateTheme.typography.bodyLStrong,
-            color = MedicalMateTheme.colors.fgPrimary,
-        )
-        address?.takeIf { it.isNotBlank() }?.let {
-            Text(
-                text = it,
-                style = MedicalMateTheme.typography.bodyS,
-                color = MedicalMateTheme.colors.fgSubtle,
-            )
-        }
     }
 }
 

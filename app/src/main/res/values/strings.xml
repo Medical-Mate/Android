@@ -71,24 +71,35 @@
     <string name="text_area_counter">%1$d / %2$d</string>
     <string name="hospital_pick_title">병원 찾기</string>
     <string name="hospital_pick_question">진료받은 병원을 찾아주세요</string>
-    <string name="hospital_pick_description">병원 이름으로 검색해 주세요.</string>
-    <string name="hospital_pick_search_placeholder">병원 이름 검색</string>
+    <string name="hospital_pick_description">병원 이름으로 검색하면 주소가 함께 등록돼요.</string>
+    <string name="hospital_pick_search_placeholder">병원 이름을 적어주세요</string>
     <string name="hospital_pick_search_clear">검색어 지우기</string>
-    <string name="hospital_pick_result_count">검색 결과 %1$d곳</string>
+    <string name="hospital_pick_result_count">병원 %1$d곳을 찾았어요</string>
     <string name="hospital_pick_submit">완료</string>
     <!-- 1m-B 진료 전 병원 찾기. 같은 화면이 목적에 따라 문구와 CTA가 갈린다. -->
     <string name="hospital_pick_question_before">진료받을 병원을 찾아주세요</string>
     <string name="hospital_pick_description_before">아직 정하지 않았다면 건너뛰어도 돼요.\n진료 후에 등록할 수 있어요.</string>
     <string name="hospital_pick_submit_before">브리핑 카드 만들기</string>
     <string name="hospital_pick_result_none">검색 결과 없음</string>
-    <string name="hospital_pick_result_searching">찾는 중이에요</string>
+    <string name="hospital_pick_result_searching">병원을 찾고 있어요.</string>
     <string name="hospital_pick_result_failed">지금은 찾지 못했어요. 잠시 뒤 다시 해주세요.</string>
     <string name="hospital_pick_result_truncated">%1$d곳 중 %2$d곳이에요. 이름을 더 적으면 좁혀져요.</string>
     <string name="hospital_pick_empty_title">아직 검색 기록이 없어요</string>
     <string name="hospital_pick_empty_description">병원 명을 입력하면 진료받을 병원을 찾을 수 있어요</string>
+    <string name="hospital_pick_next">다음</string>
+    <string name="hospital_pick_skip">건너뛰기</string>
+    <string name="hospital_pick_skip_record">병원 없이 기록하기</string>
+    <string name="hospital_pick_partial">일부 병원만 불러왔어요</string>
+    <string name="hospital_pick_retry">다시 시도</string>
+    <string name="hospital_pick_before_empty_title">병원을 고르면 카드에 함께 담겨요</string>
+    <string name="hospital_pick_before_empty_description">진료받을 병원을 찾아 미리 등록할 수 있어요</string>
+    <string name="hospital_pick_after_empty_title">병원을 고르면 기록에 함께 남아요</string>
+    <string name="hospital_pick_after_empty_description">진료받은 병원을 찾아 등록할 수 있어요</string>
+    <string name="hospital_pick_no_matches_title">찾는 병원이 없어요</string>
+    <string name="hospital_pick_no_matches_description">병원 이름을 다시 확인해 주세요</string>
     <string name="visit_note_title">진료 후 기록</string>
     <!-- Figma 1m-12(1576:8517) 진료한 병원 선택. 일정에 등록한 병원이 맞는지 먼저 묻는다. -->
-    <string name="clinic_confirm_question">진료 받은 병원이 맞나요?</string>
+    <string name="clinic_confirm_question">진료받은 병원이 맞나요?</string>
     <string name="clinic_confirm_description">%1$s 일정에 등록해둔 병원이에요.\n다른 곳에서 진료받았다면 바꿀 수 있어요.</string>
     <string name="clinic_confirm_other">다른 병원이에요</string>
     <string name="clinic_confirm_submit">이 병원이 맞아요</string>
@@ -259,8 +270,16 @@
     <string name="brief_card_export_mask">이름·나이 가리기</string>
     <string name="brief_card_export_save">이미지 저장</string>
     <string name="brief_card_export_share">공유하기</string>
-    <string name="brief_card_export_saved">갤러리에 저장했어요</string>
-    <string name="brief_card_export_save_failed">저장하지 못했어요</string>
+    <string name="toast_registered">등록을 마쳤어요</string>
+    <string name="toast_record_deleted">기록을 삭제했어요</string>
+    <string name="calendar_retry">다시 시도</string>
+    <string name="toast_calendar_load_failed">일정을 불러오지 못했어요</string>
+    <string name="toast_schedule_save_failed">일정을 저장하지 못했어요</string>
+    <string name="toast_card_deleted">카드를 삭제했어요</string>
+    <string name="toast_schedule_deleted">일정을 삭제했어요</string>
+    <string name="toast_saved">저장했어요</string>
+    <string name="brief_card_export_saved">사진첩에 저장했어요</string>
+    <string name="brief_card_export_save_failed">사진을 저장하지 못했어요</string>
     <string name="brief_card_edit_done">확인</string>
     <string name="brief_card_ai_caption">AI가 말씀하신 내용을 정리했어요</string>
     <string name="brief_card_ai_tooltip">말씀하신 내용을 항목별로 정리했어요. 원문도 함께 남아요</string>
@@ -290,7 +309,7 @@
     <!-- Figma 1l·1c·1d·1i 증상 정리. -->
     <!-- 상단 바 제목. 시안 1c-2·1c-4·1c-5·1i가 모두 "기록"이다. 하단 탭의 기록과 같은
          말이지만 이 흐름이 기록을 만드는 과정이라 시안이 그렇게 묶었다. -->
-    <string name="intake_title">기록</string>
+    <string name="intake_title">증상 정리</string>
     <string name="intake_progress_label">증상 정리</string>
     <string name="intake_next">다음</string>
 
@@ -329,7 +348,7 @@
     <string name="intake_severity_question">%1$s 얼마나 아프세요?</string>
     <string name="intake_severity_description">지금 느끼는 정도를 골라주세요.\n정확한 숫자가 아니어도 괜찮아요.</string>
     <string name="intake_severity_notice_title">숫자는 진료실에서 의사가 읽어요</string>
-    <string name="intake_severity_notice_body">환자분은 낱말로 고르시면 돼요.\n카드에는 NRS 등가로 함께 표시됩니다.</string>
+    <string name="intake_severity_notice_body">환자분은 낱말로 고르시면 돼요.\n카드에는 참고 NRS로 함께 표시됩니다.</string>
 
     <!-- 추천 질문 고르기(1c-D~D4, #310). 목록 위아래의 AI 말과 빈 칸. -->
     <string name="intake_questions_intro">물어볼 질문 %1$d개를 골라봤어요.\n눌러서 카드에 담아주세요.</string>
@@ -352,17 +371,17 @@
     <string name="onboarding_skip">건너뛰기</string>
     <string name="onboarding_start">시작하기</string>
 
-    <string name="onboarding_prepare_title">말하기 어려웠던 증상,\n함께 준비해요.</string>
-    <string name="onboarding_prepare_description">아픈 곳을 짚고, 증상을 말해 주세요.\n진료 전에 보여줄 카드부터\n진료 후 기록까지 함께 정리해요.</string>
+    <string name="onboarding_prepare_title">진료실에서 할 말,\n함께 준비해요</string>
+    <string name="onboarding_prepare_description">어디가 불편한지부터 천천히 알려 주세요.</string>
 
-    <string name="onboarding_point_title">짚어요.</string>
-    <string name="onboarding_point_description">정확한 의학 용어를 몰라도 괜찮아요.\n아픈 부위를 먼저 고르고,\n이어지는 질문에 편하게 답해 주세요.</string>
+    <string name="onboarding_point_title">아픈 곳을 짚고,\n편하게 말해 주세요</string>
+    <string name="onboarding_point_description">정확한 의학 용어를 몰라도 괜찮아요.</string>
 
-    <string name="onboarding_card_title">정리해요.</string>
-    <string name="onboarding_card_description">말한 증상은 AI가 한 장으로 정리해요.\n직접 확인하고 고친 뒤,\n진료실에서 의료진에게 보여 주세요.</string>
+    <string name="onboarding_card_title">말해 주신 증상을\n한 장에 담아드려요</string>
+    <string name="onboarding_card_description">AI가 정리한 카드를 진료실에서 보여 주세요.</string>
 
-    <string name="onboarding_follow_title">이어가요.</string>
-    <string name="onboarding_follow_description">진료에서 들은 말과 처방을 기록해요.\n다음 진료 일정까지 한곳에서,\n다시 준비할 때 꺼내 볼 수 있어요.</string>
+    <string name="onboarding_follow_title">진료에서 들은 말,\n잊기 전에 남겨요</string>
+    <string name="onboarding_follow_description">처방과 다음 진료 일정도 함께 챙겨요.</string>
 
     <!-- Figma 1b-1(398:1225)·1b-2(398:1285)·1b-3(398:1341) 신상정보 입력. -->
     <string name="profile_setup_title">내 정보 등록</string>
@@ -581,7 +600,7 @@
     <string name="severity_4_description">일상생활이 어렵고 참기 힘들어요</string>
     <string name="severity_5_label">견디기 힘들어요</string>
     <string name="severity_5_description">잠도 못 자고 아무것도 못 하겠어요</string>
-    <string name="severity_nrs">NRS %1$d\u2013%2$d</string>
+    <string name="severity_nrs">참고 NRS %1$d\u2013%2$d</string>
     <string name="severity_level_content_description">%1$d단계, %2$s</string>
 
     <!-- 진행 표시. 칸과 함께 숫자로도 읽히게 한다(DESIGN.md 8.4). -->
@@ -981,4 +1000,22 @@
     <string name="date_cell_has_record">기록 있음</string>
     <string name="date_cell_planned">예정</string>
     <string name="date_cell_today">오늘</string>
+    <string name="my_profile_health_saved">건강 정보를 저장했어요</string>
+    <string name="my_profile_reminder_time_saved">알림 시간을 바꿨어요</string>
+    <string name="notification_title">알림</string>
+    <string name="notification_settings">설정</string>
+    <string name="notification_before">진료 전</string>
+    <string name="notification_after">진료 후</string>
+    <string name="notification_appointment">진료 일정</string>
+    <string name="notification_record">진료 기록</string>
+    <string name="notification_unread">읽지 않음</string>
+    <string name="notification_empty">아직 받은 알림이 없어요</string>
+    <string name="notification_empty_help">일정을 등록하면 진료 전후 알림을 여기에서 확인할 수 있어요.</string>
+    <string name="notification_disabled">진료 전후 알림은 설정에서 켤 수 있어요.</string>
+    <string name="notification_loading">알림을 불러오고 있어요.</string>
+    <string name="notification_failed">알림을 불러오지 못했어요</string>
+    <string name="notification_failed_help">연결 상태를 확인한 뒤 다시 시도해 주세요.</string>
+    <string name="notification_permission_off">휴대폰 알림이 꺼져 있어요</string>
+    <string name="notification_open_settings">설정 열기</string>
+    <string name="notification_refresh_failed">최신 알림을 불러오지 못했어요</string>
 </resources>

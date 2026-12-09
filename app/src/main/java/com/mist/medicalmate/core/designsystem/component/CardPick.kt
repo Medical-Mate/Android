@@ -16,17 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.ShadowTint
+import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 
 /**
  * Figma `Card Pick`(`1129:9198`) 320x84.
@@ -61,12 +59,7 @@ fun MedicalMateCardPick(
         modifier =
         modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = MedicalMateElevation.card,
-                shape = MedicalMateRadius.lg,
-                ambientColor = ShadowTint,
-                spotColor = ShadowTint,
-            )
+            .medicalMateCardShadow(MedicalMateRadius.lg)
             .clip(MedicalMateRadius.lg)
             .background(colors.bgSurface)
             // 고르지 않은 카드에는 테두리가 없다. 마스터가 흰 면에 그림자만 두고, 고른
@@ -83,7 +76,7 @@ fun MedicalMateCardPick(
                 role = Role.Checkbox,
                 onValueChange = onSelectedChange,
             )
-            .padding(horizontal = HorizontalPadding, vertical = MedicalMateSpace.s16),
+            .padding(MedicalMateSpace.insetCard),
         horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -135,7 +128,6 @@ private fun CheckMark(selected: Boolean) {
 private val BorderWidth = 1.5.dp
 
 /** 마스터의 좌우 여백 18. */
-private val HorizontalPadding = 18.dp
 
 /** `Checkbox` 마스터의 상자 24. */
 private val BoxSize = 24.dp

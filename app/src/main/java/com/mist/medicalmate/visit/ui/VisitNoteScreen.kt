@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -30,13 +29,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
+import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
-import com.mist.medicalmate.core.designsystem.component.MedicalMateCard
-import com.mist.medicalmate.core.designsystem.component.MedicalMateCardEmphasis
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDivider
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFab
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
@@ -133,7 +131,12 @@ private fun NoteContent(state: VisitNoteUiState, callbacks: VisitNoteCallbacks) 
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s12),
+            .padding(
+                start = MedicalMateSize.gutter,
+                end = MedicalMateSize.gutter,
+                top = MedicalMateSize.contentTop,
+                bottom = MedicalMateSize.contentBottom,
+            ),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s16),
     ) {
         Heading()
@@ -207,7 +210,12 @@ private fun Heading() {
 private fun VisitCard(visit: VisitHeadline) {
     val clinic = visit.clinic ?: return
     val colors = MedicalMateTheme.colors
-    MedicalMateCard(emphasis = MedicalMateCardEmphasis.QUIET) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .background(colors.bgSubtle, MedicalMateRadius.control)
+            .padding(MedicalMateSpace.insetCard),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
@@ -216,14 +224,13 @@ private fun VisitCard(visit: VisitHeadline) {
             Box(
                 modifier =
                 Modifier
-                    .size(MedicalMateSize.controlMd)
-                    .background(color = colors.bgSurface, shape = IconBoxShape),
+                    .size(VisitLocationSlot),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(MedicalMateIcons.Hospital),
+                    painter = painterResource(MedicalMateIcons.LocationPin),
                     contentDescription = null,
-                    tint = colors.fgPrimary,
+                    tint = colors.fgDefault,
                     modifier = Modifier.size(MedicalMateSize.iconLg),
                 )
             }
@@ -262,7 +269,7 @@ private fun VisitCard(visit: VisitHeadline) {
 }
 
 /** 아이콘 상자의 반경. `Hospital Card` 마스터와 같은 14다. */
-private val IconBoxShape = RoundedCornerShape(14.dp)
+private val VisitLocationSlot = 44.dp
 
 /** 헤드라인의 날짜. 시안이 "9월 12일"로 적는다. */
 private val HeadlineDate: DateTimeFormatter = DateTimeFormatter.ofPattern("M월 d일", Locale.KOREAN)

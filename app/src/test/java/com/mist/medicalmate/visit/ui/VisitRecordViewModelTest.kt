@@ -1,5 +1,6 @@
 package com.mist.medicalmate.visit.ui
 
+import androidx.lifecycle.SavedStateHandle
 import com.mist.medicalmate.core.model.FollowUpScheduler
 import com.mist.medicalmate.core.network.ApiErrorCode
 import com.mist.medicalmate.core.network.ApiResult
@@ -233,7 +234,7 @@ class VisitRecordViewModelTest {
         val viewModel = editing()
 
         viewModel.editActions.onItemValueChange(0, "위염 초기 소견")
-        viewModel.onEditDoneClick()
+        viewModel.onEditDoneClick(cardId = null)
 
         val content = content(viewModel)
         assertFalse(content.editing)
@@ -271,7 +272,7 @@ class VisitRecordViewModelTest {
         val before = content(viewModel).record.items
 
         viewModel.editActions.onItemDeleteClick(1)
-        viewModel.onEditDoneClick()
+        viewModel.onEditDoneClick(cardId = null)
 
         assertEquals(before.size - 1, content(viewModel).record.items.size)
     }
@@ -282,7 +283,7 @@ class VisitRecordViewModelTest {
         val viewModel = editing()
 
         viewModel.editActions.onItemDeleteClick(0)
-        viewModel.onEditDoneClick()
+        viewModel.onEditDoneClick(cardId = null)
 
         assertEquals(NOTE, content(viewModel).record.memo)
     }
@@ -462,11 +463,63 @@ class VisitRecordViewModelTest {
         viewModel.editActions.onItemValueChange(1, "")
         viewModel.editActions.onItemValueChange(2, "")
         viewModel.editActions.onItemValueChange(3, "2주 뒤")
-        viewModel.onEditDoneClick()
+        var confirmed = false
+        viewModel.onEditDoneClick(cardId = "3") { confirmed = true }
+        assertTrue(confirmed)
+        assertEquals(1, repository.createCount)
+        assertEquals(false, content(viewModel).editing)
 
         viewModel.onSaveClick(cardId = "3", onSaved = {})
 
+        assertEquals(1, repository.createCount)
+        assertEquals(77L, repository.updatedId)
         assertEquals("follow_up" to "2주 뒤", repository.request?.items?.single()?.let { it.axis to it.value })
+    }
+
+    @Test
+    fun `확인 저장이 실패하면 화면 변경을 유지하고 저장하기에서 재시도한다`() {
+        val repository = sorted().apply { createFails = true }
+        val viewModel = viewModel(repository).apply { load(CLINIC, NOTE, TODAY) }
+        viewModel.onEditClick()
+        viewModel.editActions.onItemValueChange(0, "수정한 소견")
+        var confirmed = false
+
+        viewModel.onEditDoneClick(cardId = "3") { confirmed = true }
+
+        assertFalse(confirmed)
+        assertEquals("수정한 소견", content(viewModel).record.items.first().value)
+        assertEquals(VisitSaveFailure.RETRYABLE, content(viewModel).saveFailure)
+
+        repository.createFails = false
+        viewModel.onSaveClick(cardId = "3", onSaved = {})
+
+        assertEquals("수정한 소견", repository.request?.items?.first()?.value)
+        assertEquals(0, repository.updateCount)
+        assertNull(content(viewModel).saveFailure)
+    }
+
+    @Test
+    fun `화면을 복구한 뒤 저장하기도 기존 기록을 수정한다`() {
+        val repository = sorted()
+        val savedState = SavedStateHandle()
+        val viewModel = viewModel(repository, savedState = savedState).apply { load(CLINIC, NOTE, TODAY) }
+        viewModel.onEditClick()
+        viewModel.editActions.onItemValueChange(0, "수정한 소견")
+        viewModel.onEditDoneClick(cardId = "3")
+
+        val restored = viewModel(repository, savedState = savedState).apply { load(CLINIC, NOTE, TODAY) }
+        repository.updateFails = true
+        restored.onSaveClick(cardId = "3", onSaved = {})
+        assertEquals(VisitSaveFailure.RETRYABLE, content(restored).saveFailure)
+
+        repository.updateFails = false
+        restored.onSaveClick(cardId = "3", onSaved = {})
+
+        assertEquals(listOf(77L), repository.requestedIds)
+        assertEquals(1, repository.createCount)
+        assertEquals(2, repository.updateCount)
+        assertEquals(77L, repository.updatedId)
+        assertNull(content(restored).saveFailure)
     }
 
     @Test
@@ -512,10 +565,12 @@ class VisitRecordViewModelTest {
     private fun viewModel(
         repository: FakeVisitRepository = FakeVisitRepository(),
         scheduler: FakeFollowUpScheduler = FakeFollowUpScheduler(),
+        savedState: SavedStateHandle = SavedStateHandle(),
     ) = VisitRecordViewModel(
         repository,
         scheduler,
         Clock.fixed(Instant.parse("2026-09-12T01:00:00Z"), ZoneId.of("Asia/Seoul")),
+        savedState,
     )
 
     /** 서버가 받지 않은 응답. `retryable`만 관심사라 나머지는 채운다. */
@@ -534,7 +589,7 @@ class VisitRecordViewModelTest {
         editActions.onItemValueChange(0, "위염 초기 소견")
         editActions.onItemValueChange(1, "혈액검사 시행")
         editActions.onItemValueChange(2, "2주분 처방")
-        onEditDoneClick()
+        onEditDoneClick(cardId = null)
     }
 
     private fun editing() = viewModel(sorted()).apply { load(CLINIC, NOTE, TODAY) }.apply { onEditClick() }

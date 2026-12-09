@@ -104,8 +104,8 @@ internal fun ChatStep(state: IntakeUiState, callbacks: IntakeCallbacks, modifier
         PaddingValues(
             start = MedicalMateSize.gutter,
             end = MedicalMateSize.gutter,
-            top = MedicalMateSpace.s12,
-            bottom = MedicalMateSpace.s16 + voicePanelInset(),
+            top = MedicalMateSize.contentTop,
+            bottom = (if (state.chatFinished) MedicalMateSize.contentBottom else MedicalMateSpace.s24) + panelInset,
         ),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
     ) {

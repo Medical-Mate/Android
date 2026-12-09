@@ -86,10 +86,11 @@ internal fun schedulesOn(date: LocalDate, today: LocalDate): List<CalendarSchedu
         listOf(
             CalendarSchedule(
                 id = "visit-1",
-                title = "서울OO병원 내과 재진",
+                title = "서울OO병원 내과",
                 time = "오전 10:30",
-                detail = "복부 통증 브리핑 카드를 가져가요",
+                detail = "복부 통증",
                 dday = ChronoUnit.DAYS.between(today, date),
+                followUp = true,
             ),
         )
 
@@ -97,9 +98,9 @@ internal fun schedulesOn(date: LocalDate, today: LocalDate): List<CalendarSchedu
         listOf(
             CalendarSchedule(
                 id = "visit-0",
-                title = "서울OO병원 내과 초진",
+                title = "서울OO병원 내과",
                 time = "오전 9:30",
-                detail = "복부 통증 브리핑 카드를 가져갔어요",
+                detail = "복부 통증",
                 dday = ChronoUnit.DAYS.between(today, date),
             ),
         )
@@ -138,7 +139,9 @@ internal fun dayState(date: LocalDate): CalendarDayUiState {
 }
 
 /** Preview용 일자 상태. */
-internal val previewCalendarDayState = dayState(VisitDate)
+internal val previewCalendarDayState = dayState(VisitDate).copy(
+    schedule = schedulesOn(VisitDate, LocalDate.of(2026, 9, 7)).firstOrNull(),
+)
 
 /** Preview용 다녀온 날. 1r-2-A처럼 시간이 아직 정해지지 않은 재방문이 붙는다. */
 internal val previewCalendarDayVisitedState = dayState(PastVisitDate)

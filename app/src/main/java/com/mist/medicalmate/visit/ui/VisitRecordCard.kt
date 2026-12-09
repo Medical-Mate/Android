@@ -9,9 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
+import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDivider
@@ -35,7 +35,7 @@ internal fun VisitRecordCard(state: VisitRecordUiState.Content, callbacks: Visit
         modifier =
         if (state.editing) {
             Modifier.border(
-                width = EditingBorderWidth,
+                width = MedicalMateSize.borderWidth2,
                 color = MedicalMateTheme.colors.borderFocus,
                 shape = MedicalMateRadius.lg,
             )
@@ -43,7 +43,14 @@ internal fun VisitRecordCard(state: VisitRecordUiState.Content, callbacks: Visit
             Modifier
         },
     ) {
-        Head(clinicLine = state.record.clinicLine)
+        val clinicLine = if (state.record.clinic.isNullOrBlank()) {
+            listOf(stringResource(R.string.brief_card_hospital_unset), state.record.clinicLine)
+                .filter(String::isNotBlank)
+                .joinToString(" · ")
+        } else {
+            state.record.clinicLine
+        }
+        Head(clinicLine = clinicLine)
         MedicalMateDivider()
         // 하나도 못 나눴으면 줄이 없다. 그때는 머리 아래가 바로 원문이라 구분선이 겹치지
         // 않게 줄과 함께 뒤쪽 구분선도 빠진다.
@@ -140,4 +147,3 @@ private fun rowType(item: VisitRecordItem, editing: Boolean): MedicalMateKvRowTy
 }
 
 /** 시안 1q-1-E의 테두리 두께. */
-private val EditingBorderWidth = 2.dp

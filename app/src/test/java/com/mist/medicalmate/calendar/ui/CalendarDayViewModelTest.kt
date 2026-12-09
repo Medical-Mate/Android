@@ -195,8 +195,10 @@ class CalendarDayViewModelTest {
         viewModel.todo.onEditStart()
         viewModel.todo.onDelete("todo-2")
 
-        viewModel.todo.onEditDone()
+        var saved = false
+        viewModel.todo.onEditDone { saved = true }
 
+        assertTrue(saved)
         assertEquals(
             listOf("달라진 증상 있으면 카드 수정", "지난 검사 결과 사진 준비"),
             repository.savedTodos?.map { it.text },

@@ -70,7 +70,7 @@ fun ProfileSetupScreen(
                 .padding(
                     start = MedicalMateSize.gutter,
                     end = MedicalMateSize.gutter,
-                    top = MedicalMateSpace.s12,
+                    top = MedicalMateSize.contentTop,
                     bottom = MedicalMateSpace.s16,
                 ),
             verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20),

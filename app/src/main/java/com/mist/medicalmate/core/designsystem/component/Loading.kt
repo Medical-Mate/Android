@@ -8,18 +8,23 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.rememberMedicalMateMotionEnabled
 
 /**
  * DESIGN.md의 `Loading`의 `Type=Spinner`.
@@ -30,7 +35,11 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  * 실패했을 때 복구 행동을 함께 주는 것은 호출자 몫이다. 이 컴포넌트는 진행 중만 그린다.
  */
 @Composable
-fun MedicalMateLoadingSpinner(modifier: Modifier = Modifier, message: String? = null) {
+fun MedicalMateLoadingSpinner(
+    modifier: Modifier = Modifier,
+    message: String? = null,
+    indicatorColor: Color = MedicalMateTheme.colors.bgPrimary,
+) {
     Column(
         modifier =
         modifier
@@ -40,10 +49,20 @@ fun MedicalMateLoadingSpinner(modifier: Modifier = Modifier, message: String? = 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12, Alignment.CenterVertically),
     ) {
-        CircularProgressIndicator(
-            color = MedicalMateTheme.colors.bgPrimary,
-            modifier = Modifier.size(MedicalMateSize.iconLg),
-        )
+        if (rememberMedicalMateMotionEnabled()) {
+            CircularProgressIndicator(
+                color = indicatorColor,
+                strokeWidth = MedicalMateSize.borderWidth2,
+                modifier = Modifier.size(MedicalMateSize.iconLg),
+            )
+        } else {
+            Icon(
+                painter = painterResource(MedicalMateIcons.Spinner),
+                contentDescription = null,
+                tint = indicatorColor,
+                modifier = Modifier.size(MedicalMateSize.iconLg),
+            )
+        }
         message?.let {
             Text(
                 text = it,

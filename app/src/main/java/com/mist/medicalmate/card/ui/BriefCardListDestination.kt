@@ -3,10 +3,14 @@ package com.mist.medicalmate.card.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.mist.medicalmate.R
@@ -16,6 +20,9 @@ import com.mist.medicalmate.core.voice.VoiceReply
 import com.mist.medicalmate.core.voice.VoiceTargetEffect
 import com.mist.medicalmate.core.voice.VoiceText
 import com.mist.medicalmate.core.voice.rememberVoicePrompt
+import com.mist.medicalmate.navigation.ConsumeResult
+import com.mist.medicalmate.navigation.NavResult
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -33,8 +40,9 @@ internal fun NavGraphBuilder.briefCardListDestination(
     onStartIntakeClick: () -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<BriefCardListDestination> {
+    composable<BriefCardListDestination> { entry ->
         BriefCardListRoute(
+            entry = entry,
             onCardClick = onCardClick,
             onResumeClick = onResumeClick,
             onStartIntakeClick = onStartIntakeClick,
@@ -45,6 +53,7 @@ internal fun NavGraphBuilder.briefCardListDestination(
 
 @Composable
 private fun BriefCardListRoute(
+    entry: NavBackStackEntry,
     onCardClick: (cardId: String) -> Unit,
     onResumeClick: (sessionId: Long, tempSaved: Boolean) -> Unit,
     onStartIntakeClick: () -> Unit,
@@ -53,6 +62,14 @@ private fun BriefCardListRoute(
     viewModel: BriefCardListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var deleteToast by remember { mutableIntStateOf(0) }
+    entry.ConsumeResult(NavResult.CARD_DELETED) { if (it != null) deleteToast++ }
+    LaunchedEffect(deleteToast) {
+        if (deleteToast > 0) {
+            delay(3_000L)
+            deleteToast = 0
+        }
+    }
 
     // 돌아올 때마다 다시 읽는다(#338). 이어서 하기로 문답을 마치고 오면 그 줄이 카드가 돼 있다.
     LifecycleResumeEffect(Unit) {
@@ -95,10 +112,11 @@ private fun BriefCardListRoute(
             onEditCancel = viewModel::onEditCancel,
             onSelectChange = viewModel::onSelectChange,
             onDeleteClick = viewModel::onDeleteClick,
-            onDeleteConfirm = viewModel::onDeleteConfirm,
+            onDeleteConfirm = { viewModel.onDeleteConfirm { deleteToast++ } },
             onDeleteDismiss = viewModel::onDeleteDismiss,
             onRetryClick = viewModel::load,
         ),
         modifier = modifier,
+        showDeletedToast = deleteToast > 0,
     )
 }

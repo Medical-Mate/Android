@@ -52,6 +52,10 @@ internal constructor(
         onMonthPick(mutableUiState.value.month)
     }
 
+    fun dismissScheduleLoadFailure() {
+        mutableUiState.update { it.copy(scheduleLoadFailed = false) }
+    }
+
     fun onPreviousMonth() {
         onMonthPick(mutableUiState.value.month.minusMonths(1))
     }
@@ -62,7 +66,7 @@ internal constructor(
 
     /** 그 달로 넘겨 읽는다. 말한 달("12월", "다음 달", #286)도 이 길이다. */
     fun onMonthPick(month: YearMonth) {
-        mutableUiState.update { it.copy(month = month, today = LocalDate.now(clock)) }
+        mutableUiState.update { it.copy(month = month, today = LocalDate.now(clock), scheduleLoadFailed = false) }
         viewModelScope.launch { fetchMonth(month) }
     }
 
@@ -132,11 +136,16 @@ internal constructor(
 
     private suspend fun fetchMonth(month: YearMonth) {
         val today = LocalDate.now(clock)
-        val appointments = (repository.month(month) as? ApiResult.Success)?.value.orEmpty()
+        val appointmentResult = repository.month(month) as? ApiResult.Success
         val cards = (cardRepository.cards() as? ApiResult.Success)?.value.orEmpty()
         // 확정하지 않은 재방문도 달력에 찍는다. 뽑아 두기만 한 날은 일정에 없다(#186).
         val revisits = (visitRepository.visits() as? ApiResult.Success)?.value.orEmpty()
-        mutableUiState.update { it.withMonth(appointments, cards, revisits, month, today) }
+        mutableUiState.update { state ->
+            if (state.month != month) return@update state
+            val appointments = appointmentResult?.value ?: state.appointments.filter { YearMonth.from(it.on) == month }
+            state.withMonth(appointments, cards, revisits, month, today)
+                .copy(scheduleLoadFailed = appointmentResult == null)
+        }
         // 떠 있던 시트를 새 값으로 다시 세웠다. 그 항목 수도 다시 채운다.
         fillCardItemCount()
     }

@@ -25,6 +25,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 
 /**
  * DESIGN.md의 `Bottom Sheet`.
@@ -32,11 +33,8 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  * `ModalBottomSheet` 위에 얹었다. 끌어내리기, 뒤로 가기, 스크림, 접근성 처리를 직접
  * 만들면 셋 다 빠뜨리기 쉽다.
  *
- * 위쪽 두 각만 28로 둥글다. grabber는 36x4다(DESIGN.md 4.0이 적은 10-15 시트 규격). 아래
- * 여백 24는 문서가 지정한 값이고 기기 inset과 중복되지 않도록 `ModalBottomSheet`의 기본 창 여백을 그대로 쓴다.
- *
- * 10-15 시트에는 게시 컴포넌트가 없고 그래버 아래 간격과 그래버 색이 시트마다 다르다. [grabberGap]과
- * [grabberColor]로 받는다. 1e-1-S · 1e-1-X는 `border/default`, 1r-4-S는 `border/subtle`이다.
+ * 위쪽 두 각의 반경은 28dp다. 하단 여백은 기기 내비게이션 인셋과 24dp 중 큰 값이다.
+ * 손잡이 아래 간격과 색은 시트에 맞춰 [grabberGap]과 [grabberColor]로 받는다.
  *
  * **처음부터 내용 높이만큼 다 열린다.** `ModalBottomSheet`의 기본값은 내용이 길면 반만 열어 두고, 끌어올린
  * 뒤 뒤로 가기를 누르면 다시 반으로 내려간다. 10-15 시트는 모두 내용 높이(Hug)로 그려져 있고, 반만 열리면
@@ -64,7 +62,7 @@ fun MedicalMateBottomSheet(
         shape = SheetShape,
         containerColor = MedicalMateTheme.colors.bgSurface,
         contentColor = MedicalMateTheme.colors.fgDefault,
-        scrimColor = MedicalMateTheme.colors.bgScrim.copy(alpha = SCRIM_ALPHA),
+        scrimColor = MedicalMateTheme.colors.bgDim,
         dragHandle = { SheetGrabber(gap = grabberGap, color = grabberColor) },
         modifier = modifier,
     ) {
@@ -75,8 +73,8 @@ fun MedicalMateBottomSheet(
                 .padding(
                     start = MedicalMateSize.gutter,
                     end = MedicalMateSize.gutter,
-                    bottom = MedicalMateSize.safeBottom,
-                ),
+                )
+                .medicalMateBottomInset(),
             verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
             content = content,
         )

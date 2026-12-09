@@ -41,12 +41,12 @@ import java.time.format.DateTimeFormatter
  * @param onResult 저장했는지. 화면이 결과를 알린다.
  */
 @Composable
-internal fun rememberBriefCardSaver(onResult: (Boolean) -> Unit): (ImageBitmap) -> Unit {
+internal fun rememberBriefCardSaver(onResult: (ImageBitmap, Boolean) -> Unit): (ImageBitmap) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // 권한을 묻는 동안 들고 있을 그림. 답이 오면 그것을 저장한다.
     var pending by remember { mutableStateOf<ImageBitmap?>(null) }
-    val save = { image: ImageBitmap -> scope.launch { onResult(saveBriefCard(context, image)) } }
+    val save = { image: ImageBitmap -> scope.launch { onResult(image, saveBriefCard(context, image)) } }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             val image = pending
@@ -54,7 +54,7 @@ internal fun rememberBriefCardSaver(onResult: (Boolean) -> Unit): (ImageBitmap) 
             when {
                 image == null -> Unit
                 granted -> save(image)
-                else -> onResult(false)
+                else -> onResult(image, false)
             }
         }
     return { image ->

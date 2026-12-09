@@ -20,20 +20,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.ShadowTint
 import com.mist.medicalmate.core.designsystem.component.MedicalMateBadge
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCheckbox
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
+import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 import com.mist.medicalmate.core.voice.rememberVoiceLazyListState
 import com.mist.medicalmate.core.voice.voicePanelInset
 
@@ -71,6 +70,7 @@ internal fun ColumnScope.GroupList(
     onItemClick: (RecordItem) -> Unit,
     selectedIds: Set<String>? = null,
     onSelectChange: (String, Boolean) -> Unit = { _, _ -> },
+    toastClearance: Dp = 0.dp,
 ) {
     LazyColumn(
         state = rememberVoiceLazyListState(),
@@ -79,12 +79,12 @@ internal fun ColumnScope.GroupList(
         PaddingValues(
             start = MedicalMateSize.gutter,
             end = MedicalMateSize.gutter,
-            top = MedicalMateSpace.s12,
-            bottom = MedicalMateSpace.s16 + voicePanelInset(),
+            top = MedicalMateSize.contentTop,
+            bottom = MedicalMateSize.contentBottom + voicePanelInset() + toastClearance,
         ),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
     ) {
-        groups.forEach { group ->
+        groups.forEachIndexed { index, group ->
             item(key = group.monthLabel) {
                 GroupHeader(
                     group = group,
@@ -92,7 +92,8 @@ internal fun ColumnScope.GroupList(
                     selectedRes = selectedRes,
                     // 편집 중에는 그 달에서 고른 수를 적는다. 시안 1j-4-D2가 묶음 머리에
                     // "1장 선택됨"을 두고 하단 버튼이 전체 수("2장 삭제")를 든다.
-                    selectedCount = selectedIds?.let { ids -> group.items.count { it.id in ids } },
+                    selectedCount = selectedIds?.let { ids -> group.items.count { it.id in ids } }?.takeIf { it > 0 },
+                    topSpacing = index > 0,
                 )
             }
             items(items = group.items, key = { it.id }) { item ->
@@ -116,9 +117,12 @@ private fun GroupHeader(
     @StringRes countRes: Int,
     @StringRes selectedRes: Int,
     selectedCount: Int? = null,
+    topSpacing: Boolean,
 ) {
     MedicalMateSectionHeader(
         title = group.monthLabel,
+        topSpacing = topSpacing,
+        captionEmphasized = selectedCount != null,
         caption =
         if (selectedCount == null) {
             stringResource(countRes, group.items.size)
@@ -153,18 +157,13 @@ private fun RecordRow(item: RecordItem, selected: Boolean?, onClick: () -> Unit)
         modifier =
         Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = MedicalMateElevation.card,
-                shape = MedicalMateRadius.md,
-                ambientColor = ShadowTint,
-                spotColor = ShadowTint,
-            )
+            .medicalMateCardShadow(MedicalMateRadius.md)
             .background(color = MedicalMateTheme.colors.bgSurface, shape = MedicalMateRadius.md)
             .let { base ->
                 if (selected == true) {
                     base.border(
                         width = SelectedBorderWidth,
-                        color = MedicalMateTheme.colors.borderFocus,
+                        color = MedicalMateTheme.colors.bgPrimarySubtle,
                         shape = MedicalMateRadius.md,
                     )
                 } else {
@@ -174,8 +173,8 @@ private fun RecordRow(item: RecordItem, selected: Boolean?, onClick: () -> Unit)
             .clip(MedicalMateRadius.md)
             .clickable(onClick = onClick)
             .padding(
-                start = RowStartPadding,
-                end = RowEndPadding,
+                start = MedicalMateSpace.insetCard,
+                end = MedicalMateSpace.s14,
                 top = MedicalMateSpace.s16,
                 bottom = MedicalMateSpace.s16,
             ),
@@ -257,8 +256,3 @@ private fun RowText(item: RecordItem, editing: Boolean, modifier: Modifier = Mod
 
 /** 고른 줄의 테두리. 브리핑 카드 편집(1e-1-E)이 카드를 두르는 것과 같은 굵기다. */
 private val SelectedBorderWidth = 1.5.dp
-
-/** 마스터 `List Row`의 좌우 여백. 오른쪽은 chevron과 체크가 48 영역을 갖고 있어 더 좁다. */
-private val RowStartPadding = 18.dp
-
-private val RowEndPadding = 14.dp

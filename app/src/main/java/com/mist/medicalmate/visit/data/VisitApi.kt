@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 
@@ -37,12 +38,16 @@ internal interface VisitApi {
     /**
      * 진료 후 기록을 남긴다.
      *
-     * **확정한 카드에만** 남길 수 있고 카드 하나에 기록 하나다. 모든 항목이 선택이라
+     * **확정한 카드에만** 남길 수 있고 한 카드에 여러 기록을 남길 수 있다. 모든 항목이 선택이라
      * `rawNote`만 적어도 저장된다. 병원을 막 나온 사람에게 필수 입력을 요구하면 아무것도
      * 안 남는다.
      */
     @POST("api/cards/{cardId}/visit")
     suspend fun create(@Path("cardId") cardId: Long, @Body request: CreateVisitRequest): VisitResponse
+
+    /** 이미 남긴 기록의 편집 항목 전체를 교체한다. 빈 목록이면 항목을 모두 지운다. */
+    @PATCH("api/visits/{visitId}")
+    suspend fun update(@Path("visitId") visitId: Long, @Body request: UpdateVisitRequest): VisitResponse
 
     /**
      * 기록 하나를 지운다. 카드는 남는다.
@@ -141,6 +146,9 @@ internal data class CreateVisitRequest(
     val patientNotes: List<String> = emptyList(),
     val rawNote: String? = null,
 )
+
+@Serializable
+internal data class UpdateVisitRequest(val axes: List<VisitAxisRequest>)
 
 @Serializable
 internal data class VisitAxisRequest(val axis: String, val value: String)

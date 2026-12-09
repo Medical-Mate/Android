@@ -63,6 +63,8 @@ private val MedicalMateLineHeightStyle =
  * 조용히 무시된다. 줄 길이를 고르게 하는 `Balanced`는 API 23부터라 minSdk 24에서도 먹는다.
  * 그래서 낮은 버전에서도 절반은 효과가 있다.
  */
+private val MedicalMateParagraphBreak = LineBreak.Paragraph.copy(wordBreak = LineBreak.WordBreak.Phrase)
+
 private fun mmTextStyle(
     weight: FontWeight,
     size: Int,
@@ -81,7 +83,7 @@ private fun mmTextStyle(
 )
 
 /**
- * DESIGN.md의 타이포그래피 15종.
+ * 12월 9일 전달본 design.md의 타이포그래피 16종.
  *
  * 이름은 Figma 스타일 이름을 camelCase로 옮겼다. `Body/L Strong` → `bodyLStrong`.
  * `Strong`은 크기를 바꾸지 않고 같은 크기의 SemiBold로 강조한다.
@@ -113,12 +115,12 @@ internal val DefaultMedicalMateTypography =
         headingL = mmTextStyle(FontWeight.Bold, 24, 34, -2.0),
         headingM = mmTextStyle(FontWeight.SemiBold, 20, 28, -1.5),
         headingS = mmTextStyle(FontWeight.SemiBold, 17, 24, -1.0),
-        bodyL = mmTextStyle(FontWeight.Normal, 17, 26, 0.0, LineBreak.Paragraph),
-        bodyLStrong = mmTextStyle(FontWeight.SemiBold, 17, 26, 0.0, LineBreak.Paragraph),
-        bodyM = mmTextStyle(FontWeight.Normal, 15, 24, 0.0, LineBreak.Paragraph),
-        bodyMStrong = mmTextStyle(FontWeight.SemiBold, 15, 24, 0.0, LineBreak.Paragraph),
-        bodyS = mmTextStyle(FontWeight.Normal, 13, 20, 0.0, LineBreak.Paragraph),
-        bodySStrong = mmTextStyle(FontWeight.SemiBold, 13, 20, 0.0, LineBreak.Paragraph),
+        bodyL = mmTextStyle(FontWeight.Normal, 17, 26, 0.0, MedicalMateParagraphBreak),
+        bodyLStrong = mmTextStyle(FontWeight.SemiBold, 17, 26, 0.0, MedicalMateParagraphBreak),
+        bodyM = mmTextStyle(FontWeight.Normal, 15, 24, 0.0, MedicalMateParagraphBreak),
+        bodyMStrong = mmTextStyle(FontWeight.SemiBold, 15, 24, 0.0, MedicalMateParagraphBreak),
+        bodyS = mmTextStyle(FontWeight.Normal, 13, 20, 0.0, MedicalMateParagraphBreak),
+        bodySStrong = mmTextStyle(FontWeight.SemiBold, 13, 20, 0.0, MedicalMateParagraphBreak),
         labelL = mmTextStyle(FontWeight.SemiBold, 15, 20, 0.0),
         labelM = mmTextStyle(FontWeight.SemiBold, 13, 18, 0.0),
         labelS = mmTextStyle(FontWeight.Medium, 11, 16, 2.0),

@@ -144,7 +144,7 @@ internal constructor(private val repository: CardRepository) : ViewModel() {
      * 축에서 오지 않은 줄은 보낼 곳이 없어 건너뛴다. 지금은 그런 줄이 없지만 카드에 축 밖의
      * 값이 생기면 조용히 사라지는 대신 화면에만 남는다.
      */
-    fun onEditDoneClick() {
+    fun onEditDoneClick(onSaved: () -> Unit = {}) {
         val state = mutableUiState.value as? BriefCardUiState.Content ?: return
         val draft = state.draft
         val cardId = state.card.id.toLongOrNull()
@@ -152,11 +152,12 @@ internal constructor(private val repository: CardRepository) : ViewModel() {
 
         viewModelScope.launch {
             when (val result = repository.patch(cardId, state.changedAxes(), draft.questions)) {
-                is ApiResult.Success ->
-                    mutableUiState.value =
-                        BriefCardUiState.Content(
-                            card = result.value.copy(items = draft.items, hospital = state.card.hospital),
-                        )
+                is ApiResult.Success -> {
+                    mutableUiState.value = BriefCardUiState.Content(
+                        card = result.value.copy(items = draft.items, hospital = state.card.hospital),
+                    )
+                    onSaved()
+                }
 
                 is ApiResult.Rejected, is ApiResult.NetworkUnavailable ->
                     mutableUiState.value = state.copy(saveFailed = true)

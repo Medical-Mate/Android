@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -19,14 +19,18 @@ import androidx.compose.ui.res.stringResource
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
+import com.mist.medicalmate.core.designsystem.MedicalMateStatusBarIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateActionCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeBannerPage
 import com.mist.medicalmate.core.designsystem.component.MedicalMateResumeCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTabBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.model.IntakeStep
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -35,7 +39,7 @@ import java.time.LocalDate
 /**
  * 홈. Figma `Wireframe 10-15`의 1n-1(기록 있음)과 1n-2(처음)다(#312).
  *
- * 맨 위 사진 배너(400, 처음 홈은 334) 아래로 흰 시트가 28 겹쳐 올라온다. 시트에는 증상 정리 시작하기 · 이어서
+ * 맨 위 사진 배너(400, 처음 홈은 358) 아래로 흰 시트가 28 겹쳐 올라온다. 시트에는 증상 정리 시작하기 · 이어서
  * 하기 · 최근 브리핑 카드 · 다가오는 일정이 차례로 선다. 탭바만 바닥에 고정되고 배너와 시트가 함께 스크롤한다.
  *
  * 처음 온 사람(1n-2)은 스크롤하지 않는다. 시트가 남은 높이를 전부 받고 그 안에서 빈 상태가 가운데에 선다.
@@ -52,18 +56,28 @@ fun HomeScreen(
     callbacks: HomeCallbacks,
     modifier: Modifier = Modifier,
     onTabSelect: (MedicalMateTab) -> Unit = {},
+    showRegistrationToast: Boolean = false,
 ) {
+    val entrance = rememberHomeEntryMotion()
     Column(modifier = modifier.background(MedicalMateTheme.colors.bgSurface)) {
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
-                HomeUiState.Loading -> LoadingContent()
+                HomeUiState.Loading -> LoadingContent(entrance)
                 HomeUiState.Failed -> FailedContent(onRetryClick = callbacks.onRetryClick)
                 is HomeUiState.Content ->
                     if (state.firstVisit) {
-                        FirstHomeContent(content = state, callbacks = callbacks)
+                        FirstHomeContent(content = state, callbacks = callbacks, entrance = entrance)
                     } else {
-                        HomeContent(content = state, today = today, callbacks = callbacks)
+                        HomeContent(content = state, today = today, callbacks = callbacks, entrance = entrance)
                     }
+            }
+            if (showRegistrationToast) {
+                MedicalMateToast(
+                    message = stringResource(R.string.toast_registered),
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                    tone = MedicalMateToastTone.SUCCESS,
+                )
             }
         }
         MedicalMateTabBar(selected = MedicalMateTab.HOME, onSelect = onTabSelect)
@@ -114,13 +128,19 @@ data class HomeCallbacks(
 }
 
 @Composable
-private fun LoadingContent(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        CircularProgressIndicator()
+private fun LoadingContent(entrance: HomeEntryMotion) {
+    val statusBar = statusBarTop()
+    MedicalMateStatusBarIcons(light = true)
+    Column(modifier = Modifier.underStatusBar(statusBar).fillMaxSize()) {
+        MedicalMateHomeBannerPage(
+            image = R.drawable.img_home_banner_first,
+            title = "",
+            body = "",
+            link = null,
+            scrimOpacity = 0.15f,
+            entrance = entrance.banner,
+        )
+        HomeSheet(modifier = Modifier.weight(1f).then(entrance.sheet)) {}
     }
 }
 
@@ -149,20 +169,25 @@ private fun FailedContent(onRetryClick: () -> Unit, modifier: Modifier = Modifie
  * 아이콘이 흰색이다. 시트가 올라와 흰 면이 상태바 뒤에 오면 어두운 아이콘으로 돌아간다.
  */
 @Composable
-private fun HomeContent(content: HomeUiState.Content, today: LocalDate, callbacks: HomeCallbacks) {
+private fun HomeContent(
+    content: HomeUiState.Content,
+    today: LocalDate,
+    callbacks: HomeCallbacks,
+    entrance: HomeEntryMotion,
+) {
     val statusBar = statusBarTop()
     val scroll = rememberVoiceScrollState()
     val photoLimit = with(LocalDensity.current) { PhotoUnderStatusBarScroll.roundToPx() }
     val onPhoto by remember { derivedStateOf { scroll.value < photoLimit } }
-    HomeStatusBarIcons(light = onPhoto)
+    MedicalMateStatusBarIcons(light = onPhoto)
     Column(
         modifier = Modifier.underStatusBar(statusBar).fillMaxSize().verticalScroll(scroll).voicePanelSpace(),
     ) {
-        HomeBannerPager(content = content, callbacks = callbacks, statusBar = statusBar)
-        HomeSheet {
-            SheetTop(content = content, callbacks = callbacks)
+        HomeBannerPager(content = content, callbacks = callbacks, entrance = entrance, statusBar = statusBar)
+        HomeSheet(modifier = entrance.sheet) {
+            SheetTop(content = content, callbacks = callbacks, entrance = entrance)
             if (content.savedCards.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
+                Column(modifier = entrance.recent, verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
                     MedicalMateSectionHeader(
                         title = stringResource(R.string.home_saved_cards),
                         actionLabel = stringResource(R.string.home_saved_cards_all),
@@ -172,7 +197,7 @@ private fun HomeContent(content: HomeUiState.Content, today: LocalDate, callback
                 }
             }
             content.upcoming?.let { schedule ->
-                Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
+                Column(modifier = entrance.upcoming, verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
                     MedicalMateSectionHeader(
                         title = stringResource(R.string.home_upcoming),
                         actionLabel = stringResource(R.string.home_calendar),
@@ -190,36 +215,39 @@ private fun HomeContent(content: HomeUiState.Content, today: LocalDate, callback
 }
 
 /**
- * 1n-2. 처음 온 사람. 배너가 짧고(334) 시트가 남은 높이를 받아 빈 상태를 가운데에 둔다.
+ * 1n-2. 처음 온 사람. 배너가 짧고(상태 바 포함 358dp) 시트가 남은 높이를 받아 빈 상태를 가운데에 둔다.
  *
  * **빈 상태에 행동 버튼을 두지 않는다.** 시안의 인스턴스가 그 자리를 꺼 두었다. 바로 위에 "증상 정리
  * 시작하기"가 있다.
  */
 @Composable
-private fun FirstHomeContent(content: HomeUiState.Content, callbacks: HomeCallbacks) {
+private fun FirstHomeContent(content: HomeUiState.Content, callbacks: HomeCallbacks, entrance: HomeEntryMotion) {
     val statusBar = statusBarTop()
-    HomeStatusBarIcons(light = true)
+    MedicalMateStatusBarIcons(light = true)
     Column(modifier = Modifier.underStatusBar(statusBar).fillMaxSize()) {
-        HomeBannerPager(content = content, callbacks = callbacks, statusBar = statusBar)
-        HomeSheet(modifier = Modifier.weight(1f)) {
-            SheetTop(content = content, callbacks = callbacks)
-            MedicalMateEmptyState(
-                type = MedicalMateEmptyStateType.NO_RECORD,
-                title = stringResource(R.string.home_empty_title),
-                description = stringResource(R.string.home_empty_description),
-                modifier = Modifier.weight(1f),
-            )
+        HomeBannerPager(content = content, callbacks = callbacks, entrance = entrance, statusBar = statusBar)
+        HomeSheet(modifier = Modifier.weight(1f).then(entrance.sheet)) {
+            SheetTop(content = content, callbacks = callbacks, entrance = entrance)
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                MedicalMateEmptyState(
+                    modifier = entrance.resumeOrEmpty,
+                    type = MedicalMateEmptyStateType.NO_RECORD,
+                    title = stringResource(R.string.home_empty_title),
+                    description = stringResource(R.string.home_empty_description),
+                )
+            }
         }
     }
 }
 
 /** 시트 맨 위. `Card / Action` 다음에 진행 중인 문답이 있으면 `Card / Resume`가 선다. */
 @Composable
-private fun SheetTop(content: HomeUiState.Content, callbacks: HomeCallbacks) {
+private fun SheetTop(content: HomeUiState.Content, callbacks: HomeCallbacks, entrance: HomeEntryMotion) {
     MedicalMateActionCard(
         label = stringResource(R.string.home_action_label),
         title = stringResource(R.string.home_start_intake),
         onClick = callbacks.onStartIntakeClick,
+        modifier = entrance.action,
     )
     content.resume?.let { resume ->
         MedicalMateResumeCard(
@@ -228,6 +256,9 @@ private fun SheetTop(content: HomeUiState.Content, callbacks: HomeCallbacks) {
             label = stringResource(R.string.home_resume_label),
             title = stringResource(R.string.home_resume_step, resume.symptomTitle, resume.doneSteps),
             onClick = { callbacks.onResumeClick(resume.intakeId, resume.tempSaved) },
+            modifier = entrance.resumeOrEmpty,
+            ringFill = entrance::ringFill,
+            ringLabel = entrance::ringLabel,
         )
     }
 }

@@ -148,6 +148,14 @@ class BriefCardViewModelTest {
     }
 
     @Test
+    fun `카드 질문을 편집할 때 40자까지만 입력한다`() {
+        val viewModel = editing()
+        viewModel.editActions.onQuestionChange(0, "가".repeat(41))
+
+        assertEquals("가".repeat(40), viewModel.content().questions.first())
+    }
+
+    @Test
     fun `질문을 지우면 뒤 질문의 번호가 밀린다`() {
         val viewModel = editing()
         val third = viewModel.content().questions[2]

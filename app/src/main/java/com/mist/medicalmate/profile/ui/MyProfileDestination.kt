@@ -16,11 +16,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.mist.medicalmate.BuildConfig
+import com.mist.medicalmate.R
 import com.mist.medicalmate.core.notification.rememberNotificationPermission
 import com.mist.medicalmate.core.speech.rememberMicPermission
 import com.mist.medicalmate.core.voice.LocalVoiceTargets
 import com.mist.medicalmate.core.voice.VoiceSave
 import com.mist.medicalmate.core.voice.rememberVoicePrompt
+import com.mist.medicalmate.navigation.ConsumeResult
+import com.mist.medicalmate.navigation.NavResult
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
 /** 와이어프레임 1s-1. 홈 헤더의 아바타에서 들어온다. */
@@ -41,8 +45,23 @@ internal fun NavGraphBuilder.myProfileDestination(
     onReminderTime: () -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<MyProfileDestination> {
+    composable<MyProfileDestination> { entry ->
+        var savedMessage by remember { mutableStateOf<Int?>(null) }
+        entry.ConsumeResult(NavResult.PROFILE_SAVED) { result ->
+            savedMessage = when (result) {
+                "health" -> R.string.my_profile_health_saved
+                "reminderTime" -> R.string.my_profile_reminder_time_saved
+                else -> null
+            }
+        }
+        LaunchedEffect(savedMessage) {
+            if (savedMessage != null) {
+                delay(3_000L)
+                savedMessage = null
+            }
+        }
         MyProfileRoute(
+            savedMessage = savedMessage,
             accountActions = accountActions,
             onHealthEdit = onHealthEdit,
             onReminderTime = onReminderTime,
@@ -51,23 +70,27 @@ internal fun NavGraphBuilder.myProfileDestination(
     }
 }
 
-internal fun NavGraphBuilder.reminderTimeDestination(onExit: () -> Unit) {
+internal fun NavGraphBuilder.reminderTimeDestination(onSaved: () -> Unit, onExit: () -> Unit) {
     composable<ReminderTimeDestination> {
-        ReminderTimeRoute(onExit = onExit)
+        ReminderTimeRoute(onSaved = onSaved, onExit = onExit)
     }
 }
 
 /** 알림 시간(1s-3). 저장되면 내 정보로 돌아가고, 그 화면이 다시 보이며 새 시각을 읽는다. */
 @Composable
-private fun ReminderTimeRoute(onExit: () -> Unit, viewModel: ReminderTimeViewModel = hiltViewModel()) {
+private fun ReminderTimeRoute(
+    onSaved: () -> Unit,
+    onExit: () -> Unit,
+    viewModel: ReminderTimeViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
-    ReminderTimeVoice(onTimeChange = viewModel::onTimeChange, onConfirm = { viewModel.onConfirm(onExit) })
+    ReminderTimeVoice(onTimeChange = viewModel::onTimeChange, onConfirm = { viewModel.onConfirm(onSaved) })
     ReminderTimeScreen(
         state = state,
         onBackClick = onExit,
         onTimeChange = viewModel::onTimeChange,
-        onConfirmClick = { viewModel.onConfirm(onExit) },
+        onConfirmClick = { viewModel.onConfirm(onSaved) },
     )
 }
 
@@ -79,6 +102,7 @@ internal fun NavGraphBuilder.healthEditDestination(onSaved: () -> Unit, onExit: 
 
 @Composable
 private fun MyProfileRoute(
+    savedMessage: Int?,
     accountActions: AccountActionCallbacks,
     onHealthEdit: () -> Unit,
     onReminderTime: () -> Unit,
@@ -143,13 +167,14 @@ private fun MyProfileRoute(
         voiceWakeCallbacks =
         VoiceWakeCallbacks(onDeleteModel = viewModel::onVoiceWakeModelDelete),
         onDeviceCallbacks = OnDeviceCallbacks(onDeleteModel = viewModel.onDeviceToggle::deleteModel),
+        savedMessage = savedMessage,
     )
 }
 
 /**
  * 상태 있는 진입점.
  *
- * 저장하면 화면을 나간다. 저장 자체는 아직 없고, 나가는 판단은 그래프가 한다.
+ * 건강 정보가 저장되면 내 정보 화면으로 돌아가 완료 토스트를 보여 준다.
  */
 @Composable
 private fun HealthEditRoute(

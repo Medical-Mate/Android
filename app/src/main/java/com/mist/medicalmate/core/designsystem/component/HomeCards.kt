@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -37,13 +36,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateEffects
-import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.ShadowTint
+import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 import kotlinx.coroutines.launch
 
 /*
@@ -109,9 +107,11 @@ fun MedicalMateResumeCard(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    ringFill: (() -> Float)? = null,
+    ringLabel: (() -> Float)? = null,
 ) {
     WhiteCard(onClick = onClick, modifier = modifier) {
-        ProgressRing(done = done, total = total)
+        ProgressRing(done = done, total = total, fillFraction = ringFill, labelFraction = ringLabel)
         TwoLines(label = label, title = title, modifier = Modifier.weight(1f))
         Icon(
             painter = painterResource(MedicalMateIcons.ChevronRight),
@@ -161,12 +161,7 @@ private fun WhiteCard(onClick: () -> Unit, modifier: Modifier, content: @Composa
         modifier =
         modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = MedicalMateElevation.card,
-                shape = MedicalMateRadius.lg,
-                ambientColor = ShadowTint,
-                spotColor = ShadowTint,
-            )
+            .medicalMateCardShadow(MedicalMateRadius.lg)
             .background(color = MedicalMateTheme.colors.bgSurface, shape = MedicalMateRadius.lg)
             .clip(MedicalMateRadius.lg)
             .clickable(role = Role.Button, onClick = onClick)
@@ -206,13 +201,14 @@ private fun TwoLines(label: String, title: String, modifier: Modifier) {
  * 다시 찬다. 기기에서 애니메이션을 껐으면 바로 다 찬 모양이다.
  */
 @Composable
-private fun ProgressRing(done: Int, total: Int) {
+private fun ProgressRing(done: Int, total: Int, fillFraction: (() -> Float)?, labelFraction: (() -> Float)?) {
     val track = MedicalMateTheme.colors.bgSubtle
     val fill = MedicalMateTheme.colors.bgPrimary
     val spoken = stringResource(R.string.progress_step, done, total)
     val drawn = remember(done, total) { Animatable(0f) }
     val stepAlpha = remember(done, total) { Animatable(0f) }
-    LaunchedEffect(drawn, stepAlpha) {
+    LaunchedEffect(drawn, stepAlpha, fillFraction) {
+        if (fillFraction != null) return@LaunchedEffect
         launch { drawn.animateTo(1f, tween(RING_FILL_MS, delayMillis = RING_FILL_DELAY_MS, easing = CssEaseOut)) }
         stepAlpha.animateTo(1f, tween(STEP_FADE_MS, delayMillis = STEP_FADE_DELAY_MS, easing = CssEaseOut))
     }
@@ -227,7 +223,7 @@ private fun ProgressRing(done: Int, total: Int) {
             val topLeft = Offset(inset, inset)
             drawArc(track, 0f, FULL_TURN, false, topLeft, arcSize, style = Stroke(width))
             if (total > 0 && done > 0) {
-                val sweep = FULL_TURN * done / total * drawn.value
+                val sweep = FULL_TURN * done / total * (fillFraction?.invoke() ?: drawn.value)
                 drawArc(fill, START_ANGLE, sweep, false, topLeft, arcSize, style = Stroke(width))
             }
         }
@@ -235,7 +231,7 @@ private fun ProgressRing(done: Int, total: Int) {
             text = "$done/$total",
             style = MedicalMateTheme.typography.labelXS,
             color = MedicalMateTheme.colors.fgPrimary,
-            modifier = Modifier.graphicsLayer { alpha = stepAlpha.value },
+            modifier = Modifier.graphicsLayer { alpha = labelFraction?.invoke() ?: stepAlpha.value },
         )
     }
 }

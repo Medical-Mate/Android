@@ -74,6 +74,17 @@ internal class FakeVisitRepository(
         return createRejection ?: if (createFails) OFFLINE else saved
     }
 
+    var updatedId: Long? = null
+    var updateCount = 0
+    var updateFails = false
+
+    override suspend fun update(visitId: Long, visit: NewVisit): ApiResult<Visit> {
+        updatedId = visitId
+        updateCount++
+        request = visit
+        return if (updateFails) OFFLINE else saved
+    }
+
     override suspend fun delete(visitId: Long): ApiResult<Unit> {
         deletedIds += visitId.toString()
         return if (visitId.toString() in deleteFails) OFFLINE else ApiResult.Success(Unit)

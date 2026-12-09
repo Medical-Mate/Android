@@ -20,10 +20,10 @@ import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomCtaBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateChip
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateIconButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
@@ -65,7 +65,7 @@ fun HealthEditScreen(state: HealthEditUiState, callbacks: HealthEditCallbacks, m
         } else {
             EditContent(state = state, callbacks = callbacks)
         }
-        MedicalMateBottomCtaBar {
+        MedicalMateFooter(buttonSpacing = MedicalMateSpace.s12) {
             if (state.saveFailed) {
                 Text(
                     text = stringResource(R.string.profile_setup_save_failed),
@@ -82,7 +82,7 @@ fun HealthEditScreen(state: HealthEditUiState, callbacks: HealthEditCallbacks, m
             MedicalMateButton(
                 label = stringResource(R.string.health_edit_cancel),
                 onClick = callbacks.onCloseClick,
-                type = MedicalMateButtonType.GHOST,
+                type = MedicalMateButtonType.OUTLINE,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -107,7 +107,12 @@ private fun ColumnScope.EditContent(state: HealthEditUiState, callbacks: HealthE
             .fillMaxWidth()
             .weight(1f)
             .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s12),
+            .padding(
+                start = MedicalMateSize.gutter,
+                end = MedicalMateSize.gutter,
+                top = MedicalMateSize.contentTop,
+                bottom = MedicalMateSize.contentBottom,
+            ),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s24),
     ) {
         MedicalMateNotice(

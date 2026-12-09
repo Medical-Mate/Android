@@ -5,39 +5,14 @@ Medical Mate Android 앱 저장소에서 AI 에이전트가 작업할 때 참고
 
 ---
 
-## 0. 디자인 기준 (Figma)
+## 0. 디자인 기준
 
-**화면과 컴포넌트는 아래 Figma 파일을 보고 그대로 구현합니다.** 2026-10-15에 디자인
-작업이 새 파일 `AX 해커톤 - 3차 프로젝트`(파일 키 `OWKWtDt8lLQLmltq0ztT5O`)로 옮겨졌습니다.
-이전 파일(`AX 해커톤`, 파일 키 `cG6lz8nwzp75bfAXCnMqxx`)은 더 이상 기준이 아니므로 열지
-않습니다. `COMPONENT_MAP.md` 안의 링크는 아직 이전 파일을 가리킵니다.
+**Figma 정본과 디자인 시스템을 기준으로 한다.** 2026-12-09 개발 전달 묶음은 `00-먼저-읽어주세요.md`의 순서로 참고한다.
 
-| 용도 | 노드 | 링크 |
-| -- | -- | -- |
-| 디자인 시스템과 컴포넌트 전체 | `291:636` | [열기](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O/AX-%ED%95%B4%EC%BB%A4%ED%86%A4---3%EC%B0%A8-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8?node-id=291-636) |
-| 그중 새로 추가된 컴포넌트와 시스템 | `3610:1849` | [열기](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O/AX-%ED%95%B4%EC%BB%A4%ED%86%A4---3%EC%B0%A8-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8?node-id=3610-1849) |
-| UI 전체 | `296:3042` | [열기](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O/AX-%ED%95%B4%EC%BB%A4%ED%86%A4---3%EC%B0%A8-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8?node-id=296-3042) |
-| 그중 반영해야 할 새 UI가 적용된 페이지 | `3523:11713` | [열기](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O/AX-%ED%95%B4%EC%BB%A4%ED%86%A4---3%EC%B0%A8-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8?node-id=3523-11713) |
-| 모든 것이 반영된 와이어프레임 | `3596:11376` | [열기](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O/AX-%ED%95%B4%EC%BB%A4%ED%86%A4---3%EC%B0%A8-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8?node-id=3596-11376) |
-
-### 디자인 트랙이 넘겨준 문서
-
-둘 다 새 파일을 Figma Plugin API로 직접 읽어 정리한 사본입니다(2026-10-15 받음). 손으로
-고치지 않고, 어긋나면 Figma가 우선합니다.
-
-| 문서 | 판 | 볼 때 |
-| -- | -- | -- |
-| [`DESIGN.md`](DESIGN.md) | v4.0 · 2026-10-15 | **화면을 구현할 때.** 토큰(색 44 · 글자 16 · 고도 7 · 반경 · 간격), 게시 컴포넌트의 속성과 규칙, `Wireframe 10-15` 89장의 골격 · Content 패딩 · 블록 간격 · Footer · 시트 규격, 화면 연결, 모션, 접근성, 코드에 아직 없는 것(12장 Android 매핑), Figma 정합성 메모 |
-| [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md) | v3.0 · 2026-10-10 (10-15 추가분 포함) | **Figma에서 원본을 찾을 때.** 문서 보드와 컴포넌트 34종의 노드 링크, 2026-10-15 게시 목록(추가 섹션 `3610:1849`의 묶음별 컴포넌트와 쓰는 화면) |
-
-**Figma는 위 표의 다섯 링크에서 엽니다.** 컴포넌트는 두 갈래입니다. 기존에 쓰던 것은
-디자인 시스템 페이지(`291:636`)의 `Design System` 섹션에, 이번에 새로 추가된 것은
-`3610:1849`에 있습니다. 두 문서 안의 노드 링크는 같은 파일 안에서 원본을 빨리 찾는 보조
-수단이고, 기준은 위 다섯 링크입니다.
-
-보는 차례는 Figma → `DESIGN.md` → `DESIGN-SYSTEM.md`입니다. 두 문서가 다르면 날짜가 늦은
-`DESIGN.md`를 따르고, 그래도 모호하면 Figma를 엽니다. 문서가 짝으로 적은 `진료메이트-PRD.md`는
-저장소에 없습니다.
+- 화면과 시각 값: [Figma 정본 A~K 125장](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3596-11376), [디자인 시스템](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=291-636).
+- 토큰·규격과 변경점: 전달 묶음의 `design.md` v5.18, `진료메이트-개발-핸드오프-가이드.md` 8·10·11·12절, 코드 신택스 확인 요청서.
+- 흐름·문구·AI 동작·데이터 필드: 제품 PRD v3.0과 알림 PRD v1.5. 배포 API가 요구사항과 다르면 구현 상태를 별도로 확인한다.
+- 저장소의 [DESIGN.md](DESIGN.md), [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md), [COMPONENT_MAP.md](COMPONENT_MAP.md)는 10월 기록을 포함한다. 현재 구현 기준은 위 전달본이다. 화면을 옮길 때 관련 주석·문서·테스트도 함께 갱신한다.
 
 ### 지켜야 할 것
 
@@ -520,7 +495,9 @@ com.mist.medicalmate/
 
 ---
 
-## 8. 현재 상태와 미정 사항
+## 8. 이전 구현 및 미정 사항 기록
+
+아래 표에는 12월 디자인 이관 전 상태가 포함되어 있다. 현재 화면의 저장·삭제 토스트와 날짜 칸 반경은 Figma 정본과 0절을 기준으로 확인한다.
 
 | 항목 | 상태 |
 | -- | -- |

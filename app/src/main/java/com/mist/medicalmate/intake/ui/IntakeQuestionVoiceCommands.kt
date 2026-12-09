@@ -2,6 +2,7 @@ package com.mist.medicalmate.intake.ui
 
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.model.MAX_BRIEF_CARD_QUESTIONS
+import com.mist.medicalmate.core.model.MAX_BRIEF_CARD_QUESTION_LENGTH
 import com.mist.medicalmate.core.voice.VoiceReply
 import com.mist.medicalmate.core.voice.VoiceText
 import com.mist.medicalmate.core.voice.VoiceWords
@@ -100,11 +101,12 @@ internal class IntakeQuestionVoiceCommands(
             VoiceReply.Done(R.string.voice_intake_question_full, listOf(MAX_BRIEF_CARD_QUESTIONS.toString()))
 
         else -> {
+            val question = text.take(MAX_BRIEF_CARD_QUESTION_LENGTH)
             update {
-                it.copy(questionRows = it.questionRows + IntakeQuestion(text, selected = true, custom = true))
+                it.copy(questionRows = it.questionRows + IntakeQuestion(question, selected = true, custom = true))
                     .focusing(IntakeFocusTarget.Question(it.questionRows.size))
             }
-            VoiceReply.Done(R.string.voice_intake_question_added, listOf(text), question = more)
+            VoiceReply.Done(R.string.voice_intake_question_added, listOf(question), question = more)
         }
     }
 

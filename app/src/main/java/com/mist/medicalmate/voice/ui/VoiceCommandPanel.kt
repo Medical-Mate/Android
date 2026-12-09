@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -47,8 +48,7 @@ import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 /**
  * "헤이 메이트"로 부르면 뜨는 `Mate Card`(Figma `3532:5543`, #273·#282·#312).
  *
- * **화면을 가리지 않는다.** 딤 없이 좌우 12에 뜨고 뒤의 화면을 그대로 볼 수 있고 누를 수도 있다. 탭바 위 12에
- * 서는 자리는 그래프 쪽(`VoiceCommandHost`)이 정한다.
+ * 딤 없이 기준 폭 320dp로 뜬다. 화면 왼쪽 20dp와 탭 바 위 16dp 위치는 그래프에서 정한다.
  *
  * 카드는 반경 24 · `Elevation/Float` 두 겹 · 왼쪽 16 오른쪽 10 위아래 16이다. 아랫줄(`Main`)은 파형 · 글 · 닫기를
  * 14 간격으로 둔다. 마스터의 상태를 이렇게 옮긴다.
@@ -72,8 +72,8 @@ internal fun VoiceCommandPanel(panel: VoicePanel, onDismiss: () -> Unit, modifie
     Column(
         modifier =
         modifier
+            .widthIn(max = MedicalMateSize.contentWidth)
             .fillMaxWidth()
-            .padding(horizontal = MedicalMateSpace.s12)
             .dropShadow(shape, MedicalMateEffects.floatWide)
             .dropShadow(shape, MedicalMateEffects.floatTight)
             .clip(shape)

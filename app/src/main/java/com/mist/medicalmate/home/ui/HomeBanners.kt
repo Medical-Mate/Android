@@ -1,9 +1,13 @@
 package com.mist.medicalmate.home.ui
 
-import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,20 +15,30 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.component.MedicalMateBannerEntrance
 import com.mist.medicalmate.core.designsystem.component.MedicalMateBannerLink
 import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeBannerHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeBannerPage
+import com.mist.medicalmate.core.designsystem.rememberMedicalMateMotionEnabled
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 
@@ -35,14 +49,14 @@ import java.time.LocalTime
 /**
  * 맨 위 사진 배너. 장이 넘어가도 헤더는 그대로 있다.
  *
- * **4초마다 다음 장으로 0.5초에 걸쳐 넘어가고 끝에서 첫 장으로 이음매 없이 돈다**(문서의 모션 규칙). 그래서
- * 장 수를 아주 크게 잡고 가운데에서 시작한다. 손으로 넘기는 동안은 세지 않는다. 기기에서 애니메이션을 껐으면
- * 저절로 넘기지 않는다. 한 장뿐이면(처음 온 사람) 넘기지 않는다.
+ * 첫 장은 5초, 나머지는 4초 보여 준 뒤 0.5초 동안 넘긴다. 손이 닿거나 배너에 초점이
+ * 있으면 멈추고, 조작이 끝나면 4초부터 다시 센다. 동작 줄이기가 켜지면 자동 넘김은 멈춘다.
  */
 @Composable
 internal fun HomeBannerPager(
     content: HomeUiState.Content,
     callbacks: HomeCallbacks,
+    entrance: HomeEntryMotion,
     modifier: Modifier = Modifier,
     statusBar: Dp = 0.dp,
 ) {
@@ -52,39 +66,68 @@ internal fun HomeBannerPager(
         rememberPagerState(initialPage = if (looping) LOOP_START - LOOP_START % banners.size else 0) {
             if (looping) LOOP_PAGES else banners.size
         }
-    val animated = rememberAnimationsEnabled()
+    val animated = rememberMedicalMateMotionEnabled()
+    var touched by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    val accessibilityFocused = rememberBannerAccessibilityFocus(bounds, enabled = looping && animated)
 
-    if (looping && animated) {
-        // 자리 잡은 장이 바뀔 때마다 처음부터 센다. 전에는 넘기는 중인지까지 키로 걸어서, 넘기기 시작하는 순간 키가
-        // 바뀌어 넘기던 것을 스스로 취소했다 — 배너가 넘어가지 않았다(#322). 손으로 끄는 중이면 놓을 때까지 기다린다.
-        LaunchedEffect(pager) {
-            snapshotFlow { pager.settledPage }.collectLatest {
-                delay(BANNER_DWELL_MILLIS)
-                snapshotFlow { pager.isScrollInProgress }.first { scrolling -> !scrolling }
-                // 넘기는 중에 손이 닿으면 페이저가 이 동작을 취소한다. 자식으로 두어 그 취소가 세는 일까지 끝내지 않게 한다.
-                launch {
-                    pager.animateScrollToPage(
-                        pager.currentPage + 1,
-                        animationSpec = tween(BANNER_SLIDE_MILLIS, easing = MotionEasing),
-                    )
+    if (looping && animated && entrance.finished) {
+        LaunchedEffect(pager, banners.size) {
+            var resuming = false
+            snapshotFlow { pager.settledPage to (touched || focused || accessibilityFocused.value) }
+                .collectLatest { (page, paused) ->
+                    if (paused) {
+                        resuming = true
+                        return@collectLatest
+                    }
+                    val duration =
+                        if (!resuming && page % banners.size == 0) FIRST_BANNER_DWELL_MILLIS else BANNER_DWELL_MILLIS
+                    delay(duration)
+                    resuming = false
+                    launch {
+                        pager.animateScrollToPage(
+                            (page + 1).coerceAtMost(pager.pageCount - 1),
+                            animationSpec = tween(BANNER_SLIDE_MILLIS, easing = MotionEasing),
+                        )
+                    }
                 }
-            }
         }
     }
 
     Box(modifier = modifier.fillMaxWidth()) {
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth()) { page ->
+        HorizontalPager(
+            state = pager,
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { bounds = it.boundsInRoot() }
+                .onFocusChanged { focused = it.hasFocus }
+                .focusGroup()
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        touched = true
+                        try {
+                            do {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                            } while (event.changes.any { it.pressed })
+                        } finally {
+                            touched = false
+                        }
+                    }
+                },
+        ) { page ->
             val index = page % banners.size
             BannerPage(
                 banner = banners[index],
                 page = stringResource(R.string.home_banner_page, index + 1, banners.size),
                 callbacks = callbacks,
-                statusBar = statusBar,
+                entrance = entrance.banner,
             )
         }
         // 사진은 상태바 뒤까지 잇고 헤더는 상태바 아래에 둔다.
         MedicalMateHomeBannerHeader(
-            modifier = Modifier.padding(top = statusBar),
+            modifier = Modifier.padding(top = statusBar).then(entrance.header),
             userInitial = content.userInitial,
             notificationLabel =
             stringResource(
@@ -93,17 +136,24 @@ internal fun HomeBannerPager(
             profileLabel = stringResource(R.string.home_profile),
             onNotificationClick = callbacks.onNotificationClick,
             onProfileClick = callbacks.onProfileClick,
+            hasUnread = content.hasUnreadNotification,
         )
     }
 }
 
 /** 배너 한 장. 문구와 사진과 링크를 고른다. */
 @Composable
-private fun BannerPage(banner: HomeBanner, page: String, callbacks: HomeCallbacks, statusBar: Dp) {
+private fun BannerPage(
+    banner: HomeBanner,
+    page: String,
+    callbacks: HomeCallbacks,
+    entrance: MedicalMateBannerEntrance,
+) {
     val copy = bannerCopy(banner)
     MedicalMateHomeBannerPage(
         image = banner.image(),
-        extendTop = statusBar,
+        scrimOpacity = banner.scrimOpacity,
+        entrance = entrance,
         title = copy.title,
         body = copy.body,
         link = copy.link?.let {
@@ -190,19 +240,63 @@ private fun HomeBanner.image(): Int = when (this) {
     HomeBanner.Mate -> R.drawable.img_home_banner_mate
 }
 
-/** 기기에서 애니메이션을 껐는지. 개발자 옵션의 배율이 0이면 움직임을 멈춘다(문서의 모션 규칙). */
-@Composable
-private fun rememberAnimationsEnabled(): Boolean {
-    val context = LocalContext.current
-    return remember(context) {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+private val HomeBanner.scrimOpacity: Float
+    get() = when (this) {
+        HomeBanner.Welcome -> 0.15f
+        is HomeBanner.Today, is HomeBanner.Tomorrow, is HomeBanner.CardReady -> 0.24f
+        HomeBanner.Message -> 0.16f
+        HomeBanner.Schedule -> 0.50f
+        is HomeBanner.SaveCard -> 0.41f
+        HomeBanner.Mate -> 0.28f
     }
+
+/**
+ * Compose 키보드 초점과 별도로, TalkBack이 초점을 둔 가상 노드가 배너 안에 있는지 확인한다.
+ * 접근성 초점 변화는 호스트가 소유하므로 자동 재생을 하는 동안만 조회한다.
+ */
+@Composable
+private fun rememberBannerAccessibilityFocus(bounds: Rect, enabled: Boolean): androidx.compose.runtime.State<Boolean> {
+    val focused = remember { mutableStateOf(false) }
+    val view = LocalView.current
+    val latestBounds = androidx.compose.runtime.rememberUpdatedState(bounds)
+    LaunchedEffect(view, enabled) {
+        if (!enabled) {
+            focused.value = false
+            return@LaunchedEffect
+        }
+        val manager = view.context.getSystemService(AccessibilityManager::class.java)
+        val location = IntArray(2)
+        val nodeBounds = android.graphics.Rect()
+        while (true) {
+            val node = if (manager?.isTouchExplorationEnabled == true) {
+                view.accessibilityNodeProvider?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+            } else {
+                null
+            }
+            focused.value = if (node != null) {
+                node.getBoundsInScreen(nodeBounds)
+                view.getLocationOnScreen(location)
+                latestBounds.value.contains(
+                    androidx.compose.ui.geometry.Offset(
+                        (nodeBounds.centerX() - location[0]).toFloat(),
+                        (nodeBounds.centerY() - location[1]).toFloat(),
+                    ),
+                )
+            } else {
+                false
+            }
+            delay(ACCESSIBILITY_FOCUS_CHECK_MS)
+        }
+    }
+    return focused
 }
 
 /** 문서의 기본 곡선 `cubic-bezier(0.22, 1, 0.36, 1)`. */
 private val MotionEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
+private const val FIRST_BANNER_DWELL_MILLIS = 5_000L
 private const val BANNER_DWELL_MILLIS = 4_000L
+private const val ACCESSIBILITY_FOCUS_CHECK_MS = 150L
 private const val BANNER_SLIDE_MILLIS = 500
 
 /** 끝없이 도는 것처럼 보이게 잡은 장 수와 시작점. */

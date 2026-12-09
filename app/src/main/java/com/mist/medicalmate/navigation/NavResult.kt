@@ -27,6 +27,11 @@ internal object NavResult {
     /** 병원 찾기(1m-B)가 돌려주는 병원 이름. */
     const val HOSPITAL_NAME = "result.hospitalName"
 
+    const val PROFILE_SAVED = "result.profileSaved"
+    const val REGISTRATION_COMPLETE = "result.registrationComplete"
+    const val CARD_DELETED = "result.cardDeleted"
+    const val SCHEDULE_DELETED = "result.scheduleDeleted"
+
     /**
      * 그 병원의 주소.
      *

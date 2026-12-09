@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
-import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.ShadowTint
+import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 
 /**
  * DESIGN.md의 `Card`의 `Emphasis` variant.
@@ -35,7 +33,7 @@ enum class MedicalMateCardEmphasis {
  * 테두리 없이 `Elevation/Card`로 층을 표현한다. 선은 목록 구분, 선택, 포커스, 접근성
  * 경계에만 쓴다(문서의 고도 규칙).
  *
- * 그림자는 `Surface`의 `shadowElevation`이 아니라 [Modifier.shadow]로 준다. 전자는
+ * 그림자는 `Surface`의 `shadowElevation` 대신 두 겹의 `Elevation/Card`를 사용한다. 전자는
  * 그림자 색을 받지 않아 검정으로 나오고, 문서의 고도 규칙이 브랜드 틴트 `#1B255A`를 쓰라고 한다.
  * 틴트는 API 28부터 적용되므로 24~27에서는 여전히 검정이다.
  *
@@ -59,12 +57,7 @@ fun MedicalMateCard(
     // Default만 떠 있다. Brand와 Quiet는 면 색으로 구분되므로 그림자를 더하지 않는다.
     val outer =
         if (emphasis == MedicalMateCardEmphasis.DEFAULT) {
-            modifier.shadow(
-                elevation = MedicalMateElevation.card,
-                shape = MedicalMateRadius.lg,
-                ambientColor = ShadowTint,
-                spotColor = ShadowTint,
-            )
+            modifier.medicalMateCardShadow(MedicalMateRadius.lg)
         } else {
             modifier
         }.fillMaxWidth()

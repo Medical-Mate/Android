@@ -34,6 +34,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 
 /**
  * DESIGN.md의 `Text Field`.
@@ -42,8 +43,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  * `interactionSource`가, Filled는 [value]가, Disabled는 [enabled]가, Error는 [errorText]가
  * 각각 결정한다. 상태를 따로 받으면 실제 값과 어긋날 수 있다.
  *
- * Default는 테두리 없는 subtle 면이다. Focus와 Filled는 surface 면에 테두리가 생긴다.
- * 모든 칸에 테두리를 두르면 화면이 선으로 가득 찬다(문서의 고도 규칙).
+ * 활성 상태는 흰 면과 카드 그림자를 쓴다. 포커스와 오류일 때만 2dp 테두리를 보인다.
  *
  * [trailing]은 Figma의 `Actions` 슬롯이다. 지우기·보내기·추가처럼 그 필드에 딸린 동작을
  * 필드 안쪽 끝에 붙인다. 옆에 따로 두면 무엇에 딸린 버튼인지가 흐려진다.
@@ -78,7 +78,6 @@ fun MedicalMateTextField(
             enabled = enabled,
             hasError = errorText != null,
             focused = focused,
-            filled = value.isNotEmpty(),
         )
 
     Column(
@@ -134,8 +133,7 @@ fun MedicalMateTextField(
  *
  * 자유 서술이다. 본문은 `Body/L`이고 내용에 따라 높이가 늘어난다. 최소 120이다.
  *
- * 안내 placeholder는 `fg/subtle`이다. `fg/muted`를 쓰면 안 된다. 문서의 접근성 기준이 `fg/muted`를
- * 텍스트에 쓰지 말라고 한다.
+ * 활성 입력 칸의 플레이스홀더는 `fg/tertiary`를 쓴다.
  *
  * 글자 크기 확대에서 잘리지 않도록 고정 높이를 주지 않는다(문서의 타이포 규칙).
  *
@@ -159,7 +157,6 @@ fun MedicalMateTextArea(
             enabled = enabled,
             hasError = false,
             focused = focused,
-            filled = value.isNotEmpty(),
         )
 
     FieldSurface(
@@ -206,23 +203,21 @@ private fun Counter(length: Int, maxLength: Int, enabled: Boolean) {
     )
 }
 
-private class FieldStyle(val container: Color, val border: BorderStroke?)
+private class FieldStyle(val container: Color, val border: BorderStroke?, val elevated: Boolean = true)
 
 /**
  * 면과 테두리 결정.
  *
- * 상태가 겹칠 때 우선순위가 있다. 비활성이 가장 세고, 그다음이 오류, 포커스, 채워짐
- * 순이다. 오류가 난 칸에 포커스가 있으면 오류를 먼저 보여야 한다.
+ * 비활성, 오류, 포커스 순으로 상태를 적용한다.
  */
 @Composable
-private fun fieldStyle(enabled: Boolean, hasError: Boolean, focused: Boolean, filled: Boolean): FieldStyle {
+private fun fieldStyle(enabled: Boolean, hasError: Boolean, focused: Boolean): FieldStyle {
     val colors = MedicalMateTheme.colors
     return when {
-        !enabled -> FieldStyle(colors.bgSubtle, null)
-        hasError -> FieldStyle(colors.bgDanger, BorderStroke(FocusBorderWidth, colors.fgDanger))
-        focused -> FieldStyle(colors.bgSurface, BorderStroke(FocusBorderWidth, colors.borderFocus))
-        filled -> FieldStyle(colors.bgSurface, BorderStroke(BorderWidth, colors.borderDefault))
-        else -> FieldStyle(colors.bgSubtle, null)
+        !enabled -> FieldStyle(colors.bgSubtle, null, elevated = false)
+        hasError -> FieldStyle(colors.bgSurface, BorderStroke(MedicalMateSize.borderWidth2, colors.fgDanger))
+        focused -> FieldStyle(colors.bgSurface, BorderStroke(MedicalMateSize.borderWidth2, colors.borderFocus))
+        else -> FieldStyle(colors.bgSurface, null)
     }
 }
 
@@ -235,11 +230,17 @@ private fun FieldSurface(
     contentAlignment: Alignment = Alignment.TopStart,
     content: @Composable () -> Unit,
 ) {
+    val shape = MedicalMateRadius.control
+    val layer = if (style.elevated) {
+        modifier.medicalMateCardShadow(shape)
+    } else {
+        modifier
+    }
     Surface(
-        shape = FieldShape,
+        shape = shape,
         color = style.container,
         border = style.border,
-        modifier = modifier.fillMaxWidth(),
+        modifier = layer.fillMaxWidth(),
     ) {
         Box(
             modifier =
@@ -272,7 +273,7 @@ private fun FieldText(
             Text(
                 text = placeholder,
                 style = MedicalMateTheme.typography.bodyL,
-                color = colors.fgSubtle,
+                color = if (enabled) colors.fgTertiary else colors.fgDisabled,
             )
         }
         BasicTextField(
@@ -312,20 +313,6 @@ private fun SupportText(errorText: String?, helperText: String?) {
         },
     )
 }
-
-/**
- * Text Field v2의 radius 16.
- *
- * 문서의 컴포넌트 규격은 14로 적혀 있고 Figma가 16으로 바뀌었다. 같은 개정에서 "56 높이 입력 = 16 ·
- * 그 안 48 버튼 = 12"라는 동심원 규칙이 함께 들어왔다. 바깥에서 여백만큼 뺀 값이 안쪽
- * 반경이 된다.
- */
-private val FieldShape = MedicalMateRadius.md
-
-private val BorderWidth = 1.dp
-
-/** 포커스 링은 문서의 접근성 기준이 2px로 정했다. 오류 테두리도 같은 두께로 둔다. */
-private val FocusBorderWidth = 2.dp
 
 private val TextAreaMinHeight = 120.dp
 

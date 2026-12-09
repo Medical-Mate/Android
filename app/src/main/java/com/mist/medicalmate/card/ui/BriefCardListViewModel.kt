@@ -110,7 +110,7 @@ internal constructor(
      * 한 장씩 `DELETE /api/cards/{id}`로 나간다(#157). 문답 줄은 `DELETE /api/sessions/{id}`다(#338). 안 지워진
      * 것은 목록에 남긴다. 빈 묶음은 함께 사라지고 편집에서 빠져나온다.
      */
-    fun onDeleteConfirm() {
+    fun onDeleteConfirm(onDeleted: () -> Unit = {}) {
         val ids = (mutableUiState.value as? BriefCardListUiState.Content)?.selectedIds.orEmpty()
         if (ids.isEmpty()) return
         updateContent { it.copy(deleteRequested = false) }
@@ -126,6 +126,7 @@ internal constructor(
             cards = cards.filterNot { it.id in gone }
             candidates = emptyList()
             updateContent { content -> content.without(gone).copy(selectedIds = null) }
+            if (gone.isNotEmpty()) onDeleted()
         }
     }
 

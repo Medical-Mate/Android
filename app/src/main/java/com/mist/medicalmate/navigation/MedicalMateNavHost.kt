@@ -288,6 +288,7 @@ private fun NavHostController.briefCardRoutes() = BriefCardRoutes(
             popUpTo<HomeDestination> { inclusive = false }
             launchSingleTop = true
         }
+        currentBackStackEntry?.savedStateHandle?.set(NavResult.CARD_DELETED, "deleted")
     },
     onExit = { popBackStack() },
     // 하단 버튼 셋(#314). 일정 추가는 저장하면 이 카드로 돌아온다.

@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.AppleContainer
 import com.mist.medicalmate.core.designsystem.AppleLabel
-import com.mist.medicalmate.core.designsystem.GoogleBorder
 import com.mist.medicalmate.core.designsystem.GoogleContainer
 import com.mist.medicalmate.core.designsystem.GoogleLabel
+import com.mist.medicalmate.core.designsystem.GoogleOutline
 import com.mist.medicalmate.core.designsystem.KakaoContainer
 import com.mist.medicalmate.core.designsystem.KakaoLabel
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
@@ -54,7 +54,7 @@ enum class MedicalMateSocialProvider(
     KAKAO(KakaoContainer, KakaoLabel, null, R.drawable.ic_kakao_symbol),
     NAVER(NaverContainer, NaverLabel, null),
     APPLE(AppleContainer, AppleLabel, null),
-    GOOGLE(GoogleContainer, GoogleLabel, GoogleBorder),
+    GOOGLE(GoogleContainer, GoogleLabel, GoogleOutline),
 }
 
 /**

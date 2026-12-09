@@ -60,7 +60,7 @@ private val MedicalMateColorScheme =
             onErrorContainer = fgDanger,
             outline = borderDefault,
             outlineVariant = borderSubtle,
-            scrim = bgScrim,
+            scrim = bgDim,
         )
     }
 

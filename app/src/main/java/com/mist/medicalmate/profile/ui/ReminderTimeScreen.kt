@@ -62,12 +62,12 @@ fun ReminderTimeScreen(
                 .padding(
                     start = MedicalMateSize.gutter,
                     end = MedicalMateSize.gutter,
-                    top = MedicalMateSpace.s8,
-                    bottom = MedicalMateSpace.s16,
+                    top = MedicalMateSize.contentTop,
+                    bottom = MedicalMateSize.contentBottom,
                 ),
             verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
         ) {
-            MedicalMateSectionHeader(title = stringResource(R.string.reminder_time_timed))
+            MedicalMateSectionHeader(title = stringResource(R.string.reminder_time_timed), topSpacing = false)
             MedicalMateSettingCard {
                 MedicalMateSettingValueRow(
                     title = stringResource(R.string.my_profile_setting_visit_reminder),

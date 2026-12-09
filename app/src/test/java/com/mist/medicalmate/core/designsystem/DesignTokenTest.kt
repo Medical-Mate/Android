@@ -34,7 +34,7 @@ class DesignTokenTest {
             assertEquals(Color(0xFF131722), bgInverse)
             // Figma가 나중에 늘린 토큰. bg/inverse보다 옅다.
             assertEquals(Color(0xFF3A4053), bgInverseSoft)
-            assertEquals(Color(0xFF131722), bgScrim)
+            assertEquals(Color(0xFF131722).copy(alpha = 0.5f), bgDim)
         }
     }
 
@@ -43,6 +43,7 @@ class DesignTokenTest {
         with(LightMedicalMateColors) {
             assertEquals(Color(0xFF131722), fgDefault)
             assertEquals(Color(0xFF585F73), fgSubtle)
+            assertEquals(Color(0xFF6A7185), fgTertiary)
             assertEquals(Color(0xFF7C8397), fgMuted)
             assertEquals(Color(0xFFC6CAD8), fgDisabled)
             assertEquals(Color(0xFFFFFFFF), fgOnPrimary)
@@ -86,7 +87,7 @@ class DesignTokenTest {
     @Test
     fun `카카오 버튼 색은 공식 가이드 값이다`() {
         assertEquals(Color(0xFFFEE500), KakaoContainer)
-        assertEquals(Color(0xFF191600), KakaoLabel)
+        assertEquals(Color.Black.copy(alpha = 0.85f), KakaoLabel)
     }
 
     @Test
@@ -148,8 +149,10 @@ class DesignTokenTest {
             assertEquals(RoundedCornerShape(24.dp), xl)
             assertEquals(RoundedCornerShape(28.dp), xxl)
             assertEquals(CircleShape, full)
-            // 4.2 Scale에 없는 중간값. 문서의 Button M 전용이다.
+            // radius/14는 버튼 M과 토스트에서 쓴다.
             assertEquals(RoundedCornerShape(14.dp), buttonM)
+            assertEquals(RoundedCornerShape(10.dp), r10)
+            assertEquals(sm, dateCell)
         }
     }
 
@@ -157,7 +160,7 @@ class DesignTokenTest {
     fun `크기와 레이아웃이 문서 값과 같다`() {
         with(MedicalMateSize) {
             assertEquals(48.dp, touchMin)
-            assertEquals(18.dp, iconSm)
+            assertEquals(16.dp, iconSm)
             assertEquals(20.dp, iconMd)
             assertEquals(24.dp, iconLg)
             assertEquals(40.dp, controlSm)
