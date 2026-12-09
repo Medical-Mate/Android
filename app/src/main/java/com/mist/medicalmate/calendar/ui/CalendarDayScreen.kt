@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.mist.medicalmate.R
@@ -26,6 +27,8 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateBadgeTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonSize
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateCard
+import com.mist.medicalmate.core.designsystem.component.MedicalMateCardEmphasis
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDialog
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
@@ -201,24 +204,22 @@ private fun ColumnScope.ScheduleSection(state: CalendarDayUiState, callbacks: Ca
     val edit = schedule.id.toLongOrNull()?.takeIf { schedule.time == null }
 
     MedicalMateSectionHeader(title = stringResource(R.string.calendar_day_schedule), topSpacing = false)
-    Column(
+    // 시안의 `Card{Emphasis=Brand}`(pad 20 · 간격 6 · 반경 20 · `bg/primary-faint`). 고치러 가는
+    // 동작 이름을 읽히려고 누르기는 DS 카드의 [onClick] 대신 여기서 단다.
+    MedicalMateCard(
+        emphasis = MedicalMateCardEmphasis.BRAND,
         modifier =
-        Modifier
-            .fillMaxWidth()
-            .background(color = MedicalMateTheme.colors.bgPrimaryFaint, shape = MedicalMateRadius.lg)
-            .let { base ->
-                if (edit == null) {
-                    base
-                } else {
-                    base.clickable(
-                        role = Role.Button,
-                        onClickLabel = stringResource(R.string.calendar_day_schedule_edit),
-                        onClick = { callbacks.onScheduleEditClick(edit) },
-                    )
-                }
-            }
-            .padding(MedicalMateSpace.s20),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
+        if (edit == null) {
+            Modifier
+        } else {
+            Modifier
+                .clip(MedicalMateRadius.lg)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = stringResource(R.string.calendar_day_schedule_edit),
+                    onClick = { callbacks.onScheduleEditClick(edit) },
+                )
+        },
     ) {
         when {
             state.visited ->
