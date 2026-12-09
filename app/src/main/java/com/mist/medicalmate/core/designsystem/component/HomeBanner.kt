@@ -47,7 +47,6 @@ import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.Red500
 import com.mist.medicalmate.core.designsystem.ShadowSpec
 
 /*
@@ -169,16 +168,8 @@ fun MedicalMateHomeBannerHeader(
         ) {
             OnImageIcon(icon = MedicalMateIcons.Bell, size = MedicalMateSize.iconLg)
             if (hasUnread) {
-                Box(
-                    Modifier.offset(x = MedicalMateSpace.s6, y = -MedicalMateSpace.s6)
-                        .size(MedicalMateSpace.s8)
-                        .background(Red500, MedicalMateRadius.full)
-                        .border(
-                            MedicalMateSize.borderWidth1,
-                            MedicalMateTheme.colors.bgSurface,
-                            MedicalMateRadius.full,
-                        ),
-                )
+                // 점 중심이 종 칸(24)의 (18, 6)에 온다 — 48 터치 칸 가운데에서 (6, -6)이다.
+                MedicalMateNotificationDot(Modifier.offset(x = MedicalMateSpace.s6, y = -MedicalMateSpace.s6))
             }
         }
         Box(

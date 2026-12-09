@@ -1,0 +1,191 @@
+package com.mist.medicalmate.notification.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.MedicalMateIcons
+import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
+import com.mist.medicalmate.core.designsystem.MedicalMateSize
+import com.mist.medicalmate.core.designsystem.MedicalMateSpace
+import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
+import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
+import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMateNotificationRow
+import com.mist.medicalmate.core.designsystem.component.MedicalMateTabs
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
+
+internal enum class HistoryTab(val titleRes: Int, val categoryRes: Int, val icon: Int) {
+    BEFORE_VISIT(R.string.notification_before, R.string.notification_appointment, MedicalMateIcons.Calendar),
+    AFTER_VISIT_RECORD(R.string.notification_after, R.string.notification_record, MedicalMateIcons.Note),
+}
+
+internal data class HistoryRow(val id: String, val message: String, val receivedAt: String, val unread: Boolean)
+
+internal sealed interface HistoryContent {
+    data class Rows(val entries: List<HistoryRow>) : HistoryContent
+    data class Empty(val allDisabled: Boolean) : HistoryContent
+    data object Loading : HistoryContent
+    data object Failed : HistoryContent
+}
+
+internal enum class HistoryNotice {
+    PERMISSION_OFF,
+    REFRESH_FAILED,
+}
+
+/** 알림 정본 1n-3 계열의 표시 전용 화면. 이력 조회와 읽음 처리는 호출자가 제공한다. */
+@Composable
+internal fun NotificationHistoryScreen(
+    tab: HistoryTab,
+    content: HistoryContent,
+    onTab: (HistoryTab) -> Unit,
+    onOpen: (HistoryRow) -> Unit,
+    onBack: () -> Unit,
+    onSettings: () -> Unit,
+    onRetry: () -> Unit,
+    onDeviceSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+    notice: HistoryNotice? = null,
+) {
+    val colors = MedicalMateTheme.colors
+    Box(modifier.fillMaxSize().background(colors.bgSurface)) {
+        Column(Modifier.fillMaxSize()) {
+            MedicalMateNavBar(
+                title = stringResource(R.string.notification_title),
+                onLeadingClick = onBack,
+                actionLabel = stringResource(R.string.notification_settings),
+                onActionClick = onSettings,
+            )
+            MedicalMateTabs(
+                firstLabel = stringResource(HistoryTab.BEFORE_VISIT.titleRes),
+                secondLabel = stringResource(HistoryTab.AFTER_VISIT_RECORD.titleRes),
+                firstSelected = tab == HistoryTab.BEFORE_VISIT,
+                onSelect = { first -> onTab(if (first) HistoryTab.BEFORE_VISIT else HistoryTab.AFTER_VISIT_RECORD) },
+            )
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth().medicalMateBottomInset(),
+                contentAlignment = Alignment.Center,
+            ) {
+                when (content) {
+                    is HistoryContent.Rows -> HistoryList(tab, content.entries, notice != null, onOpen)
+
+                    is HistoryContent.Empty ->
+                        MedicalMateEmptyState(
+                            type = MedicalMateEmptyStateType.NO_RECORD,
+                            icon = MedicalMateIcons.Bell,
+                            title = stringResource(R.string.notification_empty),
+                            description = stringResource(
+                                if (content.allDisabled) {
+                                    R.string.notification_disabled
+                                } else {
+                                    R.string.notification_empty_help
+                                },
+                            ),
+                            modifier = Modifier.padding(horizontal = MedicalMateSize.gutter),
+                        )
+
+                    HistoryContent.Loading ->
+                        MedicalMateLoadingSpinner(
+                            message = stringResource(R.string.notification_loading),
+                            indicatorColor = colors.fgDefault,
+                        )
+
+                    HistoryContent.Failed ->
+                        MedicalMateEmptyState(
+                            type = MedicalMateEmptyStateType.OFFLINE,
+                            title = stringResource(R.string.notification_failed),
+                            description = stringResource(R.string.notification_failed_help),
+                            actionLabel = stringResource(R.string.hospital_pick_retry),
+                            onActionClick = onRetry,
+                            modifier = Modifier.padding(horizontal = MedicalMateSize.gutter),
+                        )
+                }
+            }
+        }
+        if (notice != null) {
+            HistoryToast(notice, onRetry, onDeviceSettings, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+/** 권한 꺼짐(Warning · 기기 설정)과 갱신 실패(Danger · 다시 시도) 토스트. 행동이 있어 5초 이상 보인다. */
+@Composable
+private fun HistoryToast(
+    notice: HistoryNotice,
+    onRetry: () -> Unit,
+    onDeviceSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val permission = notice == HistoryNotice.PERMISSION_OFF
+    MedicalMateToast(
+        message = stringResource(
+            if (permission) R.string.notification_permission_off else R.string.notification_refresh_failed,
+        ),
+        modifier = modifier
+            .medicalMateBottomInset()
+            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+        tone = if (permission) MedicalMateToastTone.WARNING else MedicalMateToastTone.DANGER,
+        actionLabel = stringResource(
+            if (permission) R.string.notification_open_settings else R.string.hospital_pick_retry,
+        ),
+        onActionClick = if (permission) onDeviceSettings else onRetry,
+    )
+}
+
+/** 알림 목록. 토스트가 떠 있으면 목록 끝이 토스트 뒤에 가리지 않게 토스트 높이 + 32를 비운다. */
+@Composable
+private fun HistoryList(tab: HistoryTab, entries: List<HistoryRow>, toastShown: Boolean, onOpen: (HistoryRow) -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            bottom = if (toastShown) MedicalMateSize.touchMin + MedicalMateSpace.s32 else MedicalMateSize.contentBottom,
+        ),
+    ) {
+        items(entries, key = HistoryRow::id) { row ->
+            MedicalMateNotificationRow(
+                icon = tab.icon,
+                category = stringResource(tab.categoryRes),
+                receivedAt = row.receivedAt,
+                message = row.message,
+                unread = row.unread,
+                unreadLabel = stringResource(R.string.notification_unread),
+                onClick = { onOpen(row) },
+            )
+        }
+    }
+}
+
+@MedicalMateScreenPreviews
+@Composable
+private fun NotificationHistoryScreenPreview() {
+    MedicalMateTheme {
+        NotificationHistoryScreen(
+            tab = HistoryTab.BEFORE_VISIT,
+            content = HistoryContent.Rows(
+                listOf(HistoryRow("1", "9월 18일 (금) 오전 10:30 서울OO병원 내과 진료가 있어요.", "오전 10:30", true)),
+            ),
+            onTab = {},
+            onOpen = {},
+            onBack = {},
+            onSettings = {},
+            onRetry = {},
+            onDeviceSettings = {},
+        )
+    }
+}
