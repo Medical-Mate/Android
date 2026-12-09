@@ -88,7 +88,7 @@ fun MedicalMateDateCell(
             )
             .clearAndSetSemantics { contentDescription = spoken }
             .background(color = cellBackground(selected, isToday, enabled), shape = MedicalMateRadius.dateCell)
-            .then(todayBorder(isToday = isToday, selected = selected, enabled = enabled)),
+            .todayBorder(isToday = isToday, selected = selected, enabled = enabled),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -143,15 +143,15 @@ private fun cellBackground(selected: Boolean, isToday: Boolean, enabled: Boolean
 
 /** 오늘 표시는 고른 칸에서 생략한다. 채움이 이미 그 칸을 가리킨다. */
 @Composable
-private fun todayBorder(isToday: Boolean, selected: Boolean, enabled: Boolean): Modifier =
+private fun Modifier.todayBorder(isToday: Boolean, selected: Boolean, enabled: Boolean): Modifier =
     if (isToday && !selected && enabled) {
-        Modifier.border(
+        border(
             width = TodayBorderWidth,
             color = MedicalMateTheme.colors.borderPrimary,
             shape = MedicalMateRadius.dateCell,
         )
     } else {
-        Modifier
+        this
     }
 
 /**

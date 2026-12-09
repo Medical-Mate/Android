@@ -26,24 +26,24 @@ internal class HomeEntryMotion(private val elapsed: State<Float>) {
             scaleX = scale
             scaleY = scale
         },
-        title = slide(250, 800, 14.dp),
-        body = slide(350, 900, 14.dp),
-        link = slide(450, 1_000, 14.dp),
+        title = Modifier.slide(250, 800, 14.dp),
+        body = Modifier.slide(350, 900, 14.dp),
+        link = Modifier.slide(450, 1_000, 14.dp),
     )
 
     val header: Modifier = Modifier.graphicsLayer { alpha = progress(150, 550, strong = false) }
 
     val sheet: Modifier = Modifier.graphicsLayer { translationY = 56.dp.toPx() * (1f - progress(100, 800)) }
 
-    val action: Modifier = slide(400, 900, 12.dp)
-    val resumeOrEmpty: Modifier = slide(490, 990, 12.dp)
-    val recent: Modifier = slide(580, 1_080, 12.dp)
-    val upcoming: Modifier = slide(670, 1_170, 12.dp)
+    val action: Modifier = Modifier.slide(400, 900, 12.dp)
+    val resumeOrEmpty: Modifier = Modifier.slide(490, 990, 12.dp)
+    val recent: Modifier = Modifier.slide(580, 1_080, 12.dp)
+    val upcoming: Modifier = Modifier.slide(670, 1_170, 12.dp)
 
     fun ringFill(): Float = progress(750, 1_550, strong = false)
     fun ringLabel(): Float = progress(1_000, 1_400, strong = false)
 
-    private fun slide(start: Int, end: Int, distance: Dp): Modifier = Modifier.graphicsLayer {
+    private fun Modifier.slide(start: Int, end: Int, distance: Dp): Modifier = graphicsLayer {
         val fraction = progress(start, end)
         alpha = fraction
         translationY = distance.toPx() * (1f - fraction)

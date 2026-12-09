@@ -58,8 +58,8 @@ data class MedicalMateHospitalChip(val label: String, val tone: MedicalMateHospi
 @Composable
 fun MedicalMateHospitalCard(
     name: String,
-    address: String? = null,
     modifier: Modifier = Modifier,
+    address: String? = null,
     chips: List<MedicalMateHospitalChip> = emptyList(),
 ) {
     val colors = MedicalMateTheme.colors

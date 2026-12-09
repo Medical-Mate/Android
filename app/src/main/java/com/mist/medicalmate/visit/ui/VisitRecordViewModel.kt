@@ -40,7 +40,7 @@ internal constructor(
     private val repository: VisitRepository,
     private val followUpScheduler: FollowUpScheduler,
     private val clock: Clock,
-    private val savedState: SavedStateHandle = SavedStateHandle(),
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
     /**
      * 진료를 받은 날.

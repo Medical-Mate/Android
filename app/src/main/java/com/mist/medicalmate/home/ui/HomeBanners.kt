@@ -245,8 +245,9 @@ internal fun tomorrowDetail(time: LocalTime?, clinic: String?): String? =
 /** 장마다 다른 사진. 첫 장 자리의 셋은 같은 사진이고, 처음 홈은 그 사진을 짧은 칸에 맞춰 뽑은 것이다. */
 @DrawableRes
 private fun HomeBanner.image(): Int = when (this) {
-    HomeBanner.Welcome -> R.drawable.img_home_banner_first
-    is HomeBanner.Today, is HomeBanner.Tomorrow, is HomeBanner.CardReady -> R.drawable.img_home_banner_today
+    // 첫 장은 상황이 달라도 같은 사진이다(1n-2 · 1n-1 · 1n-1-4 · 1n-1-5가 모두 한 이미지를 쓴다).
+    HomeBanner.Welcome, is HomeBanner.Today, is HomeBanner.Tomorrow, is HomeBanner.CardReady ->
+        R.drawable.img_home_banner_first
     HomeBanner.Message -> R.drawable.img_home_banner_message
     HomeBanner.Schedule -> R.drawable.img_home_banner_schedule
     is HomeBanner.SaveCard -> R.drawable.img_home_banner_save
