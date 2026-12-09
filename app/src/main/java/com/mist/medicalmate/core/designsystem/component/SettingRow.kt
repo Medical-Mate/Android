@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateEffects
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
@@ -162,5 +161,5 @@ fun MedicalMateSettingValueRow(title: String, value: String, modifier: Modifier 
     }
 }
 
-/** 시안 설정 카드의 좌우 18. 간격 토큰에 없는 값이고 다른 카드(`List Row` · `Card / Action`)도 그렇게 둔다. */
-private val CardPaddingHorizontal = 18.dp
+/** 시안 설정 카드의 좌우 16(1s-1 · 1s-3, `space/inset-card`, D02). */
+private val CardPaddingHorizontal = MedicalMateSpace.insetCard

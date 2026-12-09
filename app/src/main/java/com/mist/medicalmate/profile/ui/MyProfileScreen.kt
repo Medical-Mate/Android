@@ -237,8 +237,8 @@ private fun AppInfoSection(appVersion: String) {
  */
 @Composable
 private fun ProfileCard(profile: MyProfile) {
-    // 시안 `Profile`. 사방 18 · 아바타와 글 사이 14 · 글 줄 사이 3이다.
-    MedicalMateSettingCard(verticalPadding = ProfileCardPadding) {
+    // 시안 `Profile`. 사방 16 · 아바타와 글 사이 14 · 글 줄 사이 2다(D02 · D36).
+    MedicalMateSettingCard(verticalPadding = MedicalMateSpace.insetCard) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
@@ -249,7 +249,7 @@ private fun ProfileCard(profile: MyProfile) {
                 size = AvatarSize,
                 contentDescription = null,
             )
-            Column(verticalArrangement = Arrangement.spacedBy(ProfileLineGap)) {
+            Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s2)) {
                 profile.name?.let { name ->
                     Text(
                         text = name,
@@ -321,11 +321,6 @@ private fun summaryText(field: HealthField): String = when (field.status) {
 
 /** 시안의 아바타는 이 화면에서만 56이다. 홈 헤더는 44다. */
 private val AvatarSize = 56.dp
-
-/** 시안 `Profile` 카드의 사방 18과 글 줄 사이 3. 토큰에 없는 값이다. */
-private val ProfileCardPadding = 18.dp
-
-private val ProfileLineGap = 3.dp
 
 @MedicalMateScreenPreviews
 @Composable

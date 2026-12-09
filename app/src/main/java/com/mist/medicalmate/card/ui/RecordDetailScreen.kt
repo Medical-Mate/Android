@@ -108,7 +108,7 @@ private fun ColumnScope.DetailContent(detail: RecordDetail, expandedSteps: Set<I
 @Composable
 private fun Head(detail: RecordDetail) {
     Column(
-        modifier = Modifier.padding(bottom = HeadBottom),
+        modifier = Modifier.padding(bottom = MedicalMateSpace.s16),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
     ) {
         Row(
@@ -235,8 +235,6 @@ private fun FailedContent(onRetryClick: () -> Unit, modifier: Modifier = Modifie
         )
     }
 }
-
-private val HeadBottom = 18.dp
 
 /** 점 지름. */
 private val DotSize = 10.dp
