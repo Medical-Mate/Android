@@ -60,7 +60,6 @@ object MedicalMateIcons {
     val Pill = R.drawable.ic_pill
     val HeartPulse = R.drawable.ic_heart_pulse
     val BodyPoint = R.drawable.ic_body_point
-    val Hospital = R.drawable.ic_hospital
     val LocationPin = R.drawable.ic_location_pin
 
     // 액션

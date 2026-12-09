@@ -20,7 +20,7 @@ internal val SCHEDULE_ADD_SUGGESTIONS =
         VoiceSuggestion(
             R.string.voice_suggest_schedule_hospital,
             R.string.voice_suggest_schedule_hospital_do,
-            MedicalMateIcons.Hospital,
+            MedicalMateIcons.LocationPin,
         ),
         VoiceSuggestion(
             R.string.voice_suggest_schedule_save,

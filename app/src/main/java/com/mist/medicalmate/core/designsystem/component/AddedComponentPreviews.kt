@@ -81,15 +81,6 @@ private fun CardPickPreview() {
 @Composable
 private fun HospitalCardPreview() {
     ComponentPreviewSurface {
-        MedicalMateHospitalCard(
-            name = "서울OO병원 내과",
-            address = "서울 관악구 남부순환로 1820, 3층",
-            chips =
-            listOf(
-                MedicalMateHospitalChip("09.12 진료", MedicalMateHospitalChipTone.PAST),
-                MedicalMateHospitalChip("09.26 재방문", MedicalMateHospitalChipTone.PLANNED),
-            ),
-        )
         MedicalMateHospitalCard(name = "서울OO병원 내과", address = "서울 관악구 남부순환로 1820, 3층")
     }
 }
