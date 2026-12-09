@@ -130,9 +130,9 @@ internal constructor(
      * 사본은 화면에 바로 반영하고 저장 성공은 서버 응답을 받은 뒤 알린다.
      */
     fun onEditDoneClick(cardId: String?, onFailed: (VisitSaveFailure) -> Unit = {}, onSaved: () -> Unit = {}) {
-        val content = mutableUiState.value as? VisitRecordUiState.Content ?: return
-        val draft = content.draft ?: return
-        if (content.saving) return
+        val content = mutableUiState.value as? VisitRecordUiState.Content
+        val draft = content?.draft
+        if (content == null || draft == null || content.saving) return
         mutableUiState.value = content.copy(record = content.record.copy(items = draft.items), draft = null)
         onSaveClick(cardId, onFailed, onSaved)
     }
@@ -207,22 +207,21 @@ internal constructor(
 
     /** 이미 저장한 기록은 서버 삭제에 성공한 뒤 화면을 떠난다. */
     fun onDeleteConfirm(onDeleted: () -> Unit) {
-        val content = mutableUiState.value as? VisitRecordUiState.Content ?: return
-        if (content.saving) return
+        val content = mutableUiState.value as? VisitRecordUiState.Content
+        if (content == null || content.saving) return
         val visitId = savedState.get<Long>(SAVED_VISIT_ID)
         if (visitId == null) {
             update { it.copy(deleteRequested = false, draft = null) }
             onDeleted()
-            return
-        }
-
-        update { it.copy(saving = true) }
-        viewModelScope.launch {
-            val deleted = repository.delete(visitId) is ApiResult.Success
-            update { it.copy(saving = false, deleteRequested = !deleted) }
-            if (deleted) {
-                savedState.remove<Long>(SAVED_VISIT_ID)
-                onDeleted()
+        } else {
+            update { it.copy(saving = true) }
+            viewModelScope.launch {
+                val deleted = repository.delete(visitId) is ApiResult.Success
+                update { it.copy(saving = false, deleteRequested = !deleted) }
+                if (deleted) {
+                    savedState.remove<Long>(SAVED_VISIT_ID)
+                    onDeleted()
+                }
             }
         }
     }

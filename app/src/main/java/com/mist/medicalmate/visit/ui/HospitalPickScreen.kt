@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,28 +59,8 @@ fun HospitalPickScreen(
     onSkipClick: () -> Unit = {},
     onRetry: () -> Unit = {},
 ) {
-    var loading by remember { mutableStateOf(false) }
-    var failureToast by remember { mutableStateOf(false) }
-    LaunchedEffect(state.searching) {
-        loading = false
-        if (state.searching) {
-            delay(LOADING_DELAY_MS)
-            loading = true
-        }
-    }
-    LaunchedEffect(state.failed) {
-        failureToast = state.failed
-        if (state.failed) {
-            delay(RETRY_TOAST_MS)
-            failureToast = false
-        }
-    }
-    val showToast = state.failed && failureToast
-    val submitLabel = when {
-        state.purpose == HospitalPickPurpose.AFTER_VISIT -> R.string.hospital_pick_next
-        state.canSkipBeforeVisit -> R.string.hospital_pick_submit_before
-        else -> R.string.hospital_pick_submit
-    }
+    val loading = rememberDelayedLoading(state.searching)
+    val showToast = rememberFailureToast(state.failed)
 
     Box(modifier = modifier.fillMaxSize().background(MedicalMateTheme.colors.bgSurface)) {
         Column(Modifier.fillMaxSize()) {
@@ -94,47 +75,10 @@ fun HospitalPickScreen(
                 when {
                     loading && state.searching -> SearchLoading()
                     state.showSubmit -> SearchResults(state, onHospitalClick)
-                    !state.searching -> {
-                        Box(
-                            modifier = Modifier.weight(1f).fillMaxWidth().padding(
-                                start = MedicalMateSize.gutter,
-                                end = MedicalMateSize.gutter,
-                                top = MedicalMateSpace.s20,
-                                bottom = MedicalMateSize.contentBottom,
-                            ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            SearchEmptyState(
-                                state = state,
-                                onSkip = onSkipClick.takeIf { state.canSkipAfterVisit },
-                            )
-                        }
-                    }
+                    !state.searching -> SearchEmpty(state, onSkip = onSkipClick.takeIf { state.canSkipAfterVisit })
                 }
             }
-            if (state.showSubmit) {
-                MedicalMateFooter(buttonSpacing = MedicalMateSpace.s12) {
-                    if (state.canSkipAfterVisit) {
-                        if (showToast) {
-                            Spacer(Modifier.height(MedicalMateSize.touchMin))
-                        } else {
-                            MedicalMateButton(
-                                onClick = onSkipClick,
-                                label = stringResource(R.string.hospital_pick_skip_record),
-                                modifier = Modifier.fillMaxWidth(),
-                                type = MedicalMateButtonType.TEXT,
-                                size = MedicalMateButtonSize.M,
-                            )
-                        }
-                    }
-                    MedicalMateButton(
-                        onClick = onSubmitClick,
-                        label = stringResource(submitLabel),
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = state.canSubmit,
-                    )
-                }
-            }
+            if (state.showSubmit) SubmitFooter(state, hideSkip = showToast, onSkipClick, onSubmitClick)
         }
         if (showToast) {
             val clearance = if (state.showSubmit) {
@@ -153,6 +97,90 @@ fun HospitalPickScreen(
                 onActionClick = onRetry,
             )
         }
+    }
+}
+
+/** 검색이 잠깐 걸리면 바로 띄우지 않고 [LOADING_DELAY_MS] 뒤에 로딩을 보인다. 빠른 응답에 깜빡이지 않게 한다. */
+@Composable
+private fun rememberDelayedLoading(searching: Boolean): Boolean {
+    var loading by remember { mutableStateOf(false) }
+    LaunchedEffect(searching) {
+        loading = false
+        if (searching) {
+            delay(LOADING_DELAY_MS)
+            loading = true
+        }
+    }
+    return loading
+}
+
+/** 검색이 실패하면 [RETRY_TOAST_MS] 동안 다시 찾기 토스트를 띄운다. */
+@Composable
+private fun rememberFailureToast(failed: Boolean): Boolean {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(failed) {
+        shown = failed
+        if (failed) {
+            delay(RETRY_TOAST_MS)
+            shown = false
+        }
+    }
+    return failed && shown
+}
+
+/** 결과가 없거나 못 찾았을 때. 남은 높이의 가운데에 선다. */
+@Composable
+private fun ColumnScope.SearchEmpty(state: HospitalPickUiState, onSkip: (() -> Unit)?) {
+    Box(
+        modifier = Modifier.weight(1f).fillMaxWidth().padding(
+            start = MedicalMateSize.gutter,
+            end = MedicalMateSize.gutter,
+            top = MedicalMateSpace.s20,
+            bottom = MedicalMateSize.contentBottom,
+        ),
+        contentAlignment = Alignment.Center,
+    ) {
+        SearchEmptyState(state = state, onSkip = onSkip)
+    }
+}
+
+/**
+ * 하단 버튼. 진료 후에는 병원 없이 넘어가는 글자 버튼이 위에 선다.
+ *
+ * 토스트가 떠 있는 동안은 그 버튼 자리를 비워 둔다 — 토스트가 그 자리에 선다.
+ */
+@Composable
+private fun SubmitFooter(
+    state: HospitalPickUiState,
+    hideSkip: Boolean,
+    onSkipClick: () -> Unit,
+    onSubmitClick: () -> Unit,
+) {
+    val submitLabel = when {
+        state.purpose == HospitalPickPurpose.AFTER_VISIT -> R.string.hospital_pick_next
+        state.canSkipBeforeVisit -> R.string.hospital_pick_submit_before
+        else -> R.string.hospital_pick_submit
+    }
+    MedicalMateFooter(buttonSpacing = MedicalMateSpace.s12) {
+        if (state.canSkipAfterVisit) {
+            if (hideSkip) {
+                Spacer(Modifier.height(MedicalMateSize.touchMin))
+            } else {
+                MedicalMateButton(
+                    onClick = onSkipClick,
+                    label = stringResource(R.string.hospital_pick_skip_record),
+                    modifier = Modifier.fillMaxWidth(),
+                    type = MedicalMateButtonType.TEXT,
+                    size = MedicalMateButtonSize.M,
+                )
+            }
+        }
+        MedicalMateButton(
+            onClick = onSubmitClick,
+            label = stringResource(submitLabel),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = state.canSubmit,
+        )
     }
 }
 

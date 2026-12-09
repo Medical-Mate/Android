@@ -88,24 +88,7 @@ fun MedicalMateNavBar(
     val action = if (hasAction) NavAction(actionLabel, onActionClick, actionEnabled) else null
     val secondary = if (hasSecondary) NavAction(secondaryActionLabel, onSecondaryActionClick) else null
     if (type == MedicalMateNavType.ROOT) {
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(min = MedicalMateSize.navBarHeight)
-                .background(background)
-                .bottomBorder(colors.borderSubtle)
-                .padding(horizontal = MedicalMateSize.gutter),
-            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MedicalMateTheme.typography.headingM,
-                color = colors.fgDefault,
-                modifier = Modifier.weight(1f),
-            )
-            TrailingSlots(action, secondary)
-        }
+        RootNavBar(title, background, action, secondary, modifier)
         return
     }
     val titleInset =
@@ -152,6 +135,36 @@ fun MedicalMateNavBar(
 }
 
 private class NavAction(val label: String, val onClick: () -> Unit, val enabled: Boolean = true)
+
+/** 탭 첫 화면의 바. 제목이 왼쪽 거터에서 시작하고 뒤로 가기 자리가 없다. */
+@Composable
+private fun RootNavBar(
+    title: String,
+    background: Color,
+    action: NavAction?,
+    secondary: NavAction?,
+    modifier: Modifier,
+) {
+    val colors = MedicalMateTheme.colors
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = MedicalMateSize.navBarHeight)
+            .background(background)
+            .bottomBorder(colors.borderSubtle)
+            .padding(horizontal = MedicalMateSize.gutter),
+        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MedicalMateTheme.typography.headingM,
+            color = colors.fgDefault,
+            modifier = Modifier.weight(1f),
+        )
+        TrailingSlots(action, secondary)
+    }
+}
 
 /**
  * 우측 슬롯. 액션이 없어도 자리를 지킨다. 둘이면 보조 액션이 왼쪽이다.

@@ -134,12 +134,6 @@ constructor(
     override suspend fun update(visitId: Long, visit: NewVisit): ApiResult<Visit> =
         apiCall(json) { api.update(visitId, UpdateVisitRequest(axes = visit.toAxes())) }.map { it.toVisit() }
 
-    private fun NewVisit.toAxes(): List<VisitAxisRequest> = items.map { item ->
-        // 재방문 줄의 날짜는 구조화된 followUp 값으로 다룬다.
-        val value = if (item.axis == AXIS_FOLLOW_UP) item.value.withoutRevisitNote(followUp) else item.value
-        VisitAxisRequest(axis = item.axis, value = value)
-    }
-
     override suspend fun delete(visitId: Long): ApiResult<Unit> = apiCall(json) { api.delete(visitId) }
 
     override suspend fun deleteAll(visitIds: Set<String>): Set<String> = visitIds
@@ -263,3 +257,9 @@ data class VisitItem(val axis: String, val label: String, val value: String)
  * 정하는 흐름(1r-2-A)이다. AI가 날짜를 잘못 뽑을 수 있어서 조용히 일정이 생기면 안 된다.
  */
 data class VisitFollowUp(val date: LocalDate, val text: String? = null, val approximate: Boolean = false)
+
+private fun NewVisit.toAxes(): List<VisitAxisRequest> = items.map { item ->
+    // 재방문 줄의 날짜는 구조화된 followUp 값으로 다룬다.
+    val value = if (item.axis == AXIS_FOLLOW_UP) item.value.withoutRevisitNote(followUp) else item.value
+    VisitAxisRequest(axis = item.axis, value = value)
+}

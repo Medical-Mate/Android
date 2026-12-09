@@ -240,13 +240,7 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
                 // 되물은 뒤면 되물은 후보 안에서 센다(#320). 전체 결과로 세면 "이름이 같은 병원이 2곳이에요"에
                 // "두 번째"라고 했을 때 목록의 두 번째 다른 병원이 골라졌다.
                 val results = mutableUiState.value.let { it.voiceCandidates.ifEmpty { it.results } }
-                val hospital = if (voice.ordinal ==
-                    VoiceWords.LAST
-                ) {
-                    results.lastOrNull()
-                } else {
-                    results.getOrNull(voice.ordinal)
-                }
+                val hospital = results.pickAt(voice.ordinal)
                 if (hospital == null) {
                     VoiceReply.Done(R.string.voice_hospital_no_row)
                 } else {
@@ -335,9 +329,6 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
         }
     }
 
-    private fun ApiResult<HospitalSearchResult>.isHit(): Boolean =
-        this is ApiResult.Success && value.hospitals.isNotEmpty()
-
     private companion object {
         /**
          * 검색어가 멎었다고 보는 시간.
@@ -347,3 +338,9 @@ internal constructor(private val repository: HospitalRepository) : ViewModel() {
         const val DEBOUNCE_MILLIS = 300L
     }
 }
+
+private fun ApiResult<HospitalSearchResult>.isHit(): Boolean = this is ApiResult.Success && value.hospitals.isNotEmpty()
+
+/** 말한 차례의 병원. "마지막"이면 끝 줄이다. */
+private fun List<Hospital>.pickAt(ordinal: Int): Hospital? =
+    if (ordinal == VoiceWords.LAST) lastOrNull() else getOrNull(ordinal)

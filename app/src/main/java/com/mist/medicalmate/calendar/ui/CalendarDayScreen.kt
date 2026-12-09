@@ -118,16 +118,20 @@ fun CalendarDayScreen(
         }
     }
 
-    if (state.deleteRequested) {
-        MedicalMateDialog(
-            title = stringResource(R.string.calendar_day_schedule_delete_title),
-            message = stringResource(R.string.calendar_day_schedule_delete_body),
-            confirmLabel = stringResource(R.string.calendar_day_schedule_delete_confirm),
-            onConfirm = callbacks.onScheduleDeleteConfirm,
-            dismissLabel = stringResource(R.string.calendar_day_edit_cancel),
-            onDismissRequest = callbacks.onScheduleDeleteDismiss,
-        )
-    }
+    if (state.deleteRequested) ScheduleDeleteDialog(callbacks)
+}
+
+/** 일정 삭제 확인. 개체를 통째로 지우는 자리라 확인을 받는다. */
+@Composable
+private fun ScheduleDeleteDialog(callbacks: CalendarDayCallbacks) {
+    MedicalMateDialog(
+        title = stringResource(R.string.calendar_day_schedule_delete_title),
+        message = stringResource(R.string.calendar_day_schedule_delete_body),
+        confirmLabel = stringResource(R.string.calendar_day_schedule_delete_confirm),
+        onConfirm = callbacks.onScheduleDeleteConfirm,
+        dismissLabel = stringResource(R.string.calendar_day_edit_cancel),
+        onDismissRequest = callbacks.onScheduleDeleteDismiss,
+    )
 }
 
 /**

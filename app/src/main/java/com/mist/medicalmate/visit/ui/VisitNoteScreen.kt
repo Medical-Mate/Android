@@ -221,12 +221,7 @@ private fun VisitCard(visit: VisitHeadline) {
             horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
             verticalAlignment = Alignment.Top,
         ) {
-            Box(
-                modifier =
-                Modifier
-                    .size(VisitLocationSlot),
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(modifier = Modifier.size(VisitLocationSlot), contentAlignment = Alignment.Center) {
                 Icon(
                     painter = painterResource(MedicalMateIcons.LocationPin),
                     contentDescription = null,

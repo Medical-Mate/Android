@@ -3,6 +3,7 @@ package com.mist.medicalmate.card.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -130,39 +131,21 @@ private fun BriefCardRoute(
     var exportRequest by remember { mutableIntStateOf(0) }
     // 문답에서 막 만든 카드면 뒤로 가기가 홈이다. 아래에 끝난 문답이 쌓여 있다. 카드는 만들 때 이미 확정돼 있다.
     val toHome = sessionId != null && content != null
-    val exit = if (toHome) routes.onHome else routes.onExit
     BackHandler(enabled = toHome, onBack = routes.onHome)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // 갤러리에 저장했는지 알리는 글(#306). 잠깐 띄우고 걷는다.
-    var saveMessage by remember { mutableStateOf<Int?>(null) }
-    var failedImage by remember { mutableStateOf<ImageBitmap?>(null) }
-    var toastSequence by remember { mutableIntStateOf(0) }
-    fun showSaveResult(message: Int, retryImage: ImageBitmap? = null) {
-        saveMessage = message
-        failedImage = retryImage
-        toastSequence++
-    }
-    LaunchedEffect(toastSequence) {
-        if (saveMessage != null) {
-            delay(if (failedImage == null) 3_000L else 5_000L)
-            saveMessage = null
-            failedImage = null
-        }
-    }
+    val toast = rememberSaveToast()
     val saveImage = rememberBriefCardSaver { image, saved ->
-        if (saved) {
-            showSaveResult(R.string.brief_card_export_saved)
-        } else {
-            showSaveResult(R.string.brief_card_export_save_failed, retryImage = image)
-        }
+        val message = if (saved) R.string.brief_card_export_saved else R.string.brief_card_export_save_failed
+        toast.show(message, retryImage = image.takeUnless { saved })
     }
 
     val callbacks =
         BriefCardCallbacks(
-            onBackClick = exit,
+            onBackClick = if (toHome) routes.onHome else routes.onExit,
             onEditClick = viewModel::onEditClick,
-            onEditDoneClick = { viewModel.onEditDoneClick { showSaveResult(R.string.toast_saved) } },
+            onEditDoneClick = { viewModel.onEditDoneClick { toast.show(R.string.toast_saved) } },
             onCancelClick = viewModel::onCancelClick,
             edit = viewModel.editActions,
             onDeleteClick = viewModel::onDeleteClick,
@@ -187,17 +170,50 @@ private fun BriefCardRoute(
         state = state,
         callbacks = callbacks,
         modifier = modifier,
-        toastMessage = saveMessage?.let { stringResource(it) },
-        retryToast = failedImage?.let { image ->
+        toastMessage = toast.message?.let { stringResource(it) },
+        retryToast = toast.failedImage?.let { image ->
             {
-                failedImage = null
-                saveMessage = null
+                toast.clear()
                 saveImage(image)
             }
         },
         openExport = export,
         exportRequest = exportRequest,
     )
+}
+
+/** 저장 결과를 잠깐 띄우는 토스트. 실패하면 다시 저장할 이미지를 들고 5초, 아니면 3초 선다. */
+@Stable
+private class SaveToast {
+    var message by mutableStateOf<Int?>(null)
+        private set
+    var failedImage by mutableStateOf<ImageBitmap?>(null)
+        private set
+    var sequence by mutableIntStateOf(0)
+        private set
+
+    fun show(message: Int, retryImage: ImageBitmap? = null) {
+        this.message = message
+        failedImage = retryImage
+        sequence++
+    }
+
+    fun clear() {
+        message = null
+        failedImage = null
+    }
+}
+
+@Composable
+private fun rememberSaveToast(): SaveToast {
+    val toast = remember { SaveToast() }
+    LaunchedEffect(toast.sequence) {
+        if (toast.message != null) {
+            delay(if (toast.failedImage == null) 3_000L else 5_000L)
+            toast.clear()
+        }
+    }
+    return toast
 }
 
 /**

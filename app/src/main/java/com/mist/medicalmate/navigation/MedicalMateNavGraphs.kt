@@ -196,12 +196,15 @@ internal fun NavGraphBuilder.calendarDestinations(navController: NavHostControll
                 ),
             )
         },
-        onExit = { navController.popBackStack() },
-        onDeleted = {
-            if (!navController.popBackStack<CalendarDestination>(inclusive = false)) {
-                navController.selectTab(MedicalMateTab.CALENDAR)
+        onExit = { deleted ->
+            if (!deleted) {
+                navController.popBackStack()
+            } else {
+                if (!navController.popBackStack<CalendarDestination>(inclusive = false)) {
+                    navController.selectTab(MedicalMateTab.CALENDAR)
+                }
+                navController.currentBackStackEntry?.savedStateHandle?.set(NavResult.SCHEDULE_DELETED, "deleted")
             }
-            navController.currentBackStackEntry?.savedStateHandle?.set(NavResult.SCHEDULE_DELETED, "deleted")
         },
     )
     scheduleAddDestination(

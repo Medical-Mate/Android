@@ -98,17 +98,15 @@ internal constructor(
      */
     private fun fillCardItemCount() {
         val cardId = mutableUiState.value.cardSheet?.takeIf { it.itemCount == null }?.id ?: return
-        viewModelScope.launch { fillCardItemCount(cardId) }
-    }
-
-    private suspend fun fillCardItemCount(cardId: String) {
-        val detail = cardId.toLongOrNull()?.let { cardRepository.card(it) }.card() ?: return
-        mutableUiState.update { state ->
-            val sheet = state.cardSheet?.takeIf { it.id == cardId } ?: return@update state
-            state.copy(
-                cardSheet =
-                sheet.copy(itemCount = detail.items.size, writtenOn = sheet.writtenOn ?: detail.writtenOn),
-            )
+        viewModelScope.launch {
+            val detail = cardId.toLongOrNull()?.let { cardRepository.card(it) }.card() ?: return@launch
+            mutableUiState.update { state ->
+                val sheet = state.cardSheet?.takeIf { it.id == cardId } ?: return@update state
+                state.copy(
+                    cardSheet =
+                    sheet.copy(itemCount = detail.items.size, writtenOn = sheet.writtenOn ?: detail.writtenOn),
+                )
+            }
         }
     }
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +48,49 @@ import java.time.LocalTime
  */
 
 /**
+ * 배너를 저절로 넘긴다. 첫 장은 5초, 나머지는 4초 머문다.
+ *
+ * [paused]가 참인 동안은 세지 않고, 풀리면 첫 장이라도 4초부터 다시 센다.
+ */
+@Composable
+private fun BannerAutoAdvance(pager: PagerState, size: Int, paused: () -> Boolean) {
+    LaunchedEffect(pager, size) {
+        var resuming = false
+        snapshotFlow { pager.settledPage to paused() }
+            .collectLatest { (page, held) ->
+                if (held) {
+                    resuming = true
+                    return@collectLatest
+                }
+                val duration = if (!resuming && page % size == 0) FIRST_BANNER_DWELL_MILLIS else BANNER_DWELL_MILLIS
+                delay(duration)
+                resuming = false
+                launch {
+                    pager.animateScrollToPage(
+                        (page + 1).coerceAtMost(pager.pageCount - 1),
+                        animationSpec = tween(BANNER_SLIDE_MILLIS, easing = MotionEasing),
+                    )
+                }
+            }
+    }
+}
+
+/** 손가락이 닿아 있는 동안 [onPress]에 참을 준다. 넘기는 제스처는 소비하지 않는다. */
+private fun Modifier.trackPress(onPress: (Boolean) -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        onPress(true)
+        try {
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+            } while (event.changes.any { it.pressed })
+        } finally {
+            onPress(false)
+        }
+    }
+}
+
+/**
  * 맨 위 사진 배너. 장이 넘어가도 헤더는 그대로 있다.
  *
  * 첫 장은 5초, 나머지는 4초 보여 준 뒤 0.5초 동안 넘긴다. 손이 닿거나 배너에 초점이
@@ -73,26 +117,7 @@ internal fun HomeBannerPager(
     val accessibilityFocused = rememberBannerAccessibilityFocus(bounds, enabled = looping && animated)
 
     if (looping && animated && entrance.finished) {
-        LaunchedEffect(pager, banners.size) {
-            var resuming = false
-            snapshotFlow { pager.settledPage to (touched || focused || accessibilityFocused.value) }
-                .collectLatest { (page, paused) ->
-                    if (paused) {
-                        resuming = true
-                        return@collectLatest
-                    }
-                    val duration =
-                        if (!resuming && page % banners.size == 0) FIRST_BANNER_DWELL_MILLIS else BANNER_DWELL_MILLIS
-                    delay(duration)
-                    resuming = false
-                    launch {
-                        pager.animateScrollToPage(
-                            (page + 1).coerceAtMost(pager.pageCount - 1),
-                            animationSpec = tween(BANNER_SLIDE_MILLIS, easing = MotionEasing),
-                        )
-                    }
-                }
-        }
+        BannerAutoAdvance(pager, banners.size) { touched || focused || accessibilityFocused.value }
     }
 
     Box(modifier = modifier.fillMaxWidth()) {
@@ -103,19 +128,7 @@ internal fun HomeBannerPager(
                 .onGloballyPositioned { bounds = it.boundsInRoot() }
                 .onFocusChanged { focused = it.hasFocus }
                 .focusGroup()
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        touched = true
-                        try {
-                            do {
-                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                            } while (event.changes.any { it.pressed })
-                        } finally {
-                            touched = false
-                        }
-                    }
-                },
+                .trackPress { touched = it },
         ) { page ->
             val index = page % banners.size
             BannerPage(
