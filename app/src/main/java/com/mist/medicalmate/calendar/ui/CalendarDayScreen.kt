@@ -411,7 +411,8 @@ private fun ColumnScope.NextEventSection(state: CalendarDayUiState, callbacks: C
             MedicalMateButton(
                 label = stringResource(R.string.calendar_day_next_confirm),
                 onClick = callbacks.onNextEventConfirmClick,
-                type = MedicalMateButtonType.TONAL,
+                // 1r-2-A: 주색 카드 위 행동은 Outline M이다(`3663:15492`).
+                type = MedicalMateButtonType.OUTLINE,
                 size = MedicalMateButtonSize.M,
                 leadingIcon = MedicalMateIcons.Clock,
                 modifier = Modifier
