@@ -1,29 +1,36 @@
 package com.mist.medicalmate.card.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
+import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomCtaBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDialog
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavLeading
+import com.mist.medicalmate.core.designsystem.component.MedicalMateNavType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTabBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 
 /**
  * 와이어프레임 1j-1과 1j-2. Figma `406:2569`, `406:2646`.
@@ -40,7 +47,12 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateTabBar
  * 돌아갈 곳이 없다. 편집을 빠져나가는 길은 오른쪽 취소다.
  */
 @Composable
-fun RecordScreen(state: RecordUiState, callbacks: RecordCallbacks, modifier: Modifier = Modifier) {
+fun RecordScreen(
+    state: RecordUiState,
+    callbacks: RecordCallbacks,
+    modifier: Modifier = Modifier,
+    showDeletedToast: Boolean = false,
+) {
     val content = state as? RecordUiState.Content
     val editing = content?.editing == true
 
@@ -52,26 +64,23 @@ fun RecordScreen(state: RecordUiState, callbacks: RecordCallbacks, modifier: Mod
     ) {
         MedicalMateNavBar(
             title = stringResource(R.string.record_title),
+            type = if (editing) MedicalMateNavType.DETAIL else MedicalMateNavType.ROOT,
             leading = MedicalMateNavLeading.NONE,
             actionLabel = navActionLabel(content),
             onActionClick = if (editing) callbacks.onEditCancel else callbacks.onEditStart,
         )
-        when (state) {
-            RecordUiState.Loading -> MedicalMateLoadingSpinner(modifier = Modifier.weight(1f))
-            RecordUiState.Failed -> FailedContent(onRetryClick = callbacks.onRetryClick)
-            is RecordUiState.Content ->
-                if (state.groups.isEmpty()) {
-                    EmptyContent(onStartIntakeClick = callbacks.onStartIntakeClick)
-                } else {
-                    GroupList(
-                        groups = state.groups,
-                        countRes = R.string.record_count,
-                        selectedRes = R.string.record_selected,
-                        onItemClick = callbacks.onItemClick,
-                        selectedIds = state.selectedIds,
-                        onSelectChange = callbacks.onSelectChange,
-                    )
-                }
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                RecordContent(state, callbacks, showDeletedToast)
+            }
+            if (showDeletedToast && !editing) {
+                MedicalMateToast(
+                    message = stringResource(R.string.toast_record_deleted),
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                    tone = MedicalMateToastTone.SUCCESS,
+                )
+            }
         }
         if (editing) {
             DeleteBar(count = content?.selectedCount ?: 0, onDeleteClick = callbacks.onDeleteClick)
@@ -89,6 +98,28 @@ fun RecordScreen(state: RecordUiState, callbacks: RecordCallbacks, modifier: Mod
             dismissLabel = stringResource(R.string.record_edit_cancel),
             onDismissRequest = callbacks.onDeleteDismiss,
         )
+    }
+}
+
+@Composable
+private fun ColumnScope.RecordContent(state: RecordUiState, callbacks: RecordCallbacks, showToast: Boolean) {
+    when (state) {
+        RecordUiState.Loading -> MedicalMateLoadingSpinner(modifier = Modifier.weight(1f))
+        RecordUiState.Failed -> FailedContent(onRetryClick = callbacks.onRetryClick)
+        is RecordUiState.Content ->
+            if (state.groups.isEmpty()) {
+                EmptyContent(onStartIntakeClick = callbacks.onStartIntakeClick)
+            } else {
+                GroupList(
+                    groups = state.groups,
+                    countRes = R.string.record_count,
+                    selectedRes = R.string.record_selected,
+                    onItemClick = callbacks.onItemClick,
+                    selectedIds = state.selectedIds,
+                    onSelectChange = callbacks.onSelectChange,
+                    toastClearance = if (showToast) MedicalMateSize.touchMin + MedicalMateSpace.s16 else 0.dp,
+                )
+            }
     }
 }
 
@@ -127,7 +158,7 @@ private fun navActionLabel(content: RecordUiState.Content?): String? = when {
  */
 @Composable
 private fun DeleteBar(count: Int, onDeleteClick: () -> Unit) {
-    MedicalMateBottomCtaBar {
+    MedicalMateFooter {
         MedicalMateButton(
             label =
             if (count == 0) {

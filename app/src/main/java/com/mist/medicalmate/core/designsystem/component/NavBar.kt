@@ -31,6 +31,8 @@ import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 
 /** DESIGN.md의 `Nav Bar`의 `Leading` variant. */
+enum class MedicalMateNavType { ROOT, DETAIL }
+
 enum class MedicalMateNavLeading {
     BACK,
     CLOSE,
@@ -43,7 +45,7 @@ enum class MedicalMateNavLeading {
  * 높이 56이고 좌우 slot이 각각 48이다. 바깥에 8을 두고 slot 사이는 4다 — 그래서 아이콘의
  * 왼쪽 끝이 화면에서 20에 온다(8 + 슬롯 48 안의 12).
  *
- * **제목은 바의 가운데다**(#226). 남은 폭의 가운데가 아니다. 전에는 좌우 슬롯 사이에 제목을
+ * Detail의 제목은 바 가운데, Root의 제목은 왼쪽에 둔다. Detail은 남은 폭의 가운데가 아니다. 전에는 좌우 슬롯 사이에 제목을
  * 끼워 넣어서, 오른쪽에 텍스트 액션이 붙으면 그 폭만큼 제목이 왼쪽으로 밀렸다. 마스터는
  * 좌우에 같은 값을 비우고 그 안에서 가운데에 둔다 — 액션이 없으면 60, 텍스트 액션이 있으면
  * 88이다. 화면을 넘길 때마다 제목이 자리를 지켜야 눈이 따라가지 않는다.
@@ -72,6 +74,7 @@ fun MedicalMateNavBar(
     surface: MedicalMateSurfaceStyle = MedicalMateSurfaceStyle.OPAQUE,
     secondaryActionLabel: String? = null,
     onSecondaryActionClick: (() -> Unit)? = null,
+    type: MedicalMateNavType = MedicalMateNavType.DETAIL,
 ) {
     val colors = MedicalMateTheme.colors
     val background =
@@ -82,6 +85,12 @@ fun MedicalMateNavBar(
 
     val hasAction = actionLabel != null && onActionClick != null
     val hasSecondary = hasAction && secondaryActionLabel != null && onSecondaryActionClick != null
+    val action = if (hasAction) NavAction(actionLabel, onActionClick, actionEnabled) else null
+    val secondary = if (hasSecondary) NavAction(secondaryActionLabel, onSecondaryActionClick) else null
+    if (type == MedicalMateNavType.ROOT) {
+        RootNavBar(title, background, action, secondary, modifier)
+        return
+    }
     val titleInset =
         when {
             hasSecondary -> TitleInsetWithTwoActions
@@ -108,10 +117,7 @@ fun MedicalMateNavBar(
             }
             // 슬롯이 비어 있어도 자리를 지킨다. 마스터가 그렇게 두는 이유가 제목의 가운데를
             // 흔들지 않기 위해서인데, 제목을 따로 가운데에 두는 지금도 좌우 균형에 쓰인다.
-            TrailingSlots(
-                action = if (hasAction) NavAction(actionLabel, onActionClick, actionEnabled) else null,
-                secondary = if (hasSecondary) NavAction(secondaryActionLabel, onSecondaryActionClick) else null,
-            )
+            TrailingSlots(action, secondary)
         }
         Text(
             text = title,
@@ -129,6 +135,36 @@ fun MedicalMateNavBar(
 }
 
 private class NavAction(val label: String, val onClick: () -> Unit, val enabled: Boolean = true)
+
+/** 탭 첫 화면의 바. 제목이 왼쪽 거터에서 시작하고 뒤로 가기 자리가 없다. */
+@Composable
+private fun RootNavBar(
+    title: String,
+    background: Color,
+    action: NavAction?,
+    secondary: NavAction?,
+    modifier: Modifier,
+) {
+    val colors = MedicalMateTheme.colors
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = MedicalMateSize.navBarHeight)
+            .background(background)
+            .bottomBorder(colors.borderSubtle)
+            .padding(horizontal = MedicalMateSize.gutter),
+        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MedicalMateTheme.typography.headingM,
+            color = colors.fgDefault,
+            modifier = Modifier.weight(1f),
+        )
+        TrailingSlots(action, secondary)
+    }
+}
 
 /**
  * 우측 슬롯. 액션이 없어도 자리를 지킨다. 둘이면 보조 액션이 왼쪽이다.
@@ -167,7 +203,7 @@ private fun ActionSlot(label: String, onClick: () -> Unit, enabled: Boolean) {
         Text(
             text = label,
             style = MedicalMateTheme.typography.bodyLStrong,
-            color = if (enabled) colors.fgPrimary else colors.fgMuted,
+            color = if (enabled) colors.fgPrimary else colors.fgTertiary,
             maxLines = 1,
         )
     }

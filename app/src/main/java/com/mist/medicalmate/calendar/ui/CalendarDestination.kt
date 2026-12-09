@@ -3,9 +3,13 @@ package com.mist.medicalmate.calendar.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
@@ -18,6 +22,9 @@ import com.mist.medicalmate.core.voice.VoiceTargetEffect
 import com.mist.medicalmate.core.voice.VoiceText
 import com.mist.medicalmate.core.voice.VoiceWords
 import com.mist.medicalmate.core.voice.parseVoiceDate
+import com.mist.medicalmate.navigation.ConsumeResult
+import com.mist.medicalmate.navigation.NavResult
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.YearMonth
@@ -47,8 +54,9 @@ internal fun NavGraphBuilder.calendarDestination(
     onAddClick: (date: LocalDate?, cardId: String?) -> Unit,
     onTabSelect: (MedicalMateTab) -> Unit,
 ) {
-    composable<CalendarDestination> {
+    composable<CalendarDestination> { entry ->
         CalendarMonthRoute(
+            entry = entry,
             onDayOpen = onDayOpen,
             onCardOpen = onCardOpen,
             onAddClick = onAddClick,
@@ -68,7 +76,8 @@ internal fun NavGraphBuilder.calendarDayDestination(
         cardId: String?,
         followUp: Boolean,
     ) -> Unit,
-    onExit: () -> Unit,
+    /** 화면을 떠난다. 일정을 지우고 떠나면 [deleted]가 참이다 — 캘린더가 지웠다는 토스트를 띄운다. */
+    onExit: (deleted: Boolean) -> Unit,
 ) {
     composable<CalendarDayDestination> { entry ->
         val route = entry.toRoute<CalendarDayDestination>()
@@ -83,7 +92,8 @@ internal fun NavGraphBuilder.calendarDayDestination(
                 onRecordAdd(cardId, cardTitle, date, clinic, address)
             },
             onRecordOpen = onRecordOpen,
-            onExit = onExit,
+            onExit = { onExit(false) },
+            onDeleted = { onExit(true) },
         )
     }
 }
@@ -99,6 +109,7 @@ internal fun NavGraphBuilder.calendarDayDestination(
  */
 @Composable
 private fun CalendarMonthRoute(
+    entry: NavBackStackEntry,
     onDayOpen: (date: LocalDate, appointmentId: Long?) -> Unit,
     onCardOpen: (String) -> Unit,
     onAddClick: (date: LocalDate?, cardId: String?) -> Unit,
@@ -107,9 +118,16 @@ private fun CalendarMonthRoute(
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val deletedToast = rememberDeletedToast(entry)
 
     // 일정을 넣거나 지우고 돌아오면 달라져 있다. 화면으로 올 때마다 다시 읽는다.
     LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(state.scheduleLoadFailed) {
+        if (state.scheduleLoadFailed) {
+            delay(5_000L)
+            viewModel.dismissScheduleLoadFailure()
+        }
+    }
 
     // "20일", "내일", "다음 주 화요일"이면 그 날을, "12월", "다음 달"이면 그 달로(#286). 다른 화면에서
     // "10월 20일 일정 보여줘"로 들어오면 그 말도 여기서 받는다.
@@ -139,27 +157,15 @@ private fun CalendarMonthRoute(
             // "진료 후 기록할래", "어제 진료 끝났어". 그 날 진료가 있을 때만 일자 화면을 열고 그 말을 넘긴다(#320).
             record -> {
                 val date = (voice as? VoiceDate.Day)?.date ?: state.today
-                when (viewModel.voiceDay(date)) {
-                    VoiceDayContent.SCHEDULE, VoiceDayContent.RECORD -> {
-                        targets?.handOff(text)
-                        onDayOpen(date, null)
-                        VoiceReply.Done(R.string.voice_calendar_day, listOf(date.format(VOICE_DATE)))
-                    }
-
-                    else -> VoiceReply.Done(R.string.voice_calendar_no_visit, listOf(date.format(VOICE_DATE)))
+                openSpokenRecord(date, viewModel) { day ->
+                    targets?.handOff(text)
+                    onDayOpen(day, null)
                 }
             }
 
             voice is VoiceDate.Day -> openSpokenDay(voice.date, viewModel, onDayOpen)
 
-            voice is VoiceDate.Month -> {
-                viewModel.onMonthPick(voice.month)
-                VoiceReply.Done(
-                    R.string.voice_calendar_month,
-                    listOf(voice.month.format(VOICE_MONTH)),
-                    question = VoiceText(R.string.voice_calendar_ask),
-                )
-            }
+            voice is VoiceDate.Month -> openSpokenMonth(voice.month, viewModel)
 
             else -> VoiceReply.NotMine
         }
@@ -175,6 +181,8 @@ private fun CalendarMonthRoute(
         onCardScheduleOpen = { date -> onDayOpen(date, null) },
         onCardScheduleAdd = { cardId -> onAddClick(state.selected, cardId) },
         onCardSheetDismiss = viewModel::onCardSheetDismiss,
+        onRetrySchedules = viewModel::load,
+        showDeletedToast = deletedToast,
         // 보고 있는 달의 날을 고른 상태에서만 그 날을 들고 간다. 다른 달로 넘기면 고른 날이
         // 격자 밖이라 화면에 표시가 없고, 그 날로 열리면 어디서 온 값인지 알 수 없다.
         onAddClick = { onAddClick(state.selected.takeIf { YearMonth.from(it) == state.month }, null) },
@@ -207,12 +215,20 @@ private fun CalendarDayRoute(
     onRecordAdd: (cardId: String, cardTitle: String, clinic: String?, address: String?) -> Unit,
     onRecordOpen: (String) -> Unit,
     onExit: () -> Unit,
+    onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CalendarDayViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(date, appointmentId) { viewModel.load(date, appointmentId) }
+    var savedToast by remember { mutableIntStateOf(0) }
+    LaunchedEffect(savedToast) {
+        if (savedToast > 0) {
+            delay(3_000L)
+            savedToast = 0
+        }
+    }
 
     // "기록할래", "카드 보여 줘"(#288). 다른 화면에서 "진료 후 기록할래"로 들어온 말도 받는다.
     CalendarDayVoice(
@@ -244,10 +260,10 @@ private fun CalendarDayRoute(
             onRecordOpenClick = onRecordOpen,
             onEditClick = viewModel.todo::onEditStart,
             onEditCancelClick = viewModel.todo::onEditCancel,
-            onEditDoneClick = viewModel.todo::onEditDone,
+            onEditDoneClick = { viewModel.todo.onEditDone { savedToast++ } },
             onTodoDeleteClick = viewModel.todo::onDelete,
             onScheduleDeleteClick = viewModel::onScheduleDeleteClick,
-            onScheduleDeleteConfirm = { viewModel.onScheduleDeleteConfirm(onExit) },
+            onScheduleDeleteConfirm = { viewModel.onScheduleDeleteConfirm(onDeleted) },
             onScheduleDeleteDismiss = viewModel::onScheduleDeleteDismiss,
             // 1r-2-A의 "시간 정하고 확정하기". 병원이 채워진 일정 추가(1r-4-B)로 간다.
             // **그 일정의 날짜를 들고 간다.** 다음 진료는 이 화면의 날이 아니라 다른 날이다.
@@ -262,7 +278,49 @@ private fun CalendarDayRoute(
             onScheduleEditClick = onScheduleEdit,
         ),
         modifier = modifier,
+        showSavedToast = savedToast > 0,
     )
+}
+
+/** 일정을 지우고 돌아왔다는 결과가 오면 3초 동안 참이다. */
+@Composable
+private fun rememberDeletedToast(entry: NavBackStackEntry): Boolean {
+    var shown by remember { mutableIntStateOf(0) }
+    entry.ConsumeResult(NavResult.SCHEDULE_DELETED) { if (it != null) shown++ }
+    LaunchedEffect(shown) {
+        if (shown > 0) {
+            delay(3_000L)
+            shown = 0
+        }
+    }
+    return shown > 0
+}
+
+/** "12월", "다음 달"(#286). 그 달로 넘기고 어느 날을 볼지 묻는다. */
+private fun openSpokenMonth(month: YearMonth, viewModel: CalendarViewModel): VoiceReply {
+    viewModel.onMonthPick(month)
+    return VoiceReply.Done(
+        R.string.voice_calendar_month,
+        listOf(month.format(VOICE_MONTH)),
+        question = VoiceText(R.string.voice_calendar_ask),
+    )
+}
+
+/** "진료 후 기록할래"(#320). 그 날 진료가 있을 때만 일자 화면을 연다. */
+private suspend fun openSpokenRecord(
+    date: LocalDate,
+    viewModel: CalendarViewModel,
+    open: (LocalDate) -> Unit,
+): VoiceReply {
+    val day = date.format(VOICE_DATE)
+    return when (viewModel.voiceDay(date)) {
+        VoiceDayContent.SCHEDULE, VoiceDayContent.RECORD -> {
+            open(date)
+            VoiceReply.Done(R.string.voice_calendar_day, listOf(day))
+        }
+
+        else -> VoiceReply.Done(R.string.voice_calendar_no_visit, listOf(day))
+    }
 }
 
 /** 막대에 적는 달. "2026년 12월". */

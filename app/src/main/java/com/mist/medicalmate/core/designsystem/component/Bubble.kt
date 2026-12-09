@@ -49,7 +49,7 @@ fun MedicalMateBubble(
                 verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
             ) {
                 senderLabel?.let {
-                    Text(text = it, style = typography.labelS, color = colors.fgMuted)
+                    Text(text = it, style = typography.bodyS, color = colors.fgTertiary)
                 }
                 Text(text = text, style = typography.bodyL, color = colors.fgDefault)
             }

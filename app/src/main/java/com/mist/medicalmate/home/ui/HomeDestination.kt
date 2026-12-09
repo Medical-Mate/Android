@@ -1,8 +1,14 @@
 package com.mist.medicalmate.home.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
+import com.mist.medicalmate.navigation.ConsumeResult
+import com.mist.medicalmate.navigation.NavResult
 import kotlinx.serialization.Serializable
 
 /** 와이어프레임 1n. 로그인 이후의 시작 목적지다. */
@@ -19,7 +25,14 @@ internal data object HomeDestination
  * 아직 없는 목적지의 콜백은 호출자가 기본값(빈 동작)으로 둔다.
  */
 internal fun NavGraphBuilder.homeDestination(callbacks: HomeCallbacks, onTabSelect: (MedicalMateTab) -> Unit) {
-    composable<HomeDestination> {
-        HomeRoute(callbacks = callbacks, onTabSelect = onTabSelect)
+    composable<HomeDestination> { entry ->
+        var registrationComplete by remember { mutableStateOf(false) }
+        entry.ConsumeResult(NavResult.REGISTRATION_COMPLETE) { registrationComplete = it != null }
+        HomeRoute(
+            callbacks = callbacks,
+            onTabSelect = onTabSelect,
+            registrationComplete = registrationComplete,
+            onRegistrationToastShown = { registrationComplete = false },
+        )
     }
 }

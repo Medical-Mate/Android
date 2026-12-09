@@ -15,7 +15,7 @@ package com.mist.medicalmate.calendar.ui
 class CalendarDayTodoActions(
     private val editing: () -> Boolean,
     private val update: (CalendarDayUiState.() -> CalendarDayUiState) -> Unit,
-    private val save: () -> Unit,
+    private val save: (() -> Unit) -> Unit,
 ) {
     /** 할 일 체크. 편집 중이면 사본을 고친다. */
     fun onToggle(id: String, done: Boolean) {
@@ -27,7 +27,7 @@ class CalendarDayTodoActions(
                 copy(todos = todos.map { if (it.id == id) it.copy(done = done) else it })
             }
         }
-        if (!inEdit) save()
+        if (!inEdit) save {}
     }
 
     fun onEditStart() {
@@ -40,9 +40,9 @@ class CalendarDayTodoActions(
     }
 
     /** 편집을 마친다. 사본이 본값이 되고 서버로 나간다. */
-    fun onEditDone() {
+    fun onEditDone(onSaved: () -> Unit = {}) {
         update { copy(todos = todoDraft ?: todos, todoDraft = null) }
-        save()
+        save(onSaved)
     }
 
     /**

@@ -15,6 +15,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.ShadowTint
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 
 /**
  * DESIGN.md의 `Bottom CTA Bar`.
@@ -76,11 +77,11 @@ fun MedicalMateBottomCtaBar(
             .fillMaxWidth()
             .background(background)
             .padding(
-                top = MedicalMateSpace.s12,
+                top = MedicalMateSize.footerPadTop,
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
-                bottom = MedicalMateSize.safeBottom,
-            ),
+            )
+            .medicalMateBottomInset(),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
         content = content,
     )

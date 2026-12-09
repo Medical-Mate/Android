@@ -60,7 +60,7 @@ fun MedicalMateDoctorCard(
                     text = hours,
                     style = typography.bodyS,
                     // 닫힘일 때 이 줄만 가라앉힌다.
-                    color = if (closed) colors.fgMuted else colors.fgSuccess,
+                    color = if (closed) colors.fgTertiary else colors.fgSuccess,
                 )
             }
             MedicalMateBadge(

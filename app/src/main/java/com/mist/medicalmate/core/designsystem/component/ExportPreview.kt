@@ -100,7 +100,7 @@ private fun CardThumbnail(title: String, patientLine: String) {
         Text(
             text = patientLine,
             style = thumbnailText(8.136.dp, FontWeight.Normal),
-            color = colors.fgMuted,
+            color = colors.fgTertiary,
             maxLines = 1,
         )
         thumbnailBars().forEach { bar ->

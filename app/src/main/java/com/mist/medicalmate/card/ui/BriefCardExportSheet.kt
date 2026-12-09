@@ -35,6 +35,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateExportPreview
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSwitch
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -181,17 +182,19 @@ internal fun rememberBriefCardExport(layer: GraphicsLayer): BriefCardExport {
 }
 
 /**
- * 저장했는지 알리는 글(#306). 카드 본문 칸의 아래에 선다 — 하단 버튼이 있으면 그 바로 위, 없으면 화면 아래에서
- * 20 위다. 글이 없으면 그리지 않는다.
+ * 카드 저장·사진 저장 결과를 본문 아래, 하단 버튼 위에 띄운다.
  */
 @Composable
-internal fun BoxScope.BriefCardExportToast(message: String?) {
+internal fun BoxScope.BriefCardExportToast(message: String?, onRetry: (() -> Unit)?) {
     message ?: return
     MedicalMateToast(
         message = message,
+        tone = if (onRetry == null) MedicalMateToastTone.SUCCESS else MedicalMateToastTone.DANGER,
+        actionLabel = if (onRetry == null) null else stringResource(R.string.brief_card_retry),
+        onActionClick = onRetry,
         modifier =
         Modifier
             .align(Alignment.BottomCenter)
-            .padding(start = MedicalMateSize.gutter, end = MedicalMateSize.gutter, bottom = MedicalMateSpace.s20),
+            .padding(start = MedicalMateSize.gutter, end = MedicalMateSize.gutter, bottom = MedicalMateSpace.s16),
     )
 }

@@ -28,9 +28,11 @@ interface VisitRepository {
     /**
      * 진료 후 기록을 남긴다.
      *
-     * @param cardId 확정한 카드여야 한다. 카드 하나에 기록 하나다.
+     * @param cardId 확정한 카드여야 한다. 같은 카드에도 방문별로 새 기록을 만든다.
      */
     suspend fun create(cardId: Long, visit: NewVisit): ApiResult<Visit>
+
+    suspend fun update(visitId: Long, visit: NewVisit): ApiResult<Visit>
 
     /** 기록 하나를 지운다. 카드는 남는다. */
     suspend fun delete(visitId: Long): ApiResult<Unit>
@@ -114,18 +116,7 @@ constructor(
             CreateVisitRequest(
                 clinicName = visit.clinicName,
                 visitedOn = visit.visitedOn?.toString(),
-                axes =
-                visit.items.map { item ->
-                    // 재방문 줄은 화면이 붙인 날짜를 떼고 보낸다. 날짜는 아래 `followUp`이 나른다.
-                    val value = if (item.axis ==
-                        AXIS_FOLLOW_UP
-                    ) {
-                        item.value.withoutRevisitNote(visit.followUp)
-                    } else {
-                        item.value
-                    }
-                    VisitAxisRequest(axis = item.axis, value = value)
-                },
+                axes = visit.toAxes(),
                 followUp =
                 visit.followUp?.let {
                     FollowUpRequest(
@@ -139,6 +130,9 @@ constructor(
             ),
         )
     }.map { it.toVisit() }
+
+    override suspend fun update(visitId: Long, visit: NewVisit): ApiResult<Visit> =
+        apiCall(json) { api.update(visitId, UpdateVisitRequest(axes = visit.toAxes())) }.map { it.toVisit() }
 
     override suspend fun delete(visitId: Long): ApiResult<Unit> = apiCall(json) { api.delete(visitId) }
 
@@ -263,3 +257,9 @@ data class VisitItem(val axis: String, val label: String, val value: String)
  * 정하는 흐름(1r-2-A)이다. AI가 날짜를 잘못 뽑을 수 있어서 조용히 일정이 생기면 안 된다.
  */
 data class VisitFollowUp(val date: LocalDate, val text: String? = null, val approximate: Boolean = false)
+
+private fun NewVisit.toAxes(): List<VisitAxisRequest> = items.map { item ->
+    // 재방문 줄의 날짜는 구조화된 followUp 값으로 다룬다.
+    val value = if (item.axis == AXIS_FOLLOW_UP) item.value.withoutRevisitNote(followUp) else item.value
+    VisitAxisRequest(axis = item.axis, value = value)
+}

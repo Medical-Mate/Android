@@ -1,5 +1,6 @@
 package com.mist.medicalmate.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,8 +37,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  * 채워지면 오른쪽에 지우기가 붙는다. 검색은 고쳐 쓰는 일이 잦아서, 글자를 하나씩 지우게
  * 두면 다시 찾기가 번거롭다.
  *
- * `Text Field`와 달리 테두리가 없다. 검색은 값을 남기는 입력이 아니라 목록을 좁히는
- * 조작이라, 채워져도 면 색만 유지한다.
+ * 빈 상태와 입력 상태 모두 Figma Search Field의 옅은 면과 border/strong 테두리를 쓴다.
  */
 @Composable
 fun MedicalMateSearchField(
@@ -54,6 +54,7 @@ fun MedicalMateSearchField(
     Surface(
         shape = MedicalMateRadius.md,
         color = colors.bgSubtle,
+        border = BorderStroke(MedicalMateSize.borderWidth1, colors.borderStrong),
         contentColor = colors.fgDefault,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -68,8 +69,8 @@ fun MedicalMateSearchField(
             Icon(
                 painter = painterResource(MedicalMateIcons.Search),
                 contentDescription = null,
-                tint = colors.fgSubtle,
-                modifier = Modifier.size(MedicalMateSize.iconMd),
+                tint = colors.fgDefault,
+                modifier = Modifier.size(MedicalMateSize.iconLg),
             )
             Query(
                 value = value,

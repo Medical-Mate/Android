@@ -2,7 +2,11 @@ package com.mist.medicalmate.calendar.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +24,7 @@ import com.mist.medicalmate.core.voice.VoiceWords
 import com.mist.medicalmate.core.voice.rememberVoicePrompt
 import com.mist.medicalmate.navigation.ConsumeResult
 import com.mist.medicalmate.navigation.NavResult
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
@@ -116,8 +121,7 @@ internal fun NavGraphBuilder.scheduleAddDestination(
 /**
  * 일정 추가의 진입점.
  *
- * 저장은 아직 서버로 나가지 않는다. 누르면 화면만 닫힌다. `POST /api/visits`가 붙으면
- * ViewModel이 그 호출을 맡는다.
+ * 저장과 수정은 기존 일정 API를 사용한다. 실패하면 입력값을 유지하고 다시 시도할 수 있다.
  */
 @Composable
 private fun ScheduleAddRoute(
@@ -160,27 +164,24 @@ private fun ScheduleAddRoute(
 
     LaunchedEffect(hospitalName) { viewModel.onHospitalPicked(hospitalName) }
 
-    // 예약 문자에서 병원 이름을 읽었으면 그 이름으로 찾은 목록을 바로 연다(#270). 같은 이름의 다른
-    // 지점이 있을 수 있어 사람이 주소를 보고 고른다. 옮기기 전에 소비 표시를 남긴다.
-    LaunchedEffect(state.hospitalSearch) {
-        val query = state.hospitalSearch ?: return@LaunchedEffect
-        val byVoice = state.hospitalSearchByVoice
-        viewModel.onHospitalSearchOpened()
-        onHospitalPick(query, byVoice)
-    }
-
-    // 말로 하는 중이면 빠진 칸을 묻는다(#282). 들어올 때, 병원 찾기에서 돌아올 때, 병원 · 날짜 · 카드가
-    // 채워질 때마다다. 병원 찾기를 열려는 참이면 그쪽이 묻는다. 막대가 닫혀 있으면 버려진다.
     val prompt = rememberVoicePrompt()
-    LaunchedEffect(state.hospital == null, state.date == null, state.cardMissing) {
-        if (state.hospitalSearch == null) prompt(VoicePrompt(question = state.nextQuestion()))
-    }
+    HospitalSearchAndPromptEffects(
+        state,
+        prompt,
+        onHospitalSearchOpened = viewModel::onHospitalSearchOpened,
+        onHospitalPick,
+    )
 
+    var saveFailure by rememberSaveFailure()
     val save = {
+        saveFailure = 0
         // 일정을 잡는 순간이 진료 알림이 왜 필요한지 보이는 자리다.
         requestNotificationPermission()
-        // 결과는 막대에도 알린다(#350). 이 화면은 저장 실패를 따로 그리지 않는다.
-        viewModel.onSaveClick(onFailed = { prompt(VoiceSave.failed) }) {
+        // 화면과 음성에 실패를 함께 알린다.
+        viewModel.onSaveClick(onFailed = {
+            saveFailure++
+            prompt(VoiceSave.failed)
+        }) {
             prompt(VoiceSave.saved)
             onSaved()
         }
@@ -202,20 +203,74 @@ private fun ScheduleAddRoute(
     ScheduleAddScreen(
         state = state,
         callbacks =
-        ScheduleAddCallbacks(
-            todo = viewModel.todo,
-            onCloseClick = onExit,
+        viewModel.screenCallbacks(
+            onExit = onExit,
             onHospitalClick = { onHospitalPick(state.hospital, false) },
-            onSheetOpen = viewModel::onSheetOpen,
-            onSheetDismiss = viewModel::onSheetDismiss,
-            onDateConfirm = viewModel::onDateConfirm,
-            onTimeConfirm = viewModel::onTimeConfirm,
-            onCardPickChange = viewModel::onCardPickChange,
-            onCardNewClick = onCardNew,
-            onSaveClick = save,
+            onCardNew = onCardNew,
+            onSave = save,
         ),
         modifier = modifier,
+        showSaveFailure = saveFailure > 0,
     )
+}
+
+/** 저장하지 못했다는 알림. 0보다 크면 떠 있고 5초 뒤 걷힌다. */
+@Composable
+private fun rememberSaveFailure(): MutableIntState {
+    val failure = remember { mutableIntStateOf(0) }
+    LaunchedEffect(failure.intValue) {
+        if (failure.intValue > 0) {
+            delay(5_000L)
+            failure.intValue = 0
+        }
+    }
+    return failure
+}
+
+/** 화면의 손 조작. 나가기 · 병원 · 새 카드 · 저장은 라우트가 정한 길로 간다. */
+private fun ScheduleAddViewModel.screenCallbacks(
+    onExit: () -> Unit,
+    onHospitalClick: () -> Unit,
+    onCardNew: () -> Unit,
+    onSave: () -> Unit,
+): ScheduleAddCallbacks = ScheduleAddCallbacks(
+    todo = todo,
+    onCloseClick = onExit,
+    onHospitalClick = onHospitalClick,
+    onSheetOpen = ::onSheetOpen,
+    onSheetDismiss = ::onSheetDismiss,
+    onDateConfirm = ::onDateConfirm,
+    onTimeConfirm = ::onTimeConfirm,
+    onCardPickChange = ::onCardPickChange,
+    onCardNewClick = onCardNew,
+    onSaveClick = onSave,
+)
+
+/**
+ * 병원 찾기를 바로 여는 것과 빠진 칸을 묻는 것.
+ *
+ * 예약 문자에서 병원 이름을 읽었으면 그 이름으로 찾은 목록을 바로 연다(#270). 같은 이름의 다른 지점이 있을 수
+ * 있어 사람이 주소를 보고 고른다. 옮기기 전에 소비 표시를 남긴다.
+ *
+ * 말로 하는 중이면 빠진 칸을 묻는다(#282). 들어올 때, 병원 찾기에서 돌아올 때, 병원 · 날짜 · 카드가 채워질
+ * 때마다다. 병원 찾기를 열려는 참이면 그쪽이 묻는다. 막대가 닫혀 있으면 버려진다.
+ */
+@Composable
+private fun HospitalSearchAndPromptEffects(
+    state: ScheduleAddUiState,
+    prompt: (VoicePrompt) -> Unit,
+    onHospitalSearchOpened: () -> Unit,
+    onHospitalPick: (query: String?, voice: Boolean) -> Unit,
+) {
+    LaunchedEffect(state.hospitalSearch) {
+        val query = state.hospitalSearch ?: return@LaunchedEffect
+        val byVoice = state.hospitalSearchByVoice
+        onHospitalSearchOpened()
+        onHospitalPick(query, byVoice)
+    }
+    LaunchedEffect(state.hospital == null, state.date == null, state.cardMissing) {
+        if (state.hospitalSearch == null) prompt(VoicePrompt(question = state.nextQuestion()))
+    }
 }
 
 /**

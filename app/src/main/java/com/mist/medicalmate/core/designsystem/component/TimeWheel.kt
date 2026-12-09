@@ -124,7 +124,7 @@ private fun WheelItem(label: String, distance: Int, onClick: () -> Unit) {
             color =
             when (distance) {
                 0 -> colors.fgDefault
-                1 -> colors.fgMuted
+                1 -> colors.fgTertiary
                 else -> colors.fgDisabled
             },
         )

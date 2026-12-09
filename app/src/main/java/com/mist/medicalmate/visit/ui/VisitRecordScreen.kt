@@ -3,10 +3,13 @@ package com.mist.medicalmate.visit.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -19,15 +22,17 @@ import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomCtaBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDialog
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 
@@ -41,7 +46,12 @@ import com.mist.medicalmate.core.voice.voicePanelSpace
  * 고치는 동안 일정까지 결정하게 두면 무엇을 저장하는지가 흐려진다.
  */
 @Composable
-fun VisitRecordScreen(state: VisitRecordUiState, callbacks: VisitRecordCallbacks, modifier: Modifier = Modifier) {
+fun VisitRecordScreen(
+    state: VisitRecordUiState,
+    callbacks: VisitRecordCallbacks,
+    modifier: Modifier = Modifier,
+    showEditToast: Boolean = false,
+) {
     val content = state as? VisitRecordUiState.Content
     Column(
         modifier =
@@ -55,6 +65,7 @@ fun VisitRecordScreen(state: VisitRecordUiState, callbacks: VisitRecordCallbacks
             surface = MedicalMateSurfaceStyle.GLASS,
             actionLabel = content?.let { stringResource(navActionLabel(it)) },
             onActionClick = content?.let { { onNavAction(it, callbacks) } },
+            actionEnabled = content?.saving != true,
         )
         when (state) {
             VisitRecordUiState.Loading ->
@@ -64,7 +75,19 @@ fun VisitRecordScreen(state: VisitRecordUiState, callbacks: VisitRecordCallbacks
                 FailedContent(onRetryClick = callbacks.onRetryClick, modifier = Modifier.weight(1f))
 
             is VisitRecordUiState.Content -> {
-                RecordContent(state = state, callbacks = callbacks)
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        RecordContent(state = state, callbacks = callbacks, showEditToast = showEditToast)
+                    }
+                    if (showEditToast && !state.editing) {
+                        MedicalMateToast(
+                            message = stringResource(R.string.toast_saved),
+                            modifier = Modifier.align(Alignment.BottomCenter)
+                                .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                            tone = MedicalMateToastTone.SUCCESS,
+                        )
+                    }
+                }
                 Footer(state = state, callbacks = callbacks)
             }
         }
@@ -116,16 +139,28 @@ private fun onNavAction(content: VisitRecordUiState.Content, callbacks: VisitRec
 }
 
 @Composable
-private fun ColumnScope.RecordContent(state: VisitRecordUiState.Content, callbacks: VisitRecordCallbacks) {
+private fun ColumnScope.RecordContent(
+    state: VisitRecordUiState.Content,
+    callbacks: VisitRecordCallbacks,
+    showEditToast: Boolean,
+) {
     Column(
         modifier =
         Modifier
             .fillMaxWidth()
             .weight(1f)
             .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s12),
+            .padding(
+                start = MedicalMateSize.gutter,
+                end = MedicalMateSize.gutter,
+                top = MedicalMateSize.contentTop,
+                bottom = MedicalMateSize.contentBottom,
+            ),
     ) {
         VisitRecordCard(state = state, callbacks = callbacks)
+        if (showEditToast && !state.editing) {
+            Spacer(Modifier.height(MedicalMateSize.touchMin + MedicalMateSpace.s16))
+        }
     }
 }
 
@@ -141,7 +176,7 @@ private fun ColumnScope.RecordContent(state: VisitRecordUiState.Content, callbac
  */
 @Composable
 private fun Footer(state: VisitRecordUiState.Content, callbacks: VisitRecordCallbacks) {
-    MedicalMateBottomCtaBar {
+    MedicalMateFooter {
         if (state.editing) {
             MedicalMateButton(
                 label = stringResource(R.string.visit_record_delete),
@@ -163,6 +198,7 @@ private fun Footer(state: VisitRecordUiState.Content, callbacks: VisitRecordCall
             MedicalMateButton(
                 label = stringResource(R.string.visit_record_save),
                 onClick = callbacks.onSaveClick,
+                enabled = !state.saving,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

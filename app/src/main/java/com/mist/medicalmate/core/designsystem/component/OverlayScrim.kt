@@ -43,10 +43,7 @@ fun MedicalMateOverlayScrim(modifier: Modifier = Modifier, onDismiss: (() -> Uni
         modifier =
         modifier
             .fillMaxSize()
-            .background(MedicalMateTheme.colors.bgScrim.copy(alpha = SCRIM_ALPHA))
+            .background(MedicalMateTheme.colors.bgDim)
             .then(touch),
     )
 }
-
-/** 문서의 컴포넌트 규격이 지정한 불투명도 50%. */
-internal const val SCRIM_ALPHA = 0.5f

@@ -83,13 +83,14 @@ internal constructor(private val repository: VisitRepository) : ViewModel() {
      * 지운 뒤에는 편집을 빠져나온다. 고른 것이 사라졌는데 편집 상태로 남으면 무엇을 더 하라는
      * 것인지 알 수 없다.
      */
-    fun onDeleteConfirm() {
+    fun onDeleteConfirm(onDeleted: () -> Unit = {}) {
         val ids = (mutableUiState.value as? RecordUiState.Content)?.selectedIds.orEmpty()
         if (ids.isEmpty()) return
         updateContent { it.copy(deleteRequested = false) }
         viewModelScope.launch {
             val gone = repository.deleteAll(ids)
             updateContent { state -> state.without(gone).copy(selectedIds = null) }
+            if (gone.isNotEmpty()) onDeleted()
         }
     }
 

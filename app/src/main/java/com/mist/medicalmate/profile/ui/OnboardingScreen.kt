@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -21,7 +20,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,9 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
@@ -39,8 +39,8 @@ import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomCtaBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateOnboardingProgress
 
 /**
@@ -49,7 +49,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateOnboardingPro
  * 로그인 뒤 한 번 지나간다. 상단 바에 Nav Bar를 두지 않는다. 뒤로 갈 곳이 로그인이라
  * 돌아가면 로그아웃처럼 읽힌다. 앞으로 가는 길과 건너뛰는 길만 둔다. 시안도 그렇다.
  *
- * **장은 프로토타입대로 겹쳐 바뀐다**(#318). 10-15 프로토타입(`3663:6862`)의 다음 버튼이 `DISSOLVE` 350ms
+ * **장은 프로토타입대로 겹쳐 바뀐다**(#318). 12월 정본의 온보딩 프로토타입의 다음 버튼이 `DISSOLVE` 350ms
  * `EASE_IN_AND_OUT`으로 다음 장을 연다. 전에는 #227에서 정한 대로 옆으로 밀렸는데 시안에 맞춰 바꿨다. 되짚을
  * 때도 같은 전환이다.
  *
@@ -78,7 +78,7 @@ fun OnboardingScreen(
             onNext = onNextClick,
             onPrevious = onPreviousClick,
         )
-        MedicalMateBottomCtaBar {
+        MedicalMateFooter {
             MedicalMateButton(
                 label = stringResource(page.ctaLabel),
                 onClick = onNextClick,
@@ -133,15 +133,7 @@ private fun TopBar(page: OnboardingPage, onSkipClick: () -> Unit) {
     }
 }
 
-/**
- * 글과 그림.
- *
- * 시안은 그림을 y=336에 고정해 두고 글 아래 여백으로 높이 차이를 받는다. 첫 장만 제목이
- * 두 줄이라 그 여백이 82, 나머지가 122다. 그래서 가중치 있는 빈 칸을 둔다.
- *
- * 글꼴 배율이 커지면 이 빈 칸이 먼저 줄고, 그다음 그림 아래 여백 80이 줄어든다. 그림이
- * 잘리기 전에 160 넘게 흡수한다.
- */
+/** 문구와 미리보기를 스크롤하고 상단 진행과 하단 버튼은 고정한다. */
 @Composable
 private fun ColumnScope.PageContent(page: OnboardingPage, onNext: () -> Unit, onPrevious: () -> Unit) {
     val threshold = with(LocalDensity.current) { SwipeThreshold.toPx() }
@@ -179,35 +171,38 @@ private fun ColumnScope.PageContent(page: OnboardingPage, onNext: () -> Unit, on
     }
 }
 
-/** 한 장의 글과 그림. 10-15 시안 V2-00~03의 Content다(#318). */
+/** 한 장의 문구와 저절로 도는 앱 미리보기(`Onboarding Preview`). */
 @Composable
 private fun PageBody(shown: OnboardingPage) {
-    // 위 72 · 좌우 20 · 아래 24에 글 묶음과 그림 칸이 24 간격으로 선다.
     Column(
-        modifier =
-        Modifier
+        modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
-                top = ContentTop,
-                bottom = MedicalMateSpace.s24,
+                top = MedicalMateSize.onboardingTop,
             ),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s24),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSize.onboardingGap),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s24)) {
+        Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
             Text(
                 text = stringResource(shown.title),
                 style = MedicalMateTheme.typography.displayM,
                 color = MedicalMateTheme.colors.fgDefault,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
             Text(
                 text = stringResource(shown.description),
-                style = MedicalMateTheme.typography.bodyL,
+                style = MedicalMateTheme.typography.bodyMStrong,
                 color = MedicalMateTheme.colors.fgSubtle,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
-        Illustration(page = shown)
+        OnboardingPreview(page = shown)
     }
 }
 
@@ -217,38 +212,8 @@ private const val PAGE_DURATION = 350
 /** Figma의 `EASE_IN_AND_OUT`. */
 private val FigmaEaseInAndOut = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 
-/**
- * 장마다 하나씩인 그림. 시안 `Onboarding Illustration`(`3610:10270`, #318)이다.
- *
- * 높이 340 칸 가운데에 그림을 **원래 크기 그대로** 둔다(1/4 326 · 2/4 342×228 · 3/4 340 · 4/4 307). 비율을 바꾸지
- * 않는다는 것이 마스터의 규칙이다. 2/4와 3/4는 콘텐츠 폭 320보다 넓어 좌우 거터로 조금 나간다 — 시안도 그렇다.
- * 칸의 폭에 맞춰 줄이지 않으려고 `requiredSize`로 둔다.
- *
- * 그림은 디자인 트랙이 넘긴 래스터를 3배(`drawable-nodpi`, 무손실 WebP)로 넣었다.
- */
-@Composable
-private fun Illustration(page: OnboardingPage) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IllustrationHeight),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            painter = painterResource(page.illustration),
-            contentDescription = null,
-            modifier = Modifier.requiredSize(width = page.artWidth.dp, height = page.artHeight.dp),
-        )
-    }
-}
-
-/** 시안의 Top Bar 56. 그 안에서 진행 표시와 건너뛰기가 세로 가운데에 선다. */
+/** 진행 표시와 건너뛰기를 담는 상단 바. */
 private val TopBarHeight = 56.dp
-
-/** 시안 Content의 위 72와 그림 칸 높이 340. */
-private val ContentTop = 72.dp
-
-private val IllustrationHeight = 340.dp
 
 /** 장이 넘어가는 최소 거리. 이보다 짧으면 넘기려던 것이 아니라 스쳤다고 본다. */
 private val SwipeThreshold = 56.dp

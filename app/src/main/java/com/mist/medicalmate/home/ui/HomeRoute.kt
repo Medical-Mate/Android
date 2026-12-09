@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
 import com.mist.medicalmate.core.speech.rememberMicPermission
 import com.mist.medicalmate.core.voice.LocalVoiceTargets
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 
 /**
@@ -28,11 +29,20 @@ fun HomeRoute(
     callbacks: HomeCallbacks = HomeCallbacks(),
     onTabSelect: (MedicalMateTab) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
+    registrationComplete: Boolean = false,
+    onRegistrationToastShown: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val today = remember { LocalDate.now() }
 
     LaunchedEffect(Unit) { viewModel.refresh() }
+    val showRegistrationToast = registrationComplete && state is HomeUiState.Content
+    LaunchedEffect(showRegistrationToast) {
+        if (showRegistrationToast) {
+            delay(3_000L)
+            onRegistrationToastShown()
+        }
+    }
 
     // 배너 5의 "메이트에게 말해보기"(#312). 마이크 권한을 받고 메이트 카드를 띄운다. 거절하면 아무 일도 없다.
     val targets = LocalVoiceTargets.current
@@ -48,5 +58,6 @@ fun HomeRoute(
         callbacks = homeCallbacks,
         modifier = modifier,
         onTabSelect = onTabSelect,
+        showRegistrationToast = showRegistrationToast,
     )
 }

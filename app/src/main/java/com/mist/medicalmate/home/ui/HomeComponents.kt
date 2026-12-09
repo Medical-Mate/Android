@@ -39,7 +39,7 @@ import java.util.Locale
 
 /**
  * 배너 아래 흰 시트. 배너 위로 28 겹쳐 올라오고(1n-1의 프레임 간격 −28) 위 모서리가 28이다. `Elevation/Sheet`를
- * 두 겹 그대로 건다. 안쪽 여백은 위 28 · 좌우 20 · 아래 20이고 블록 간격은 12다.
+ * 두 겹 그대로 건다. 안쪽 여백은 위 24 · 좌우 20 · 아래 20이고 블록 간격은 12다.
  */
 @Composable
 internal fun HomeSheet(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
@@ -140,8 +140,8 @@ private fun Modifier.overlapUp(by: Dp): Modifier = layout { measurable, constrai
     layout(placeable.width, (placeable.height - extra).coerceAtLeast(0)) { placeable.place(0, -extra) }
 }
 
-internal val SheetOverlap = 28.dp
-private val SheetPaddingTop = 28.dp
+internal val SheetOverlap = -MedicalMateSize.sheetOverlap
+private val SheetPaddingTop = MedicalMateSize.sheetTop
 
 /** `Elevation/Sheet` 두 겹. 위로 4 · blur 24 · 10%, 제자리 blur 2 · 5%. */
 private val SheetShadowWide =

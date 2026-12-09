@@ -43,14 +43,14 @@ enum class MedicalMateButtonType {
     TONAL,
     OUTLINE,
     GHOST,
+    TEXT,
     DANGER,
 }
 
 /**
  * DESIGN.md의 `Button`의 `Size` variant. 높이 56/48/40, radius 16/14/12다.
  *
- * 라벨은 [L]이 `Label/L`, [M]과 [S]가 `Label/M`이다. 문서의 타이포 규칙이 `Label/L`을 높이 56
- * 버튼 라벨, `Label/M`을 작은 버튼으로 규정한다.
+ * 라벨은 L·M에 `Label/L`, S에 `Label/M`을 쓴다. Text L은 `Body/L Strong`을 쓴다.
  */
 enum class MedicalMateButtonSize {
     L,
@@ -84,24 +84,32 @@ fun MedicalMateButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val colors = buttonColors(type = type, enabled = enabled, pressed = pressed)
+    val textButton = type == MedicalMateButtonType.TEXT
+    val height = if (textButton) MedicalMateSize.touchMin else size.height
+    val inset = if (textButton && size == MedicalMateButtonSize.L) 0.dp else MedicalMateSpace.s20
+    val labelStyle = if (textButton && size == MedicalMateButtonSize.L) {
+        MedicalMateTheme.typography.bodyLStrong
+    } else {
+        size.labelStyle
+    }
 
     Surface(
         onClick = onClick,
         enabled = enabled,
-        shape = size.shape,
+        shape = if (textButton) MedicalMateRadius.buttonM else size.shape,
         color = colors.container,
         contentColor = colors.content,
-        border = colors.border?.let { BorderStroke(width = 1.dp, color = it) },
+        border = colors.border?.let { BorderStroke(width = MedicalMateSize.borderWidth1, color = it) },
         interactionSource = interactionSource,
-        modifier = modifier.heightIn(min = size.height),
+        modifier = modifier.heightIn(min = height),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = MedicalMateSpace.s20),
+            modifier = Modifier.padding(horizontal = inset),
             horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leadingIcon?.let { ButtonIcon(it, size) }
-            Text(text = label, style = size.labelStyle)
+            Text(text = label, style = labelStyle)
             trailingIcon?.let { ButtonIcon(it, size) }
         }
     }
@@ -130,7 +138,7 @@ private val MedicalMateButtonSize.shape: RoundedCornerShape
         MedicalMateButtonSize.S -> MedicalMateRadius.sm
     }
 
-/** 버튼 안 아이콘은 인라인이라 20, S에서는 좁은 자리라 18이다(DESIGN.md의 아이콘 규격). */
+/** 버튼 안 아이콘은 20dp, S는 작은 아이콘 토큰인 16dp를 쓴다. */
 private val MedicalMateButtonSize.iconSize: Dp
     get() = when (this) {
         MedicalMateButtonSize.S -> MedicalMateSize.iconSm
@@ -139,8 +147,8 @@ private val MedicalMateButtonSize.iconSize: Dp
 
 private val MedicalMateButtonSize.labelStyle: TextStyle
     @Composable get() = when (this) {
-        MedicalMateButtonSize.L -> MedicalMateTheme.typography.labelL
-        else -> MedicalMateTheme.typography.labelM
+        MedicalMateButtonSize.L, MedicalMateButtonSize.M -> MedicalMateTheme.typography.labelL
+        MedicalMateButtonSize.S -> MedicalMateTheme.typography.labelM
     }
 
 @Composable
@@ -166,13 +174,16 @@ private fun buttonColors(type: MedicalMateButtonType, enabled: Boolean, pressed:
             ButtonColorsSpec(colors.bgPrimarySubtle, colors.fgPrimary, null)
 
         MedicalMateButtonType.OUTLINE ->
-            ButtonColorsSpec(Color.Transparent, colors.fgDefault, colors.borderDefault)
+            ButtonColorsSpec(colors.bgSurface, colors.fgPrimary, colors.borderStrong)
 
         // 마스터(`291:670`)의 Ghost는 세 크기 모두 `fg/subtle`이다. 브랜드색으로 두면 링크와
         // 구별되지 않는다 — 문서가 "링크와 버튼은 색이 아니라 면 유무로 갈린다"고 적는데, Ghost는
         // 면이 없어서 색까지 링크와 같으면 둘이 한 가지로 보인다.
         MedicalMateButtonType.GHOST ->
             ButtonColorsSpec(Color.Transparent, colors.fgSubtle, null)
+
+        MedicalMateButtonType.TEXT ->
+            ButtonColorsSpec(Color.Transparent, colors.fgPrimary, null)
 
         MedicalMateButtonType.DANGER ->
             ButtonColorsSpec(colors.bgDanger, colors.fgDanger, null)

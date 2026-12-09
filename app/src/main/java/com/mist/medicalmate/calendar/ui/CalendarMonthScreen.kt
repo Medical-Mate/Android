@@ -32,10 +32,12 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateIconButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateListRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateListRowType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
-import com.mist.medicalmate.core.designsystem.component.MedicalMateNavLeading
+import com.mist.medicalmate.core.designsystem.component.MedicalMateNavType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTabBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.ddayLabel
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -72,6 +74,8 @@ fun CalendarMonthScreen(
     onAddClick: () -> Unit,
     onTabSelect: (MedicalMateTab) -> Unit,
     modifier: Modifier = Modifier,
+    onRetrySchedules: () -> Unit = {},
+    showDeletedToast: Boolean = false,
 ) {
     Column(
         modifier =
@@ -81,7 +85,7 @@ fun CalendarMonthScreen(
     ) {
         MedicalMateNavBar(
             title = stringResource(R.string.calendar_title),
-            leading = MedicalMateNavLeading.NONE,
+            type = MedicalMateNavType.ROOT,
         )
         Box(modifier = Modifier.weight(1f)) {
             MonthContent(
@@ -99,6 +103,13 @@ fun CalendarMonthScreen(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(MedicalMateSize.gutter),
+            )
+            MonthToast(
+                loadFailed = state.scheduleLoadFailed,
+                deleted = showDeletedToast,
+                onRetry = onRetrySchedules,
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
             )
         }
         MedicalMateTabBar(selected = MedicalMateTab.CALENDAR, onSelect = onTabSelect)
@@ -204,12 +215,12 @@ private fun MonthContent(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-            // 1r-1의 Content가 위 8 · 아래 16이다(#326).
+            // 1r-1의 첫 간격은 20dp다. 목록 끝은 FAB 위로 스크롤된다.
             .padding(
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
-                top = MedicalMateSpace.s8,
-                bottom = MedicalMateSpace.s16,
+                top = MedicalMateSize.contentTop,
+                bottom = MedicalMateSize.fabClearance,
             ),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
     ) {
@@ -324,6 +335,26 @@ private fun CalendarMonthScreenPreview() {
             onCardSheetDismiss = {},
             onAddClick = {},
             onTabSelect = {},
+        )
+    }
+}
+
+/** 아래 토스트. 일정을 못 읽었으면 다시 읽기를, 일정을 지우고 돌아왔으면 지웠다는 것을 알린다. */
+@Composable
+private fun MonthToast(loadFailed: Boolean, deleted: Boolean, onRetry: () -> Unit, modifier: Modifier) {
+    if (loadFailed) {
+        MedicalMateToast(
+            message = stringResource(R.string.toast_calendar_load_failed),
+            modifier = modifier,
+            tone = MedicalMateToastTone.DANGER,
+            actionLabel = stringResource(R.string.calendar_retry),
+            onActionClick = onRetry,
+        )
+    } else if (deleted) {
+        MedicalMateToast(
+            message = stringResource(R.string.toast_schedule_deleted),
+            modifier = modifier,
+            tone = MedicalMateToastTone.SUCCESS,
         )
     }
 }

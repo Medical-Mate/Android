@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 
 /**
  * DESIGN.md의 하단 고정 `Footer`. `Wireframe 10-15` 화면들이 쓰는 모양이다.
@@ -23,19 +25,23 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  * 바꾼다.
  */
 @Composable
-fun MedicalMateFooter(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun MedicalMateFooter(
+    modifier: Modifier = Modifier,
+    buttonSpacing: Dp = MedicalMateSpace.s10,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         modifier =
         modifier
             .fillMaxWidth()
             .background(MedicalMateTheme.colors.bgSurface)
             .padding(
-                top = MedicalMateSpace.s12,
+                top = MedicalMateSize.footerPadTop,
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
-                bottom = MedicalMateSize.safeBottom,
-            ),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
+            )
+            .medicalMateBottomInset(),
+        verticalArrangement = Arrangement.spacedBy(buttonSpacing),
         content = content,
     )
 }

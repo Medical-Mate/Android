@@ -11,3 +11,6 @@ package com.mist.medicalmate.core.model
  * 질문이 빈 채로 남아, 만든 카드에 질문이 하나도 뜨지 않았다.
  */
 const val MAX_BRIEF_CARD_QUESTIONS: Int = 5
+
+/** 제품 PRD의 브리핑 카드 질문 한 줄 입력 제한. */
+const val MAX_BRIEF_CARD_QUESTION_LENGTH: Int = 40

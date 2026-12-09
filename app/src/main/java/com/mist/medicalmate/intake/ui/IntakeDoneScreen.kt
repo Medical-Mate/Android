@@ -2,32 +2,27 @@ package com.mist.medicalmate.intake.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
-import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomCtaBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMateStatusIconBadge
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 
 /**
@@ -65,7 +60,7 @@ fun IntakeDoneScreen(
             surface = MedicalMateSurfaceStyle.GLASS,
         )
         DoneMessage(modifier = Modifier.weight(1f))
-        MedicalMateBottomCtaBar {
+        MedicalMateFooter {
             MedicalMateButton(
                 label = stringResource(R.string.intake_done_card),
                 onClick = onCardClick,
@@ -86,24 +81,16 @@ fun IntakeDoneScreen(
 private fun DoneMessage(modifier: Modifier = Modifier) {
     val colors = MedicalMateTheme.colors
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = MedicalMateSize.gutter),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s16, Alignment.CenterVertically),
+        modifier = modifier.fillMaxWidth().padding(
+            start = MedicalMateSize.gutter,
+            end = MedicalMateSize.gutter,
+            top = MedicalMateSize.contentTop,
+            bottom = MedicalMateSpace.s40,
+        ),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            modifier =
-            Modifier
-                .size(IconCircleSize)
-                .background(color = colors.bgPrimaryFaint, shape = MedicalMateRadius.full),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(MedicalMateIcons.CheckCircle),
-                contentDescription = null,
-                tint = colors.fgPrimary,
-                modifier = Modifier.size(IconSize),
-            )
-        }
+        MedicalMateStatusIconBadge(MedicalMateIcons.CheckCircle)
         Text(
             text = stringResource(R.string.intake_done_title),
             style = MedicalMateTheme.typography.headingL,
@@ -120,12 +107,6 @@ private fun DoneMessage(modifier: Modifier = Modifier) {
         )
     }
 }
-
-/** 시안(`1041:3663`)의 아이콘 원 80. 안쪽 아이콘은 38이다. */
-private val IconCircleSize = 80.dp
-
-/** 38은 아이콘 크기 토큰에 없는 값이다. 이 화면에만 쓰여서 여기 둔다. */
-private val IconSize = 38.dp
 
 @MedicalMateScreenPreviews
 @Composable

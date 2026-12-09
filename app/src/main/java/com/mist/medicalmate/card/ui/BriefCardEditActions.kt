@@ -1,6 +1,7 @@
 package com.mist.medicalmate.card.ui
 
 import com.mist.medicalmate.core.model.MAX_BRIEF_CARD_QUESTIONS
+import com.mist.medicalmate.core.model.MAX_BRIEF_CARD_QUESTION_LENGTH
 
 /**
  * 편집 모드에서 카드 사본을 고치는 조작.
@@ -41,7 +42,18 @@ class BriefCardEditActions(private val update: ((BriefCardDraft) -> BriefCardDra
             if (index !in draft.questions.indices) {
                 draft
             } else {
-                draft.copy(questions = draft.questions.mapIndexed { at, q -> if (at == index) value else q })
+                val question = value.take(MAX_BRIEF_CARD_QUESTION_LENGTH)
+                draft.copy(
+                    questions = draft.questions.mapIndexed { at, existing ->
+                        if (at ==
+                            index
+                        ) {
+                            question
+                        } else {
+                            existing
+                        }
+                    },
+                )
             }
         }
     }

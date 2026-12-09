@@ -15,16 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.ShadowTint
+import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 
 /**
  * 병원 카드에 붙는 날짜 칩. 지난 진료는 [PAST], 예정된 재방문은 [PLANNED]다.
@@ -60,8 +58,8 @@ data class MedicalMateHospitalChip(val label: String, val tone: MedicalMateHospi
 @Composable
 fun MedicalMateHospitalCard(
     name: String,
-    address: String? = null,
     modifier: Modifier = Modifier,
+    address: String? = null,
     chips: List<MedicalMateHospitalChip> = emptyList(),
 ) {
     val colors = MedicalMateTheme.colors
@@ -69,12 +67,7 @@ fun MedicalMateHospitalCard(
         modifier =
         modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = MedicalMateElevation.card,
-                shape = MedicalMateRadius.lg,
-                ambientColor = ShadowTint,
-                spotColor = ShadowTint,
-            )
+            .medicalMateCardShadow(MedicalMateRadius.lg)
             .clip(MedicalMateRadius.lg)
             .background(colors.bgSurface),
     ) {

@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * 카카오 로그인 버튼 색상. 카카오 디자인 가이드가 색상 변경을 금지한다.
- * 컨테이너 #FEE500, 심볼 #000000, 레이블 #191600.
+ * 컨테이너 #FEE500, 심볼 #000000, 레이블 검정 85%.
  *
  * 브랜드가 고정한 값이라 시맨틱 토큰이나 `colorScheme`에 넣지 않는다. 테마와 다크 모드에
  * 따라 바뀌면 안 된다. DESIGN.md도 소셜 로그인 버튼을 공식 브랜드 가이드 예외로 둔다.
@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
  */
 val KakaoContainer = Color(0xFFFEE500)
 val KakaoSymbol = Color.Black
-val KakaoLabel = Color(0xFF191600)
+val KakaoLabel = Color.Black.copy(alpha = 0.85f)
 
 /**
  * 나머지 소셜 로그인 브랜드 색. DESIGN.md의 컴포넌트 규격이 적은 값이다.
@@ -34,4 +34,4 @@ val AppleLabel = Color(0xFFFFFFFF)
 
 val GoogleContainer = Color(0xFFFFFFFF)
 val GoogleLabel = Color(0xFF1F1F1F)
-val GoogleBorder = Color(0xFF747775)
+val GoogleOutline = Color(0xFF747775)

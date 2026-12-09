@@ -2,6 +2,7 @@ package com.mist.medicalmate.calendar.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -21,9 +22,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
@@ -31,11 +34,11 @@ import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateAddRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
+import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonSize
+import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCardPick
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
-import com.mist.medicalmate.core.designsystem.component.MedicalMateHintRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavLeading
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
@@ -43,6 +46,8 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateNoticeTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMatePickerField
 import com.mist.medicalmate.core.designsystem.component.MedicalMateRowDelete
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTodoRow
 import com.mist.medicalmate.core.voice.VoiceFocusFrame
 import com.mist.medicalmate.core.voice.rememberVoiceFocus
@@ -59,11 +64,10 @@ import java.time.format.DateTimeFormatter
  * 캘린더의 + 버튼과 카드만 있는 날 시트의 "이 카드로 일정 만들기"에서 들어온다. 진료 후
  * 기록에서 들어오면 병원이 이미 채워진 `1r-4-B` 상태다.
  *
- * 병원·날짜, 새 일정이면 가져갈 카드 하나가 필수다. 다 차기 전까지 저장하기가 비활성이다 — 10-15 시안
- * 1r-4가 그렇게 그린다(#312). 말로 저장하라고 하면 빠진 칸 아래에 안내가 붙는다.
+ * 12월 전달본에서 필수 칸은 날짜 하나다. 병원 없는 등록이 배포 API에서 가능해질 때까지
+ * 실제 저장에는 기존 [ScheduleAddUiState.canSave] 계약을 사용한다.
  *
- * 하단은 그림자 없는 `Footer`다. 병원이 비어 있는 동안은 버튼 위에 예약 문자 `Hint Row`가 서고, 누르면
- * 방법 안내 시트(1r-4-S)가 뜬다.
+ * 하단 Footer의 예약 문자 안내는 Text M으로 방법 안내 시트(1r-4-S)를 연다.
  *
  * 병원·날짜·시간은 [MedicalMatePickerField]다. 적는 것이 아니라 골라 채우는 값이라
  * 키보드를 띄우지 않는다. 병원은 검색 화면(1m-B)으로, 날짜와 시간은 시트로 간다.
@@ -72,7 +76,12 @@ import java.time.format.DateTimeFormatter
  * Close로 적는데, 문서보다 Figma가 우선이다).
  */
 @Composable
-fun ScheduleAddScreen(state: ScheduleAddUiState, callbacks: ScheduleAddCallbacks, modifier: Modifier = Modifier) {
+fun ScheduleAddScreen(
+    state: ScheduleAddUiState,
+    callbacks: ScheduleAddCallbacks,
+    modifier: Modifier = Modifier,
+    showSaveFailure: Boolean = false,
+) {
     Column(
         modifier =
         modifier
@@ -84,16 +93,32 @@ fun ScheduleAddScreen(state: ScheduleAddUiState, callbacks: ScheduleAddCallbacks
             leading = MedicalMateNavLeading.BACK,
             onLeadingClick = callbacks.onCloseClick,
         )
-        FormContent(state = state, callbacks = callbacks)
-        MedicalMateFooter {
-            if (state.showShareHint) {
-                MedicalMateHintRow(
-                    icon = MedicalMateIcons.Share,
-                    label = stringResource(R.string.schedule_add_hint),
-                    onClick = { callbacks.onSheetOpen(ScheduleAddSheet.GUIDE) },
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                FormContent(state = state, callbacks = callbacks)
+            }
+            if (showSaveFailure) {
+                MedicalMateToast(
+                    message = stringResource(R.string.toast_schedule_save_failed),
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                    tone = MedicalMateToastTone.DANGER,
+                    actionLabel = stringResource(R.string.calendar_retry),
+                    onActionClick = callbacks.onSaveClick,
                 )
             }
-            // 시안 1r-4가 빈 폼에서 비활성으로 그린다(#312). 말로 저장하라고 하면 빠진 칸을 알린다.
+        }
+        MedicalMateFooter {
+            if (state.showShareHint) {
+                MedicalMateButton(
+                    leadingIcon = MedicalMateIcons.Share,
+                    label = stringResource(R.string.schedule_add_hint),
+                    onClick = { callbacks.onSheetOpen(ScheduleAddSheet.GUIDE) },
+                    type = MedicalMateButtonType.TEXT,
+                    size = MedicalMateButtonSize.M,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             MedicalMateButton(
                 label = stringResource(R.string.schedule_add_save),
                 onClick = callbacks.onSaveClick,
@@ -130,10 +155,15 @@ private fun ColumnScope.FormContent(state: ScheduleAddUiState, callbacks: Schedu
             .fillMaxWidth()
             .weight(1f)
             .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s8),
+            .padding(
+                start = MedicalMateSize.gutter,
+                end = MedicalMateSize.gutter,
+                top = MedicalMateSize.contentTop,
+                bottom = MedicalMateSpace.s24,
+            ),
     ) {
         ShareReadNotice(state.shareRead)
-        FieldLabel(stringResource(R.string.schedule_add_hospital))
+        FieldLabel(stringResource(R.string.schedule_add_hospital), topSpacing = false)
         VoiceFocusFrame(focus, ScheduleAddFocusTarget.Hospital, MedicalMateRadius.md) {
             MedicalMatePickerField(
                 value = state.hospital,
@@ -176,12 +206,15 @@ private fun ShareReadNotice(read: ScheduleAddShareRead) {
 
 /** 필드 위의 작은 이름. 시안이 필드마다 위에 한 줄 둔다. */
 @Composable
-private fun FieldLabel(text: String) {
+private fun FieldLabel(text: String, topSpacing: Boolean = true) {
     Text(
         text = text,
         style = MedicalMateTheme.typography.bodyS,
         color = MedicalMateTheme.colors.fgSubtle,
-        modifier = Modifier.padding(top = MedicalMateSpace.s16, bottom = MedicalMateSpace.s6),
+        modifier = Modifier.padding(
+            top = if (topSpacing) MedicalMateSpace.s16 else 0.dp,
+            bottom = MedicalMateSpace.s8,
+        ),
     )
 }
 
@@ -204,6 +237,7 @@ private fun DateTimeFields(
                 placeholder = stringResource(R.string.schedule_add_date_placeholder),
                 onClick = { onSheetOpen(ScheduleAddSheet.DATE) },
                 trailingIcon = MedicalMateIcons.Calendar,
+                compact = true,
                 errorText = stringResource(R.string.schedule_add_date_required).takeIf { state.dateMissing },
             )
         }
@@ -213,6 +247,7 @@ private fun DateTimeFields(
                 placeholder = stringResource(R.string.schedule_add_time_placeholder),
                 onClick = { onSheetOpen(ScheduleAddSheet.TIME) },
                 trailingIcon = MedicalMateIcons.Clock,
+                compact = true,
             )
         }
     }
@@ -250,8 +285,10 @@ private fun ColumnScope.CardSection(
                 )
             }
         }
-        MedicalMateAddRow(
+        MedicalMateButton(
+            leadingIcon = MedicalMateIcons.Plus,
             label = stringResource(R.string.schedule_add_card_new),
+            type = MedicalMateButtonType.TEXT,
             onClick = callbacks.onCardNewClick,
         )
     }
@@ -300,8 +337,10 @@ private fun ColumnScope.TodoSection(state: ScheduleAddUiState, focus: ScheduleAd
             TodoRow(item = item, todo = todo)
         }
     }
-    MedicalMateAddRow(
+    MedicalMateButton(
+        leadingIcon = MedicalMateIcons.Plus,
         label = stringResource(R.string.schedule_add_todo_add),
+        type = MedicalMateButtonType.TEXT,
         onClick = todo::onAddClick,
         modifier = Modifier.bringIntoViewRequester(addRow),
     )

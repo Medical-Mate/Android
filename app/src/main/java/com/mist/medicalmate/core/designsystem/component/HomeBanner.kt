@@ -10,20 +10,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
@@ -59,17 +58,20 @@ import com.mist.medicalmate.core.designsystem.ShadowSpec
  * 사진 위 글자와 아이콘에는 `Shadow/On Image`를 건다. 사진이 밝아도 흰 글자가 읽혀야 한다.
  */
 
-/** 배너 아래 링크. 없으면 `CTA=None`(처음 홈, 높이 334)이다. [page]는 "1 / 5"다. */
+/** 배너 아래 링크. 없으면 첫 홈의 CTA=None으로 표시한다. */
 class MedicalMateBannerLink(val label: String, val page: String, val onClick: () -> Unit)
 
+/** 홈 진입 중 개별 레이어에 적용하는 시각 효과. 정지 화면에서는 모두 비어 있다. */
+data class MedicalMateBannerEntrance(
+    val photo: Modifier = Modifier,
+    val title: Modifier = Modifier,
+    val body: Modifier = Modifier,
+    val link: Modifier = Modifier,
+)
+
 /**
- * 배너 한 장. 높이는 `CTA=Link`면 400, `None`이면 334다. 폭은 화면을 채운다.
- *
- * 사진은 칸을 채우고 아래에 맞춘다(마스터의 `object-bottom`). 기기 폭이 360보다 넓으면 위아래가 조금 더
- * 잘린다.
- *
- * [extendTop]만큼 위로 사진을 더 그린다. 홈이 상태바 뒤까지 사진을 잇는 자리다. 글과 링크는 아래에 붙어 있어
- * 자리가 그대로이고, 상태바 아래의 배너는 시안 높이 그대로다.
+ * 상태 바 뒤까지 그리는 홈 배너. 400dp 사진은 위에 맞추고 첫 홈에서는 아래를 잘라 표시한다.
+ * [scrimOpacity]는 Figma에서 배너 사진에 맞춰 정한 오버레이 불투명도다.
  */
 @Composable
 fun MedicalMateHomeBannerPage(
@@ -78,33 +80,55 @@ fun MedicalMateHomeBannerPage(
     body: String,
     link: MedicalMateBannerLink?,
     modifier: Modifier = Modifier,
-    extendTop: Dp = 0.dp,
+    scrimOpacity: Float = 0f,
+    entrance: MedicalMateBannerEntrance = MedicalMateBannerEntrance(),
 ) {
     Box(
         modifier =
         modifier
             .fillMaxWidth()
-            .height((if (link == null) BannerHeightWelcome else BannerHeight) + extendTop)
+            .height(if (link == null) BannerHeightWelcome else MedicalMateHomeBannerHeight)
+            .clipToBounds()
             .background(MedicalMateTheme.colors.bgInverse),
     ) {
         Image(
             painter = painterResource(image),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            alignment = Alignment.BottomCenter,
-            modifier = Modifier.fillMaxSize(),
+            alignment = Alignment.TopCenter,
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight(align = Alignment.Top, unbounded = true)
+                .height(MedicalMateHomeBannerHeight)
+                .then(entrance.photo),
+        )
+        Box(
+            modifier = Modifier.matchParentSize().background(
+                MedicalMateTheme.colors.bgInverse.copy(alpha = scrimOpacity),
+            ),
         )
         Column(
             modifier =
             Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(start = MedicalMateSize.gutter, end = MedicalMateSize.gutter, bottom = ContentBottom),
+                .padding(
+                    start = MedicalMateSize.gutter,
+                    end = MedicalMateSize.gutter,
+                    bottom = MedicalMateSize.bannerBottom,
+                ),
             verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
         ) {
-            OnImageText(text = title, style = MedicalMateTheme.typography.displayM)
-            OnImageText(text = body, style = MedicalMateTheme.typography.bodyM)
-            link?.let { LinkOnImage(it, modifier = Modifier.padding(top = MedicalMateSpace.s8)) }
+            OnImageText(text = title, style = MedicalMateTheme.typography.displayM, modifier = entrance.title)
+            OnImageText(text = body, style = MedicalMateTheme.typography.bodyM, modifier = entrance.body)
+            if (link != null) {
+                MedicalMateLinkOnImage(
+                    label = link.label,
+                    page = link.page,
+                    onClick = link.onClick,
+                    modifier = Modifier.padding(top = MedicalMateSpace.s8).then(entrance.link),
+                )
+            }
         }
     }
 }
@@ -112,7 +136,7 @@ fun MedicalMateHomeBannerPage(
 /**
  * 배너 헤더. 높이 56 · 좌우 20. 로고 락업(Mono Light, 마스터의 0.82배) · 알림 `Icon Button` · 아바타.
  *
- * 아바타는 36 원에 `bg/on-dark` 면과 `border/on-dark` 테두리이고, 바깥에서 48을 눌리게 한다.
+ * 아바타는 흰 10% 면과 `border/on-dark` 테두리를 쓴다. 터치 영역은 48dp다.
  */
 @Composable
 fun MedicalMateHomeBannerHeader(
@@ -122,6 +146,7 @@ fun MedicalMateHomeBannerHeader(
     onNotificationClick: () -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
+    hasUnread: Boolean = false,
 ) {
     Row(
         modifier =
@@ -142,6 +167,10 @@ fun MedicalMateHomeBannerHeader(
             contentAlignment = Alignment.Center,
         ) {
             OnImageIcon(icon = MedicalMateIcons.Bell, size = MedicalMateSize.iconLg)
+            if (hasUnread) {
+                // 점 중심이 종 칸(24)의 (18, 6)에 온다 — 48 터치 칸 가운데에서 (6, -6)이다.
+                MedicalMateNotificationDot(Modifier.offset(x = MedicalMateSpace.s6, y = -MedicalMateSpace.s6))
+            }
         }
         Box(
             modifier =
@@ -169,46 +198,7 @@ fun MedicalMateHomeBannerHeader(
     }
 }
 
-/**
- * `Link / On Image`. 위 구분선 `border/on-dark`, 높이 48, 왼쪽 링크(`Body/M Strong` + chevron 18), 오른쪽 장 수
- * (`Label/M`). 글자와 화살표는 흰색이다.
- */
-@Composable
-private fun LinkOnImage(link: MedicalMateBannerLink, modifier: Modifier = Modifier) {
-    val line = MedicalMateTheme.colors.borderOnDark
-    Row(
-        modifier =
-        modifier
-            .fillMaxWidth()
-            .height(MedicalMateSize.touchMin)
-            .drawBehind { drawLine(line, Offset.Zero, Offset(size.width, 0f), strokeWidth = 1.dp.toPx()) }
-            .padding(top = MedicalMateSpace.s4),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier = Modifier.heightIn(min = MedicalMateSize.touchMin - MedicalMateSpace.s4)
-                .clickable(role = Role.Button, onClick = link.onClick),
-            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = link.label,
-                style = MedicalMateTheme.typography.bodyMStrong,
-                color = MedicalMateTheme.colors.fgOnPrimary,
-            )
-            Icon(
-                painter = painterResource(MedicalMateIcons.ChevronRight),
-                contentDescription = null,
-                tint = MedicalMateTheme.colors.fgOnPrimary,
-                modifier = Modifier.size(MedicalMateSize.iconSm),
-            )
-        }
-        Text(text = link.page, style = MedicalMateTheme.typography.labelM, color = MedicalMateTheme.colors.fgOnInverse)
-    }
-}
-
-/** Logo Lockup · Mono Light를 0.82배로. 흰 마크 29.5 + 워드마크 Bold 18 · 간격 8.2. 그림자를 건다. */
+/** Figma의 Logo Lockup S. 흰 심볼 30dp, 워드마크 18/24, 간격 8dp. */
 @Composable
 private fun BannerLockup() {
     Row(
@@ -275,23 +265,17 @@ private fun OnImageIcon(@DrawableRes icon: Int, size: Dp, shadow: ShadowSpec = M
 private fun ShadowSpec.toTextShadow(density: Density): Shadow =
     with(density) { Shadow(color = color, offset = Offset(0f, y.toPx()), blurRadius = blur.toPx()) }
 
-/** 배너 높이. `CTA=Link` 400, `CTA=None` 334. */
-/** `CTA=Link` 배너 높이. 홈이 상태바 아이콘 색을 언제 바꿀지 이 값으로 잰다. */
+/** 사진과 CTA 배너의 높이. 상태 바 영역을 포함한다. */
 val MedicalMateHomeBannerHeight = 400.dp
 
-private val BannerHeight = MedicalMateHomeBannerHeight
-private val BannerHeightWelcome = 334.dp
-
-/** 글 묶음 아래 여백 56. 시트가 28 겹쳐 올라오는 자리를 비운다. */
-private val ContentBottom = 56.dp
+private val BannerHeightWelcome = 358.dp
 
 private val AvatarSize = 36.dp
 
-/** 마스터 락업(심볼 36 · 간격 10 · 워드마크 22)의 0.82배. */
-private val LockupMark = 29.5.dp
-private val LockupGap = 8.2.dp
+private val LockupMark = 30.dp
+private val LockupGap = MedicalMateSpace.s8
 private val LockupWordmarkSize = 18.sp
-private val LockupWordmarkLine = 23.sp
+private val LockupWordmarkLine = 24.sp
 
 /** 워드마크 자간 -3%. 한글 다섯 자가 심볼보다 넓어지지 않게 조인다(마스터 설명). */
 private const val LOCKUP_TRACKING = -0.03f

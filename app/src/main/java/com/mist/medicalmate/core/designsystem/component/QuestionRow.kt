@@ -119,8 +119,7 @@ private fun MedicalMateQuestionRowState.borderColor(): Color = when (this) {
 @Composable
 private fun MedicalMateQuestionRowState.textColor(): Color = when (this) {
     MedicalMateQuestionRowState.WRITING -> MedicalMateTheme.colors.fgPrimary
-    // 마스터의 빈 칸 글자가 `fg/muted`다.
-    MedicalMateQuestionRowState.ADD -> MedicalMateTheme.colors.fgMuted
+    MedicalMateQuestionRowState.ADD -> MedicalMateTheme.colors.fgTertiary
     else -> MedicalMateTheme.colors.fgDefault
 }
 

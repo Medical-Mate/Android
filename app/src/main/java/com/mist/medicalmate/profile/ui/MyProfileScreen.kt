@@ -2,6 +2,7 @@ package com.mist.medicalmate.profile.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +31,9 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingNavigationRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingToggleRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 import com.mist.medicalmate.profile.data.HealthField
@@ -55,49 +59,62 @@ fun MyProfileScreen(
     modifier: Modifier = Modifier,
     voiceWakeCallbacks: VoiceWakeCallbacks = VoiceWakeCallbacks(),
     onDeviceCallbacks: OnDeviceCallbacks = OnDeviceCallbacks(),
+    savedMessage: Int? = null,
 ) {
-    Column(
-        modifier =
-        modifier
-            .fillMaxSize()
-            .background(MedicalMateTheme.colors.bgSurface),
-    ) {
-        MedicalMateNavBar(
-            title = stringResource(R.string.my_profile_title),
-            onLeadingClick = callbacks.onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
-        )
-        Column(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-                .padding(
-                    start = MedicalMateSize.gutter,
-                    end = MedicalMateSize.gutter,
-                    top = MedicalMateSpace.s8,
-                    bottom = MedicalMateSpace.s16,
-                ),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
-        ) {
-            ProfileCard(state.profile)
-            MedicalMateSectionHeader(
-                title = stringResource(R.string.my_profile_health),
-                actionLabel = stringResource(R.string.my_profile_health_edit),
-                onActionClick = callbacks.onHealthEditClick,
+    Box(modifier = modifier.fillMaxSize().background(MedicalMateTheme.colors.bgSurface)) {
+        Column(Modifier.fillMaxSize()) {
+            MedicalMateNavBar(
+                title = stringResource(R.string.my_profile_title),
+                onLeadingClick = callbacks.onBackClick,
+                surface = MedicalMateSurfaceStyle.GLASS,
             )
-            HealthCard(state.health)
-            ReminderSection(state = state, callbacks = callbacks)
-            MateSection(
-                state = state,
-                onSettingChange = callbacks.onSettingChange,
-                onDeleteVoiceModel = voiceWakeCallbacks.onDeleteModel,
-                onDeleteOnDeviceModel = onDeviceCallbacks.onDeleteModel,
+            Column(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
+                    .padding(
+                        start = MedicalMateSize.gutter,
+                        end = MedicalMateSize.gutter,
+                        top = MedicalMateSize.contentTop,
+                        bottom = if (savedMessage ==
+                            null
+                        ) {
+                            MedicalMateSize.contentBottom
+                        } else {
+                            MedicalMateSize.touchMin + MedicalMateSpace.s32
+                        },
+                    ),
+                verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
+            ) {
+                ProfileCard(state.profile)
+                MedicalMateSectionHeader(
+                    title = stringResource(R.string.my_profile_health),
+                    actionLabel = stringResource(R.string.my_profile_health_edit),
+                    onActionClick = callbacks.onHealthEditClick,
+                )
+                HealthCard(state.health)
+                ReminderSection(state = state, callbacks = callbacks)
+                MateSection(
+                    state = state,
+                    onSettingChange = callbacks.onSettingChange,
+                    onDeleteVoiceModel = voiceWakeCallbacks.onDeleteModel,
+                    onDeleteOnDeviceModel = onDeviceCallbacks.onDeleteModel,
+                )
+                MedicalMateSectionHeader(title = stringResource(R.string.my_profile_account))
+                AccountActions(accountActions = accountActions)
+                AppInfoSection(appVersion = callbacks.appVersion)
+            }
+        }
+        if (savedMessage != null) {
+            MedicalMateToast(
+                message = stringResource(savedMessage),
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .medicalMateBottomInset()
+                    .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                tone = MedicalMateToastTone.SUCCESS,
             )
-            MedicalMateSectionHeader(title = stringResource(R.string.my_profile_account))
-            AccountActions(accountActions = accountActions)
-            AppInfoSection(appVersion = callbacks.appVersion)
         }
     }
 }

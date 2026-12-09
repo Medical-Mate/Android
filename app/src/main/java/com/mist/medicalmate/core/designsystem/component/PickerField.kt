@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
@@ -57,6 +56,7 @@ fun MedicalMatePickerField(
     enabled: Boolean = true,
     @DrawableRes trailingIcon: Int = MedicalMateIcons.ChevronRight,
     errorText: String? = null,
+    compact: Boolean = false,
 ) {
     val colors = MedicalMateTheme.colors
     val filled = !value.isNullOrBlank()
@@ -64,7 +64,7 @@ fun MedicalMatePickerField(
         when {
             !enabled -> colors.borderSubtle
             errorText != null -> colors.fgDanger
-            filled -> colors.fgDefault
+            filled && !compact -> colors.fgDefault
             else -> colors.borderStrong
         }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8)) {
@@ -76,6 +76,7 @@ fun MedicalMatePickerField(
             filled = filled,
             border = border,
             trailingIcon = trailingIcon,
+            compact = compact,
         )
         if (errorText != null) {
             Text(
@@ -96,6 +97,7 @@ private fun PickerRow(
     filled: Boolean,
     border: androidx.compose.ui.graphics.Color,
     @DrawableRes trailingIcon: Int,
+    compact: Boolean,
 ) {
     val colors = MedicalMateTheme.colors
     Row(
@@ -103,10 +105,13 @@ private fun PickerRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = MedicalMateSize.controlLg)
-            .border(width = BorderWidth, color = border, shape = MedicalMateRadius.md)
+            .border(width = MedicalMateSize.borderWidth1, color = border, shape = MedicalMateRadius.md)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(start = MedicalMateSpace.s20, end = MedicalMateSpace.s16),
-        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
+            .padding(
+                start = if (compact) MedicalMateSpace.s16 else MedicalMateSpace.s20,
+                end = if (compact) MedicalMateSpace.s12 else MedicalMateSpace.s16,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) MedicalMateSpace.s6 else MedicalMateSpace.s10),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -130,6 +135,3 @@ private fun PickerRow(
         )
     }
 }
-
-/** 마스터의 테두리 1. 채워진 상태도 굵어지지 않는다. */
-private val BorderWidth = 1.dp

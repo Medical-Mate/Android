@@ -23,15 +23,14 @@ import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSocialLoginButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSocialProvider
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 
 /**
- * 와이어프레임 로그인. Figma `V2 · 로그인`(`1320:4558`)을 옮겼다. 시안이 온보딩을 v2로
- * 바꾸면서 옛 `1o`(`397:1192`) 프레임이 삭제되고 이 프레임이 그 자리다. 문구와 구조는
- * 그대로여서 화면은 손대지 않았다.
+ * 와이어프레임 로그인. Figma `V2 · 로그인`(`3663:6850`).
  *
  * 상태를 갖지 않아 Preview로 모든 분기를 볼 수 있다.
  *
- * 구조는 위아래 여백이 같은 세 덩어리다. Figma에서 Spacer가 244로 둘 다 같아 `weight(1f)`로
+ * 구조는 위아래 여백이 같은 세 덩어리다. Figma에서 Spacer가 같은 높이라 `weight(1f)`로
  * 옮겼다. 고정값으로 두면 화면 높이가 다른 기기에서 아래가 잘린다.
  *
  * 왼쪽 정렬이다. 제목이 두 줄이라 가운데 정렬하면 줄 끝이 들쭉날쭉해진다.
@@ -67,11 +66,11 @@ fun LoginScreen(
             restoreFailed = restoreFailed,
             onKakaoLoginClick = onKakaoLoginClick,
         )
-        Spacer(Modifier.height(MedicalMateSize.safeBottom))
+        Spacer(Modifier.medicalMateBottomInset())
     }
 }
 
-/** 로고, 제목, 설명. Figma Hero(`1320:4561`) 320x192이고 세 요소 사이 간격이 20이다. */
+/** 로고, 제목, 설명. Figma Hero(`3663:6853`) 320x192이고 세 요소 사이 간격이 20이다. */
 @Composable
 private fun Hero() {
     Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20)) {
@@ -94,7 +93,7 @@ private fun Hero() {
     }
 }
 
-/** 버튼과 하단 문구. Figma Actions(`1320:4566`) 320x116이고 사이 간격이 20이다. */
+/** 버튼과 하단 문구. Figma Actions(`3663:6858`) 320x116이고 사이 간격이 20이다. */
 @Composable
 private fun Actions(state: LoginUiState, restoreFailed: Boolean, onKakaoLoginClick: () -> Unit) {
     Column(

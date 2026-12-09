@@ -1,11 +1,11 @@
 package com.mist.medicalmate.profile.ui
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.KeyframesSpec
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,19 +37,18 @@ import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
+import com.mist.medicalmate.core.designsystem.rememberMedicalMateMotionEnabled
 import kotlinx.coroutines.delay
 
 /**
- * 와이어프레임 1b-4. Figma `676:2519`.
+ * 와이어프레임 1b-4. Figma `3663:6999`.
  *
  * 신상정보 세 화면(복용약·기저질환·알러지)을 끝내고 완료를 누르면 나온다. 버튼이 없어서
  * 머문 뒤 스스로 [onFinished]를 부른다. 다음은 `1b-4 · 홈 · 등록 완료 토스트`다.
  *
- * 머무는 시간은 모션이 끝나는 시점([ProfileCompleteMotion]의 660ms) 뒤로 문구를 읽을
- * 만큼을 더해 잡았다. 스플래시와 같은 값이다. Figma에 값이 없어서 정한 것이다.
- *
- * 들어올 때 [ProfileCompleteMotion]이 한 번 돈다. 화면이 다시 조합될 때마다 다시 돌지
- * 않도록 [Animatable]을 `remember`로 들고 있는다.
+ * 전달 가이드 11.3절의 모션을 재생한 뒤 홈으로 이동한다. 시스템 동작 줄이기가 켜지면
+ * 로고 조각을 즉시 정지 위치에 표시한다.
  */
 @Composable
 fun ProfileCompleteScreen(onFinished: () -> Unit, modifier: Modifier = Modifier) {
@@ -76,63 +74,54 @@ fun ProfileCompleteScreen(onFinished: () -> Unit, modifier: Modifier = Modifier)
         ) {
             ProfileCompleteMotion()
         }
-        Box(modifier = Modifier.height(MedicalMateSize.safeBottom))
+        Box(modifier = Modifier.medicalMateBottomInset())
     }
 }
 
-/**
- * 완료 모션. Figma 프로토타입 전용 섹션 `704:3251`의 세 프레임이 키프레임이다.
- *
- * | 상태 | 왼쪽 조각 | 오른쪽 조각 | 제목 | 부제 |
- * | -- | -- | -- | -- | -- |
- * | M1 진입 | −148.5 | +148.5 | 0 | 0 |
- * | M2 충돌 | +4.0 | −4.0 | 0.35 | 0.12 |
- * | M3 반동 | −1.5 | +1.5 | 0.80 | 0.55 |
- * | 1b-4 정지 | 0 | 0 | 1.0 | 0.85 |
- *
- * 두 조각이 화면 밖에서 서로를 향해 날아와 지나쳐 부딪히고 되튕긴 뒤 제자리에 선다.
- * 네 프레임의 y가 모두 같아서 가로 이동만 있다. 조각은 항상 대칭이라 값 하나로 둘을
- * 움직인다.
- *
- * **스프링 하나로는 두 번의 흔들림을 낼 수 없다.** 감쇠 진동의 첫 오버슈트 비율은
- * `exp(-πζ/√(1-ζ²))`인데, 148.5에서 출발해 4.0만 지나치려면 ζ가 0.76이어야 하고 그러면
- * 두 번째 흔들림이 0.1도 안 남아 M3가 사라진다. 반대로 4.0 → 1.5 비율(0.375)에 ζ를
- * 맞추면 0.30이고, 그 값으로 148.5에서 출발하면 55를 지나쳐 버린다. 그래서 진입은
- * tween으로 충돌 지점까지 보내고, 거기서 정지까지를 스프링에 맡긴다. ζ = 0.30이면 첫
- * 반동이 `4.0 × exp(-π×0.3/√0.91) = 1.49`로 M3와 맞는다.
- *
- * 진입 easing은 [FastOutLinearInEasing]이다. 끝에서 가속해야 부딪히는 것으로 읽힌다.
- *
- * 문구 두 개는 같은 시간선 위의 [keyframes]다. 이동과 물리적으로 얽혀 있지 않고 네 상태의
- * 불투명도만 지나가면 된다.
- */
+/** 전달 가이드 11.3절. 진입, 충돌, 반동, 정지 위치를 순서대로 재생한다. */
 @Composable
 private fun ProfileCompleteMotion() {
-    val travel = remember { Animatable(-ENTRY_TRAVEL) }
+    val enabled = rememberMedicalMateMotionEnabled()
+    val travel = remember { Animatable(if (enabled) -ENTRY_TRAVEL else 0f) }
+    val opacity = remember { Animatable(if (enabled) 0f else 1f) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(enabled) {
+        if (!enabled) {
+            travel.snapTo(0f)
+            opacity.snapTo(1f)
+            return@LaunchedEffect
+        }
         travel.animateTo(
             targetValue = OVERSHOOT,
-            animationSpec = tween(durationMillis = ENTRY_DURATION_MS, easing = FastOutLinearInEasing),
+            animationSpec = tween(durationMillis = 260, delayMillis = 150, easing = EnterEase),
         )
-        travel.animateTo(
-            targetValue = 0f,
-            animationSpec = spring(dampingRatio = REBOUND_DAMPING_RATIO, stiffness = REBOUND_STIFFNESS),
-        )
+        travel.animateTo(-1.5f, tween(durationMillis = 60, delayMillis = 10, easing = LinearEasing))
+        travel.animateTo(0f, tween(durationMillis = 120, delayMillis = 10, easing = RestEase))
+    }
+    LaunchedEffect(enabled) {
+        if (enabled) opacity.animateTo(1f, tween(durationMillis = 260, delayMillis = 150, easing = EnterEase))
     }
 
     val titleAlpha by animateFloatAsState(
         targetValue = 1f,
-        animationSpec = alphaKeyframes(contact = 0.35f, rebound = 0.80f, rest = 1f),
+        animationSpec = if (enabled) {
+            alphaKeyframes(contact = 0.35f, rebound = 0.80f, rest = 1f)
+        } else {
+            androidx.compose.animation.core.snap()
+        },
         label = "titleAlpha",
     )
     val subAlpha by animateFloatAsState(
         targetValue = SUB_REST_ALPHA,
-        animationSpec = alphaKeyframes(contact = 0.12f, rebound = 0.55f, rest = SUB_REST_ALPHA),
+        animationSpec = if (enabled) {
+            alphaKeyframes(contact = 0.12f, rebound = 0.55f, rest = SUB_REST_ALPHA)
+        } else {
+            androidx.compose.animation.core.snap()
+        },
         label = "subAlpha",
     )
 
-    LogoMarkPair(offset = travel.value.dp)
+    Box(Modifier.alpha(opacity.value)) { LogoMarkPair(offset = travel.value.dp) }
     Text(
         text = stringResource(R.string.profile_complete_title),
         style = MedicalMateTheme.typography.headingL,
@@ -184,13 +173,7 @@ private fun LogoMarkPair(offset: Dp) {
 @Composable
 private fun markTint() = ColorFilter.tint(MedicalMateTheme.colors.fgOnPrimary)
 
-/**
- * 문구 불투명도. 이동과 같은 시간선을 쓴다.
- *
- * 충돌은 진입이 끝나는 순간이고, 반동 정점은 스프링의 반주기 뒤다. 감쇠 진동의 반주기는
- * `π / (√stiffness × √(1-ζ²))`이라 지금 값으로 110ms가 나온다. 정지는 시간상수
- * `1 / (ζ√stiffness)`의 네 배를 더한 지점으로 뒀다.
- */
+/** 제목과 설명은 로고 정지 시점까지 드러난다. */
 private fun alphaKeyframes(contact: Float, rebound: Float, rest: Float): KeyframesSpec<Float> = keyframes {
     durationMillis = REST_MS
     0f at 0
@@ -202,28 +185,20 @@ private fun alphaKeyframes(contact: Float, rebound: Float, rest: Float): Keyfram
 /** Figma 마크 크기. 1b-4의 인스턴스가 106이다. */
 private val MarkSize = 106.dp
 
-/** M1의 조각 위치. 정지 기준 ±148.5로, 마크 폭보다 멀어 화면 밖에서 들어온다. */
-private const val ENTRY_TRAVEL = 148.5f
-
-/** M2에서 서로를 지나친 거리. */
+private const val ENTRY_TRAVEL = 150f
 private const val OVERSHOOT = 4f
+private const val CONTACT_MS = 410
+private const val REBOUND_MS = 480
+private const val REST_MS = 610
 
-/** M3의 반동이 1.5가 되는 값. 위 KDoc의 계산 결과다. */
-private const val REBOUND_DAMPING_RATIO = 0.30f
-
-/** 반동이 눈에 남되 늘어지지 않는 값. 반주기 110ms. */
-private const val REBOUND_STIFFNESS = 900f
-
-private const val ENTRY_DURATION_MS = 220
-private const val CONTACT_MS = ENTRY_DURATION_MS
-private const val REBOUND_MS = 330
-private const val REST_MS = 660
+private val EnterEase = CubicBezierEasing(0.42f, 0f, 1f, 1f)
+private val RestEase = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
 /** 부제는 정지 상태에서도 완전히 불투명하지 않다. Figma `677:4017`이 0.85다. */
 private const val SUB_REST_ALPHA = 0.85f
 
-/** 화면에 머무는 시간. 모션 660ms가 끝나고 문구를 읽을 만큼 남는다. */
-private const val DWELL_MILLIS = 2_000L
+/** 완료 화면에서 홈으로 자동 이동하는 시간. */
+private const val DWELL_MILLIS = 1_000L
 
 @MedicalMateScreenPreviews
 @Composable

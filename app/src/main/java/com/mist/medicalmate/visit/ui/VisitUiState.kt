@@ -69,30 +69,18 @@ data class HospitalPickUiState(
     /** 동네나 지점 이름으로 좁힐 곳들. 이름이 같은 여러 지점을 가리는 중이면 그곳들만이다. */
     val voiceCandidates: List<Hospital> = emptyList(),
 ) {
-    /**
-     * 하단 CTA를 누를 수 있는지.
-     *
-     * 진료 후(1m)에는 병원을 골라야 한다. 어느 진료의 기록인지가 정해지지 않으면 다음
-     * 화면이 무엇을 적는지 모른다.
-     *
-     * 진료 전(1m-B)에는 고르지 않아도 넘어간다. 시안이 아무것도 고르지 않은 상태에서도 CTA를
-     * 살려 뒀고, 옆의 `건너뛰기`와 같은 곳으로 간다. 병원은 진료 후에도 등록할 수 있다.
-     */
-    val canSubmit: Boolean = selected != null || purpose != HospitalPickPurpose.AFTER_VISIT
+    /** 선택형 목록의 주 버튼은 병원을 고른 뒤 활성화한다. */
+    val canSubmit: Boolean = selected != null || purpose == HospitalPickPurpose.SCHEDULE
 
-    /**
-     * 하단 CTA 바를 그리는지.
-     *
-     * 시안은 결과가 없는 동안 바를 비활성으로 두지 않고 아예 없앤다. `1m-B`의 입력 전
-     * 프레임(`1092:3858`)에 `Footer`가 없고 그 자리를 `Empty State`가 496으로 늘어 채운다.
-     * 결과가 있는 `1m-B`(`1041:3687`)와 `1m`(`489:5447`)에는 있다.
-     *
-     * [results]가 비면 [selected]도 항상 비어 있다. 검색어가 바뀔 때 결과에서 빠진 선택을
-     * 지우기 때문이다. 그래서 고른 것이 있는지 따로 보지 않는다.
-     *
-     * 진료 전에는 이 바가 사라지면 앞으로 갈 길이 상단의 `건너뛰기`뿐이다. 시안은 그
-     * 문구까지 지웠는데 대신 갈 자리가 없어서 남겨 뒀다. #119에 올린 확인 대기 항목이다.
-     */
+    /** 진료 전 카드 생성에서만 상단 건너뛰기를 제공한다. */
+    val canSkipBeforeVisit: Boolean = purpose == HospitalPickPurpose.BEFORE_VISIT && !forExistingCard
+
+    /** 진료 후에는 검색 결과 없음 또는 연결 실패에서만 병원 없이 메모로 넘어간다. */
+    val canSkipAfterVisit: Boolean =
+        purpose == HospitalPickPurpose.AFTER_VISIT &&
+            !searching &&
+            (failed || (query.isNotBlank() && total == 0 && results.isEmpty()))
+
     val showSubmit: Boolean = results.isNotEmpty()
 
     /** 받은 것보다 더 있는지. */
@@ -209,6 +197,7 @@ sealed interface VisitRecordUiState {
         val draft: VisitRecordDraft? = null,
         val deleteRequested: Boolean = false,
         val saveFailure: VisitSaveFailure? = null,
+        val saving: Boolean = false,
     ) : VisitRecordUiState {
         val editing: Boolean get() = draft != null
 

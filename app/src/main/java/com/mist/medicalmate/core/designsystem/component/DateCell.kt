@@ -27,7 +27,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  * [RECORD]는 그 날 기록이 있다는 사실, [PLANNED]는 앞으로의 일정이다. 캘린더 범례가
  * `기록 있음` · `예정`으로 둘을 나눠 적는다.
  */
-enum class MedicalMateDateMarker { NONE, RECORD, PLANNED }
+enum class MedicalMateDateMarker { NONE, RECORD, PLANNED, BOTH }
 
 /**
  * DESIGN.md의 `Date Cell`.
@@ -88,7 +88,7 @@ fun MedicalMateDateCell(
             )
             .clearAndSetSemantics { contentDescription = spoken }
             .background(color = cellBackground(selected, isToday, enabled), shape = MedicalMateRadius.dateCell)
-            .then(todayBorder(isToday = isToday, selected = selected, enabled = enabled)),
+            .todayBorder(isToday = isToday, selected = selected, enabled = enabled),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -116,6 +116,10 @@ internal fun dateCellDescription(day: Int, isToday: Boolean, marker: MedicalMate
             MedicalMateDateMarker.NONE -> null
             MedicalMateDateMarker.RECORD -> stringResource(R.string.date_cell_has_record)
             MedicalMateDateMarker.PLANNED -> stringResource(R.string.date_cell_planned)
+            MedicalMateDateMarker.BOTH -> listOf(
+                stringResource(R.string.date_cell_has_record),
+                stringResource(R.string.date_cell_planned),
+            ).joinToString(", ")
         }
     return buildString {
         append(day)
@@ -139,15 +143,15 @@ private fun cellBackground(selected: Boolean, isToday: Boolean, enabled: Boolean
 
 /** 오늘 표시는 고른 칸에서 생략한다. 채움이 이미 그 칸을 가리킨다. */
 @Composable
-private fun todayBorder(isToday: Boolean, selected: Boolean, enabled: Boolean): Modifier =
+private fun Modifier.todayBorder(isToday: Boolean, selected: Boolean, enabled: Boolean): Modifier =
     if (isToday && !selected && enabled) {
-        Modifier.border(
+        border(
             width = TodayBorderWidth,
             color = MedicalMateTheme.colors.borderPrimary,
             shape = MedicalMateRadius.dateCell,
         )
     } else {
-        Modifier
+        this
     }
 
 /**

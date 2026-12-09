@@ -34,6 +34,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateTyp
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 
@@ -91,11 +92,11 @@ private fun ColumnScope.DetailContent(detail: RecordDetail, expandedSteps: Set<I
             .fillMaxWidth()
             .weight(1f)
             .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
+            .medicalMateBottomInset()
             .padding(
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
-                top = MedicalMateSpace.s16,
-                bottom = ContentBottom,
+                top = MedicalMateSize.contentTop,
             ),
     ) {
         Head(detail)
@@ -234,8 +235,6 @@ private fun FailedContent(onRetryClick: () -> Unit, modifier: Modifier = Modifie
         )
     }
 }
-
-private val ContentBottom = 28.dp
 
 private val HeadBottom = 18.dp
 

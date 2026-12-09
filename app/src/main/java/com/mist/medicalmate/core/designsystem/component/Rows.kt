@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -28,13 +27,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.ShadowTint
+import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 
 /**
  * DESIGN.md의 `KV Row`의 `Type` variant.
@@ -273,12 +271,7 @@ private fun RowSurface(onClick: (() -> Unit)?, modifier: Modifier, content: @Com
     val surface =
         modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = MedicalMateElevation.card,
-                shape = shape,
-                ambientColor = ShadowTint,
-                spotColor = ShadowTint,
-            )
+            .medicalMateCardShadow(shape)
 
     if (onClick == null) {
         Surface(
@@ -317,12 +310,14 @@ fun MedicalMateSectionHeader(
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null,
     caption: String? = null,
+    topSpacing: Boolean = true,
+    captionEmphasized: Boolean = false,
 ) {
     Row(
         modifier =
         modifier
             .fillMaxWidth()
-            .padding(top = MedicalMateSpace.s24, bottom = MedicalMateSpace.s10),
+            .padding(top = if (topSpacing) MedicalMateSpace.s24 else 0.dp, bottom = MedicalMateSpace.s10),
         horizontalArrangement = Arrangement.SpaceBetween,
         // 마스터가 가운데 맞춤이다(#235). 아래 맞춤으로 두면 제목이 `Heading/M` 28이고
         // 액션이 `Body/M Strong` 24라 액션이 위로 떠 보인다.
@@ -355,7 +350,11 @@ fun MedicalMateSectionHeader(
                 Text(
                     text = caption,
                     style = MedicalMateTheme.typography.bodyMStrong,
-                    color = MedicalMateTheme.colors.fgSubtle,
+                    color = if (captionEmphasized) {
+                        MedicalMateTheme.colors.fgPrimary
+                    } else {
+                        MedicalMateTheme.colors.fgSubtle
+                    },
                 )
         }
     }

@@ -54,7 +54,7 @@ private fun ToastPreview() {
         }
         MedicalMateToast(
             message = "카드를 삭제했어요",
-            tone = MedicalMateToastTone.NEGATIVE,
+            tone = MedicalMateToastTone.DANGER,
             actionLabel = "실행 취소",
             onActionClick = {},
         )

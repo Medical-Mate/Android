@@ -1,5 +1,6 @@
 package com.mist.medicalmate.visit.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mist.medicalmate.core.model.FollowUpScheduler
@@ -7,6 +8,7 @@ import com.mist.medicalmate.core.network.ApiResult
 import com.mist.medicalmate.visit.data.AXIS_FOLLOW_UP
 import com.mist.medicalmate.visit.data.NewVisit
 import com.mist.medicalmate.visit.data.NewVisitItem
+import com.mist.medicalmate.visit.data.Visit
 import com.mist.medicalmate.visit.data.VisitClassification
 import com.mist.medicalmate.visit.data.VisitRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,10 +40,8 @@ internal constructor(
     private val repository: VisitRepository,
     private val followUpScheduler: FollowUpScheduler,
     private val clock: Clock,
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
-    /** 저장 요청이 나가 있는 동안. 저장하기를 두 번 누르면 기록이 두 개 생긴다. */
-    private var saving = false
-
     /**
      * 진료를 받은 날.
      *
@@ -87,6 +87,16 @@ internal constructor(
         this.visitedOn = visitedOn ?: LocalDate.now(clock)
         mutableUiState.value = VisitRecordUiState.Loading
         viewModelScope.launch {
+            val savedVisitId = savedState.get<Long>(SAVED_VISIT_ID)
+            if (savedVisitId != null) {
+                val saved = (repository.visit(savedVisitId) as? ApiResult.Success)?.value
+                mutableUiState.value = if (saved == null) {
+                    VisitRecordUiState.Failed
+                } else {
+                    VisitRecordUiState.Content(record = saved.toRecord(this@VisitRecordViewModel.visitedOn))
+                }
+                return@launch
+            }
             val classified =
                 if (note.isBlank()) {
                     null
@@ -117,13 +127,14 @@ internal constructor(
     /**
      * Nav 우측 `확인`. 사본을 원본으로 옮기고 편집 모드를 닫는다.
      *
-     * 서버 저장은 아직 없다. AI 분류 결과를 저장하는 API를 붙이면 여기서 호출한다.
+     * 사본은 화면에 바로 반영하고 저장 성공은 서버 응답을 받은 뒤 알린다.
      */
-    fun onEditDoneClick() {
-        update { content ->
-            val draft = content.draft ?: return@update content
-            content.copy(record = content.record.copy(items = draft.items), draft = null)
-        }
+    fun onEditDoneClick(cardId: String?, onFailed: (VisitSaveFailure) -> Unit = {}, onSaved: () -> Unit = {}) {
+        val content = mutableUiState.value as? VisitRecordUiState.Content
+        val draft = content?.draft
+        if (content == null || draft == null || content.saving) return
+        mutableUiState.value = content.copy(record = content.record.copy(items = draft.items), draft = null)
+        onSaveClick(cardId, onFailed, onSaved)
     }
 
     /** Nav 우측 `취소`. 사본을 버리고 원래 값으로 돌아간다. */
@@ -132,7 +143,7 @@ internal constructor(
     }
 
     /**
-     * 읽는 중의 저장하기. `POST /api/cards/{cardId}/visit`.
+     * 확인과 저장하기가 공유한다. 첫 저장은 기록을 만들고 이후 저장은 같은 기록을 수정한다.
      *
      * 편집 중에는 하단에 이 버튼이 없다. 그 자리가 삭제이고 사본을 옮기는 것은 `확인`이 한다.
      *
@@ -151,14 +162,17 @@ internal constructor(
     fun onSaveClick(cardId: String?, onFailed: (VisitSaveFailure) -> Unit = {}, onSaved: () -> Unit) {
         val content = mutableUiState.value as? VisitRecordUiState.Content
         val card = cardId?.toLongOrNull()
-        if (content == null || card == null || saving) return
+        if (content == null || card == null || content.saving) return
 
-        saving = true
-        update { it.copy(saveFailure = null) }
+        update { it.copy(saving = true, saveFailure = null) }
         viewModelScope.launch {
-            val result = repository.create(card, content.record.toNewVisit(visitedOn))
-            if (result is ApiResult.Success) scheduleFollowUp(content.record, card)
-            saving = false
+            val visitId = savedState.get<Long>(SAVED_VISIT_ID)
+            val request = content.record.toNewVisit(visitedOn)
+            val result = if (visitId == null) repository.create(card, request) else repository.update(visitId, request)
+            if (result is ApiResult.Success && visitId == null) {
+                savedState[SAVED_VISIT_ID] = result.value.id.toLong()
+                scheduleFollowUp(content.record, card)
+            }
             val failure =
                 when (result) {
                     is ApiResult.Success -> null
@@ -166,12 +180,8 @@ internal constructor(
                     is ApiResult.Rejected ->
                         if (result.retryable) VisitSaveFailure.RETRYABLE else VisitSaveFailure.REJECTED
                 }
-            if (failure == null) {
-                onSaved()
-            } else {
-                update { it.copy(saveFailure = failure) }
-                onFailed(failure)
-            }
+            update { it.copy(saving = false, saveFailure = failure) }
+            if (failure == null) onSaved() else onFailed(failure)
         }
     }
 
@@ -195,13 +205,25 @@ internal constructor(
         update { it.copy(deleteRequested = false) }
     }
 
-    /**
-     * 대화상자의 `삭제`. 화면을 떠나는 것은 호출자가 한다.
-     *
-     * 서버 삭제는 아직 없다. 지금은 대화상자를 닫고 편집 모드를 내린다.
-     */
-    fun onDeleteConfirm() {
-        update { it.copy(deleteRequested = false, draft = null) }
+    /** 이미 저장한 기록은 서버 삭제에 성공한 뒤 화면을 떠난다. */
+    fun onDeleteConfirm(onDeleted: () -> Unit) {
+        val content = mutableUiState.value as? VisitRecordUiState.Content
+        if (content == null || content.saving) return
+        val visitId = savedState.get<Long>(SAVED_VISIT_ID)
+        if (visitId == null) {
+            update { it.copy(deleteRequested = false, draft = null) }
+            onDeleted()
+        } else {
+            update { it.copy(saving = true) }
+            viewModelScope.launch {
+                val deleted = repository.delete(visitId) is ApiResult.Success
+                update { it.copy(saving = false, deleteRequested = !deleted) }
+                if (deleted) {
+                    savedState.remove<Long>(SAVED_VISIT_ID)
+                    onDeleted()
+                }
+            }
+        }
     }
 
     private fun update(transform: (VisitRecordUiState.Content) -> VisitRecordUiState.Content) {
@@ -281,4 +303,22 @@ private fun VisitRecord.toNewVisit(today: LocalDate) = NewVisit(
     rawNote = memo,
 )
 
+private fun Visit.toRecord(fallbackDate: LocalDate) = VisitRecord(
+    id = id,
+    clinic = clinic,
+    clinicLine = listOfNotNull(clinic, (visitedOn ?: fallbackDate).format(VISITED_ON)).joinToString(" · "),
+    items = items.map {
+        VisitRecordItem(
+            key = it.label,
+            value = it.value,
+            tone = if (it.axis == AXIS_FOLLOW_UP) VisitRecordItem.Tone.LINK else VisitRecordItem.Tone.DEFAULT,
+            axis = it.axis,
+        )
+    },
+    memo = rawNote.orEmpty(),
+    patientNotes = patientNotes,
+    followUp = followUp,
+)
+
+private const val SAVED_VISIT_ID = "savedVisitId"
 private val VISITED_ON: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.KOREAN)

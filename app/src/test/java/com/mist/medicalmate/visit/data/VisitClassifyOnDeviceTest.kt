@@ -155,6 +155,8 @@ class VisitClassifyOnDeviceTest {
 
         override suspend fun create(cardId: Long, request: CreateVisitRequest) = error("이 시험이 부르지 않는다")
 
+        override suspend fun update(visitId: Long, request: UpdateVisitRequest) = error("이 시험이 부르지 않는다")
+
         override suspend fun delete(visitId: Long) = error("이 시험이 부르지 않는다")
     }
 

@@ -3,6 +3,7 @@ package com.mist.medicalmate.calendar.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,13 +29,17 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDialog
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateListRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateListRowType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateRowDelete
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTodoRow
 import com.mist.medicalmate.core.designsystem.ddayLabel
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 import java.time.format.DateTimeFormatter
@@ -51,49 +56,82 @@ import java.time.format.DateTimeFormatter
  * 목적지가 아직 없는 것은 호출자가 빈 동작을 준다.
  */
 @Composable
-fun CalendarDayScreen(state: CalendarDayUiState, callbacks: CalendarDayCallbacks, modifier: Modifier = Modifier) {
-    Column(
-        modifier =
-        modifier
-            .fillMaxSize()
-            .background(MedicalMateTheme.colors.bgSurface),
-    ) {
-        MedicalMateNavBar(
-            title = state.date.format(dayFormat),
-            onLeadingClick = callbacks.onBackClick,
-            actionLabel = stringResource(navActionLabel(state)),
-            onActionClick = { onNavAction(state, callbacks) },
-        )
+fun CalendarDayScreen(
+    state: CalendarDayUiState,
+    callbacks: CalendarDayCallbacks,
+    modifier: Modifier = Modifier,
+    showSavedToast: Boolean = false,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
             Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-                .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s12),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
+                .fillMaxSize()
+                .background(MedicalMateTheme.colors.bgSurface),
         ) {
-            ScheduleSection(state = state, callbacks = callbacks)
-            CardSection(state = state, callbacks = callbacks)
-            TodoSection(state = state, callbacks = callbacks)
-            RecordSection(state = state, callbacks = callbacks)
-            NextEventSection(state = state, callbacks = callbacks)
-            if (state.editing) {
-                DeleteAction(onClick = callbacks.onScheduleDeleteClick)
+            MedicalMateNavBar(
+                title = state.date.format(dayFormat),
+                onLeadingClick = callbacks.onBackClick,
+                actionLabel = stringResource(navActionLabel(state)),
+                onActionClick = { onNavAction(state, callbacks) },
+            )
+            Column(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
+                    .padding(
+                        start = MedicalMateSize.gutter,
+                        end = MedicalMateSize.gutter,
+                        top = MedicalMateSize.contentTop,
+                        bottom = MedicalMateSize.contentBottom,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
+            ) {
+                ScheduleSection(state = state, callbacks = callbacks)
+                CardSection(state = state, callbacks = callbacks)
+                TodoSection(state = state, callbacks = callbacks)
+                RecordSection(state = state, callbacks = callbacks)
+                NextEventSection(state = state, callbacks = callbacks)
             }
+            if (state.editing) {
+                MedicalMateFooter {
+                    MedicalMateButton(
+                        label = stringResource(R.string.calendar_day_schedule_delete),
+                        onClick = callbacks.onScheduleDeleteClick,
+                        type = MedicalMateButtonType.DANGER,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+
+        if (showSavedToast) {
+            MedicalMateToast(
+                message = stringResource(R.string.toast_saved),
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .medicalMateBottomInset()
+                    .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                tone = MedicalMateToastTone.SUCCESS,
+            )
         }
     }
 
-    if (state.deleteRequested) {
-        MedicalMateDialog(
-            title = stringResource(R.string.calendar_day_schedule_delete_title),
-            message = stringResource(R.string.calendar_day_schedule_delete_body),
-            confirmLabel = stringResource(R.string.calendar_day_schedule_delete_confirm),
-            onConfirm = callbacks.onScheduleDeleteConfirm,
-            dismissLabel = stringResource(R.string.calendar_day_edit_cancel),
-            onDismissRequest = callbacks.onScheduleDeleteDismiss,
-        )
-    }
+    if (state.deleteRequested) ScheduleDeleteDialog(callbacks)
+}
+
+/** 일정 삭제 확인. 개체를 통째로 지우는 자리라 확인을 받는다. */
+@Composable
+private fun ScheduleDeleteDialog(callbacks: CalendarDayCallbacks) {
+    MedicalMateDialog(
+        title = stringResource(R.string.calendar_day_schedule_delete_title),
+        message = stringResource(R.string.calendar_day_schedule_delete_body),
+        confirmLabel = stringResource(R.string.calendar_day_schedule_delete_confirm),
+        onConfirm = callbacks.onScheduleDeleteConfirm,
+        dismissLabel = stringResource(R.string.calendar_day_edit_cancel),
+        onDismissRequest = callbacks.onScheduleDeleteDismiss,
+    )
 }
 
 /**
@@ -146,28 +184,6 @@ data class CalendarDayCallbacks(
 )
 
 /**
- * 일정 삭제.
- *
- * **하단에 고정하지 않고 본문 끝에 둔다.** 고정하면 편집을 누르는 순간 본문 위로 들어서면서
- * 마지막 요소를 자른다. 다녀온 날에서는 그 자리가 다음 일정 카드라 카드가 잘린 채로 보인다.
- * 끝까지 내려야 나오게 두면 그 일이 없고, 지우는 동작을 실수로 누를 일도 줄어든다.
- *
- * 문서의 삭제 규칙이 정한 것은 하단 Danger CTA와 확인 대화상자이고, 그 버튼이 늘 떠 있어야
- * 한다는 뜻은 아니다.
- *
- * 앞 섹션과 한 칸 더 띄운다. 본문의 마지막 줄이 아니라 따로 선 동작이다.
- */
-@Composable
-private fun ColumnScope.DeleteAction(onClick: () -> Unit) {
-    MedicalMateButton(
-        label = stringResource(R.string.calendar_day_schedule_delete),
-        onClick = onClick,
-        type = MedicalMateButtonType.DANGER,
-        modifier = Modifier.fillMaxWidth().padding(top = MedicalMateSpace.s12),
-    )
-}
-
-/**
  * 이 날 일정. 옅은 브랜드 면에 머리말과 제목, 시간과 가져갈 것을 담는다.
  *
  * 머리말이 진료 전후로 갈린다. 전에는 남은 날수, 다녀온 뒤에는 "진료 완료"다. 지난 날의
@@ -184,7 +200,7 @@ private fun ColumnScope.ScheduleSection(state: CalendarDayUiState, callbacks: Ca
     // 자리가 어디에도 없었다. 시각이 정해진 일정을 여기서 열면 고칠 것이 없는 화면이 뜬다.
     val edit = schedule.id.toLongOrNull()?.takeIf { schedule.time == null }
 
-    MedicalMateSectionHeader(title = stringResource(R.string.calendar_day_schedule))
+    MedicalMateSectionHeader(title = stringResource(R.string.calendar_day_schedule), topSpacing = false)
     Column(
         modifier =
         Modifier
@@ -201,8 +217,8 @@ private fun ColumnScope.ScheduleSection(state: CalendarDayUiState, callbacks: Ca
                     )
                 }
             }
-            .padding(MedicalMateSpace.s16),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
+            .padding(MedicalMateSpace.s20),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
     ) {
         when {
             state.visited ->
@@ -399,7 +415,8 @@ private fun ColumnScope.NextEventSection(state: CalendarDayUiState, callbacks: C
             MedicalMateButton(
                 label = stringResource(R.string.calendar_day_next_confirm),
                 onClick = callbacks.onNextEventConfirmClick,
-                type = MedicalMateButtonType.TONAL,
+                // 1r-2-A: 주색 카드 위 행동은 Outline M이다(`3663:15492`).
+                type = MedicalMateButtonType.OUTLINE,
                 size = MedicalMateButtonSize.M,
                 leadingIcon = MedicalMateIcons.Clock,
                 modifier = Modifier

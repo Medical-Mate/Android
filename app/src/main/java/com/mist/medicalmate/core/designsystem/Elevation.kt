@@ -2,7 +2,10 @@ package com.mist.medicalmate.core.designsystem
 
 import android.os.Build
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -116,6 +119,10 @@ object MedicalMateEffects {
 
     val cardTight: Shadow = Shadow(radius = 2.dp, color = Color(0x0D1B255A), offset = DpOffset(0.dp, 1.dp))
 }
+
+/** Figma Elevation/Card의 두 레이어를 순서대로 그린다. */
+internal fun Modifier.medicalMateCardShadow(shape: Shape): Modifier =
+    dropShadow(shape, MedicalMateEffects.cardWide).dropShadow(shape, MedicalMateEffects.cardTight)
 
 /** 아래로 [y]만큼 내리고 [blur]만큼 흐린 한 겹. 글자·아이콘처럼 모양을 따라가는 그림자에 쓴다. */
 @Immutable

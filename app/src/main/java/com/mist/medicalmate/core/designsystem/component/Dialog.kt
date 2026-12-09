@@ -5,22 +5,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
@@ -59,7 +62,6 @@ enum class MedicalMateDialogTone {
  * 막아야 하므로, 그런 자리에서는 호출자가 빈 람다를 주고 취소 버튼만 남긴다(문서의
  * Overlay Scrim 규칙과 같은 이유다).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MedicalMateDialog(
     title: String,
@@ -72,41 +74,56 @@ fun MedicalMateDialog(
     tone: MedicalMateDialogTone = MedicalMateDialogTone.DANGER,
 ) {
     val colors = MedicalMateTheme.colors
-    BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier.width(DialogWidth)) {
-        Surface(shape = MedicalMateRadius.xl, color = colors.bgSurface, contentColor = colors.fgDefault) {
-            Column(
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = MedicalMateSpace.s20,
-                        end = MedicalMateSpace.s20,
-                        top = TopPadding,
-                        bottom = MedicalMateSpace.s16,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                IconBadge(tone = tone)
-                DialogCopy(title = title, message = message)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = MedicalMateSpace.s4),
-                    horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.setDimAmount(0f) }
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            MedicalMateOverlayScrim(onDismiss = onDismissRequest)
+            Box(modifier = Modifier.padding(horizontal = MedicalMateSize.gutter)) {
+                Surface(
+                    shape = MedicalMateRadius.xl,
+                    color = colors.bgSurface,
+                    contentColor = colors.fgDefault,
+                    modifier = modifier.widthIn(max = MedicalMateSize.contentWidth).fillMaxWidth(),
                 ) {
-                    MedicalMateButton(
-                        onClick = onDismissRequest,
-                        label = dismissLabel,
-                        type = MedicalMateButtonType.TONAL,
-                        size = MedicalMateButtonSize.M,
-                        modifier = Modifier.weight(1f),
-                    )
-                    MedicalMateButton(
-                        onClick = onConfirm,
-                        label = confirmLabel,
-                        type = MedicalMateButtonType.DANGER,
-                        size = MedicalMateButtonSize.M,
-                        modifier = Modifier.weight(1f),
-                    )
+                    Column(
+                        modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = MedicalMateSpace.s20,
+                                end = MedicalMateSpace.s20,
+                                top = MedicalMateSpace.s24,
+                                bottom = MedicalMateSpace.s16,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        IconBadge(tone = tone)
+                        DialogCopy(title = title, message = message)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = MedicalMateSpace.s4),
+                            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
+                        ) {
+                            MedicalMateButton(
+                                onClick = onDismissRequest,
+                                label = dismissLabel,
+                                type = MedicalMateButtonType.TONAL,
+                                size = MedicalMateButtonSize.M,
+                                modifier = Modifier.weight(1f),
+                            )
+                            MedicalMateButton(
+                                onClick = onConfirm,
+                                label = confirmLabel,
+                                type = MedicalMateButtonType.DANGER,
+                                size = MedicalMateButtonSize.M,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -143,10 +160,6 @@ private fun IconBadge(tone: MedicalMateDialogTone) {
     }
 }
 
-/** 문서의 컴포넌트 규격이 지정한 폭. 높이는 내용에 따라 늘어난다. */
-private val DialogWidth = 320.dp
-
-/** 마스터의 위 여백 28. 배지가 위에 있어 아래보다 넓다. */
 /**
  * 제목과 본문.
  *
@@ -178,5 +191,3 @@ private fun DialogCopy(title: String, message: String) {
         )
     }
 }
-
-private val TopPadding = 28.dp

@@ -28,6 +28,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 
 /**
  * DESIGN.md의 `Tab Bar`의 목적지.
@@ -107,7 +108,7 @@ fun MedicalMateTabBar(
                 )
             }
         }
-        Column(modifier = Modifier.height(MedicalMateSize.safeBottom), content = {})
+        Column(modifier = Modifier.medicalMateBottomInset(), content = {})
     }
 }
 
