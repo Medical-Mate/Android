@@ -58,7 +58,7 @@ fun HomeScreen(
     onTabSelect: (MedicalMateTab) -> Unit = {},
     showRegistrationToast: Boolean = false,
 ) {
-    val entrance = rememberHomeEntryMotion()
+    val entrance = rememberHomeEntryMotion(loaded = state !is HomeUiState.Loading)
     Column(modifier = modifier.background(MedicalMateTheme.colors.bgSurface)) {
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
