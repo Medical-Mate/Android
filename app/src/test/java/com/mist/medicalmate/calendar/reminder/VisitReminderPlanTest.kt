@@ -1,9 +1,12 @@
 package com.mist.medicalmate.calendar.reminder
 
 import com.mist.medicalmate.calendar.data.Appointment
+import com.mist.medicalmate.calendar.data.AppointmentCard
 import com.mist.medicalmate.calendar.data.AppointmentStatus
 import com.mist.medicalmate.core.model.ReminderSettings
+import com.mist.medicalmate.visit.data.VisitListItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -99,6 +102,29 @@ class VisitReminderPlanTest {
         assertEquals(LocalDate.of(2026, 10, 15), reminder.on)
         assertEquals(LocalTime.of(10, 30), reminder.time)
     }
+
+    @Test
+    fun `알림은 일정이 가져가는 카드를 싣는다`() {
+        val withCard = appointment().copy(cards = listOf(AppointmentCard(7, "두통")))
+
+        val plan = planVisitReminders(listOf(withCard, appointment(id = 2)), ReminderSettings(), NOW)
+
+        assertEquals(listOf(7L, 7L), plan.filter { it.appointmentId == 1L }.map { it.cardId })
+        assertTrue(plan.filter { it.appointmentId == 2L }.all { it.cardId == null })
+    }
+
+    @Test
+    fun `그 날 기록이 있어야 기록한 것이다`() {
+        val day = LocalDate.of(2026, 10, 15)
+
+        assertTrue(recordedOn(listOf(visit(day)), day))
+        // 같은 카드의 다른 날 기록은 이 진료의 것이 아니다(재방문이 같은 카드에 쌓인다).
+        assertFalse(recordedOn(listOf(visit(day.minusDays(14))), day))
+        assertFalse(recordedOn(emptyList(), day))
+    }
+
+    private fun visit(on: LocalDate) =
+        VisitListItem(id = "v1", cardId = 7, cardTitle = "두통", clinic = null, visitedOn = on)
 
     private fun List<VisitReminder>.fireAt(kind: VisitReminderKind): LocalDateTime = single { it.kind == kind }.fireAt
 

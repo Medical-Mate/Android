@@ -60,6 +60,7 @@ constructor(
                             VisitReminderWorker.KEY_TIME to reminder.time?.toString(),
                             VisitReminderWorker.KEY_KIND to reminder.kind.name,
                             VisitReminderWorker.KEY_CLINIC to reminder.clinic,
+                            VisitReminderWorker.KEY_CARD_ID to (reminder.cardId ?: NO_CARD),
                         ),
                     ).addTag(VISIT_REMINDER_TAG)
                     .build()

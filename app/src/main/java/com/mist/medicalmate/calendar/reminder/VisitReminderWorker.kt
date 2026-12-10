@@ -17,6 +17,9 @@ import com.mist.medicalmate.R
 import com.mist.medicalmate.core.model.VisitNotification
 import com.mist.medicalmate.core.model.VisitNotificationHistory
 import com.mist.medicalmate.core.model.VisitNotificationType
+import com.mist.medicalmate.core.network.ApiResult
+import com.mist.medicalmate.visit.data.VisitListItem
+import com.mist.medicalmate.visit.data.VisitRepository
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -50,6 +53,13 @@ internal class VisitReminderWorker(context: Context, params: WorkerParameters) :
         val kind =
             VisitReminderKind.entries.firstOrNull { it.name == inputData.getString(KEY_KIND) }
                 ?: VisitReminderKind.BEFORE_VISIT
+        val cardId = inputData.getLong(KEY_CARD_ID, NO_CARD).takeIf { it != NO_CARD }
+        if (kind == VisitReminderKind.AFTER_VISIT &&
+            date != null &&
+            cardId?.let { alreadyRecorded(it, date) } == true
+        ) {
+            return Result.success()
+        }
         date?.let { record(appointmentId, it, time, clinic, kind) }
         show(appointmentId, date, kind, text(applicationContext, kind, clinic, time))
         return Result.success()
@@ -87,6 +97,23 @@ internal class VisitReminderWorker(context: Context, params: WorkerParameters) :
         )
     }
 
+    /**
+     * 그 날 이 일정의 카드로 진료 후 기록을 이미 남겼는지(알림 PRD — 기록을 저장한 진료는 진료 후 알림을 취소한다).
+     *
+     * 서버는 기록을 저장해도 일정을 `DONE`으로 바꾸지 않아(Backend `AppointmentRepository` 주석) 예약할 때 걸러 낼 수
+     * 없다. 그래서 뜨기 직전에 본다. 다른 기기에서 남긴 기록도 걸린다. 카드를 고치면 id가 바뀌므로 버전을 묶어 주는
+     * `GET /api/cards/{cardId}/visits`를 본다(일자 화면이 다녀왔는지 가리는 것과 같은 길).
+     *
+     * 못 읽으면 기록하지 않은 것으로 본다 — 알림이 한 번 더 오는 쪽이 남기라는 알림을 놓치는 쪽보다 낫다.
+     */
+    private suspend fun alreadyRecorded(cardId: Long, date: LocalDate): Boolean {
+        val visits = EntryPointAccessors.fromApplication(
+            applicationContext,
+            ReminderWorkerEntryPoint::class.java,
+        ).visits()
+        return recordedOn((visits.cardVisits(cardId) as? ApiResult.Success)?.value.orEmpty(), date)
+    }
+
     private fun show(appointmentId: Long, date: LocalDate?, kind: VisitReminderKind, text: Pair<String, String>) {
         val context = applicationContext
         // lint가 권한 확인을 알아보려면 호출과 같은 함수 안에 있어야 한다.
@@ -103,7 +130,13 @@ internal class VisitReminderWorker(context: Context, params: WorkerParameters) :
                 .setSmallIcon(R.drawable.ic_bell)
                 .setContentTitle(text.first)
                 .setContentText(text.second)
-                .setContentIntent(openDay(context, appointmentId, date, notificationId(appointmentId, kind)))
+                .setContentIntent(
+                    openDay(
+                        context,
+                        VisitReminderTarget(appointmentId, date, kind),
+                        notificationId(appointmentId, kind),
+                    ),
+                )
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .build()
@@ -116,6 +149,7 @@ internal class VisitReminderWorker(context: Context, params: WorkerParameters) :
         const val KEY_TIME = "time"
         const val KEY_KIND = "kind"
         const val KEY_CLINIC = "clinic"
+        const val KEY_CARD_ID = "cardId"
     }
 }
 
@@ -126,7 +160,15 @@ internal interface ReminderWorkerEntryPoint {
     fun notificationHistory(): VisitNotificationHistory
 
     fun clock(): Clock
+
+    fun visits(): VisitRepository
 }
+
+/** 그 날 남긴 기록이 있는지. 카드 하나로 재방문 기록이 쌓이므로 날짜로 가린다. */
+internal fun recordedOn(visits: List<VisitListItem>, date: LocalDate): Boolean = visits.any { it.visitedOn == date }
+
+/** 카드 없는 일정. WorkManager 입력은 null 숫자를 싣지 못한다. */
+internal const val NO_CARD = -1L
 
 /**
  * 알림 제목과 본문(#316). 디자인 트랙이 넘긴 네 가지 문구다.
@@ -183,11 +225,14 @@ private fun notificationId(appointmentId: Long, kind: VisitReminderKind): Int =
  *
  * 날짜를 못 읽은 예약이면 앱만 연다. 세션 확인을 거쳐 홈으로 간다.
  */
-private fun openDay(context: Context, appointmentId: Long, date: LocalDate?, requestCode: Int): PendingIntent? {
+private fun openDay(context: Context, target: VisitReminderTarget, requestCode: Int): PendingIntent? {
     val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
     val intent =
         launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).also { intent ->
-            date?.let { VisitReminderLink(it, appointmentId).writeTo(intent) }
+            target.date?.let {
+                VisitReminderLink(it, target.appointmentId, focusRecord = target.kind == VisitReminderKind.AFTER_VISIT)
+                    .writeTo(intent)
+            }
         }
     return PendingIntent.getActivity(
         context,
@@ -211,3 +256,6 @@ private fun ensureChannel(context: Context) {
 private const val CHANNEL_ID = "visit-reminder"
 
 private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("a h:mm", Locale.KOREAN)
+
+/** 알림을 눌렀을 때 열 자리. 진료 후 기록 알림은 일자 화면의 "이 날 기록"을 보이게 연다. */
+private class VisitReminderTarget(val appointmentId: Long, val date: LocalDate?, val kind: VisitReminderKind)
