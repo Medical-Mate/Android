@@ -14,10 +14,20 @@ import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.model.VisitNotification
+import com.mist.medicalmate.core.model.VisitNotificationHistory
+import com.mist.medicalmate.core.model.VisitNotificationType
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.UUID
 
 /**
  * 진료 알림을 띄운다. 진료 전 알림과 진료 후 기록 알림(#316)이 같은 일꾼이다.
@@ -26,7 +36,7 @@ import java.util.Locale
  * 연결이 있다는 보장이 없어서다. 예약 뒤에 일정이 바뀌면 그 자리에서 예약이 갈아끼워지므로
  * 실린 값이 낡지 않는다.
  *
- * Hilt를 쓰지 않는다. 주입받을 것이 없어 WorkManager의 기본 생성 방식으로 충분하다.
+ * Hilt로 만들지 않는다. WorkManager의 기본 생성 방식을 쓰고, 알림 이력만 [ReminderWorkerEntryPoint]로 꺼낸다.
  *
  * **권한이 없으면 띄우지 않고 끝낸다.** Android 13부터 알림이 권한이고, 거절한 사람에게
  * 띄우려 하면 시스템이 버린다. 실패로 돌려 재시도하게 하면 같은 거절을 되풀이할 뿐이다.
@@ -40,8 +50,41 @@ internal class VisitReminderWorker(context: Context, params: WorkerParameters) :
         val kind =
             VisitReminderKind.entries.firstOrNull { it.name == inputData.getString(KEY_KIND) }
                 ?: VisitReminderKind.BEFORE_VISIT
+        date?.let { record(appointmentId, it, time, clinic, kind) }
         show(appointmentId, date, kind, text(applicationContext, kind, clinic, time))
         return Result.success()
+    }
+
+    /**
+     * 알림 목록(1n-3)에 남긴다. 기기 권한과 상관없이 남긴다 — 앱 안 목록은 일정과 토글을 따르고 권한은 휴대폰
+     * 알림에만 걸린다(알림 PRD). 그래서 [show]보다 먼저 한다.
+     *
+     * 같은 일정 · 같은 시각 · 같은 종류가 한 회차다. 일꾼이 다시 돌아도 한 번만 쌓인다.
+     */
+    private suspend fun record(
+        appointmentId: Long,
+        date: LocalDate,
+        time: LocalTime?,
+        clinic: String?,
+        kind: VisitReminderKind,
+    ) {
+        val entryPoint = EntryPointAccessors.fromApplication(applicationContext, ReminderWorkerEntryPoint::class.java)
+        entryPoint.notificationHistory().record(
+            VisitNotification(
+                id = UUID.randomUUID().toString(),
+                appointmentId = appointmentId,
+                type =
+                when (kind) {
+                    VisitReminderKind.BEFORE_VISIT -> VisitNotificationType.BEFORE_VISIT
+                    VisitReminderKind.AFTER_VISIT -> VisitNotificationType.AFTER_VISIT_RECORD
+                },
+                occurrenceKey = listOf(appointmentId, kind.name, date, time).joinToString(":"),
+                visitDate = date,
+                visitTime = time,
+                clinic = clinic,
+                occurredAt = LocalDateTime.now(entryPoint.clock()),
+            ),
+        )
     }
 
     private fun show(appointmentId: Long, date: LocalDate?, kind: VisitReminderKind, text: Pair<String, String>) {
@@ -74,6 +117,15 @@ internal class VisitReminderWorker(context: Context, params: WorkerParameters) :
         const val KEY_KIND = "kind"
         const val KEY_CLINIC = "clinic"
     }
+}
+
+/** 일꾼은 Hilt가 만들지 않아 알림 이력을 여기로 꺼내 쓴다. */
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface ReminderWorkerEntryPoint {
+    fun notificationHistory(): VisitNotificationHistory
+
+    fun clock(): Clock
 }
 
 /**

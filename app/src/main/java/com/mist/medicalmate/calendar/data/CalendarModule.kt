@@ -5,6 +5,7 @@ import com.mist.medicalmate.calendar.reminder.ReminderScheduler
 import com.mist.medicalmate.calendar.reminder.WorkManagerReminderScheduler
 import com.mist.medicalmate.calendar.share.AppointmentTextReader
 import com.mist.medicalmate.calendar.share.MlKitAppointmentTextReader
+import com.mist.medicalmate.core.model.AppointmentLocator
 import com.mist.medicalmate.core.model.FollowUpScheduler
 import com.mist.medicalmate.core.model.VisitReminders
 import dagger.Binds
@@ -36,6 +37,10 @@ internal abstract class CalendarRepositoryModule {
     /** 로그인·로그아웃은 `auth`, 토글은 `profile`이 부른다. 도메인이 서로 참조하지 않게 `core`로 받는다. */
     @Binds
     abstract fun bindVisitReminders(impl: DefaultVisitReminders): VisitReminders
+
+    /** 알림 목록(1n-3)이 누른 알림의 일정을 찾을 때 쓴다. 도메인이 서로 참조하지 않게 `core`로 받는다. */
+    @Binds
+    abstract fun bindAppointmentLocator(impl: RepositoryAppointmentLocator): AppointmentLocator
 
     @Binds
     abstract fun bindReminderScheduler(impl: WorkManagerReminderScheduler): ReminderScheduler

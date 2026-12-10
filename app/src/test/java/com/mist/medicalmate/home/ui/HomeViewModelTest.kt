@@ -1,14 +1,19 @@
 package com.mist.medicalmate.home.ui
 
 import com.mist.medicalmate.core.model.IntakeStep
+import com.mist.medicalmate.core.model.VisitNotification
+import com.mist.medicalmate.core.model.VisitNotificationHistory
+import com.mist.medicalmate.core.model.VisitNotificationType
 import com.mist.medicalmate.core.network.ApiErrorCode
 import com.mist.medicalmate.core.network.ApiResult
 import com.mist.medicalmate.home.data.HomeRepository
 import com.mist.medicalmate.home.data.HomeSnapshot
+import com.mist.medicalmate.notification.data.InMemoryVisitNotificationHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -20,6 +25,7 @@ import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.random.Random
 
@@ -53,12 +59,25 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `읽지 않은 알림은 늘 꺼져 있다`() {
-        // 서버에 대응하는 값이 없다. 알림 목록 API도 없다.
+    fun `받은 알림이 없으면 벨 점이 꺼져 있다`() {
         val viewModel = viewModel()
 
         viewModel.refresh()
 
+        assertFalse((viewModel.uiState.value as HomeUiState.Content).hasUnreadNotification)
+    }
+
+    @Test
+    fun `읽지 않은 알림이 있으면 벨 점이 켜지고 다 읽으면 꺼진다`() = runTest {
+        val history = InMemoryVisitNotificationHistory()
+        history.record(notification("n1"))
+        val viewModel = viewModel(notifications = history)
+
+        viewModel.refresh()
+        assertTrue((viewModel.uiState.value as HomeUiState.Content).hasUnreadNotification)
+
+        history.markRead("n1", LocalDateTime.of(2026, 9, 11, 18, 0))
+        viewModel.refresh()
         assertFalse((viewModel.uiState.value as HomeUiState.Content).hasUnreadNotification)
     }
 
@@ -184,11 +203,24 @@ class HomeViewModelTest {
         repository: suspend (LocalDate) -> ApiResult<HomeSnapshot> = {
             ApiResult.Success(snapshot)
         },
+        notifications: VisitNotificationHistory = InMemoryVisitNotificationHistory(),
     ) = HomeViewModel(
         repository = object : HomeRepository {
             override suspend fun load(today: LocalDate) = repository(today)
         },
         clock = Clock.fixed(Instant.parse("2026-09-11T09:00:00Z"), ZoneId.of("Asia/Seoul")),
+        notifications = notifications,
+    )
+
+    private fun notification(id: String) = VisitNotification(
+        id = id,
+        appointmentId = 1,
+        type = VisitNotificationType.BEFORE_VISIT,
+        occurrenceKey = id,
+        visitDate = LocalDate.of(2026, 9, 12),
+        visitTime = null,
+        clinic = null,
+        occurredAt = LocalDateTime.of(2026, 9, 11, 9, 0),
     )
 
     /** 늘 같은 수를 내는 난수. 첫 장을 고정해 본다. */
