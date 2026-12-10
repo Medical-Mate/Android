@@ -7,7 +7,7 @@ import com.mist.medicalmate.core.model.VisitNotificationHistory
 import com.mist.medicalmate.core.model.VisitNotificationType
 import com.mist.medicalmate.core.model.VisitReminderSetting
 import com.mist.medicalmate.core.network.ApiResult
-import com.mist.medicalmate.notification.data.InMemoryVisitNotificationHistory
+import com.mist.medicalmate.notification.data.FakeVisitNotificationHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -92,7 +92,7 @@ class NotificationHistoryViewModelTest {
 
     @Test
     fun `처음부터 못 읽으면 실패 화면이다`() {
-        val viewModel = viewModel(history = FailingHistory())
+        val viewModel = viewModel(history = FakeVisitNotificationHistory(failLoad = true))
 
         viewModel.load()
 
@@ -101,11 +101,11 @@ class NotificationHistoryViewModelTest {
 
     @Test
     fun `한 번 읽은 뒤 다시 읽다 실패하면 목록을 두고 갱신 실패를 알린다`() = runTest {
-        val history = FailingHistory(fail = false, entries = listOf(notification("n1")))
+        val history = history(notification("n1"))
         val viewModel = viewModel(history = history)
         viewModel.load()
 
-        history.fail = true
+        history.failLoad = true
         viewModel.load()
 
         assertTrue(viewModel.uiState.value.load is NotificationLoad.Loaded)
@@ -166,10 +166,10 @@ class NotificationHistoryViewModelTest {
     }
 
     private suspend fun history(vararg entries: VisitNotification) =
-        InMemoryVisitNotificationHistory().apply { entries.forEach { record(it) } }
+        FakeVisitNotificationHistory().apply { entries.forEach { record(it) } }
 
     private fun viewModel(
-        history: VisitNotificationHistory = InMemoryVisitNotificationHistory(),
+        history: VisitNotificationHistory = FakeVisitNotificationHistory(),
         settings: ReminderSettings = ReminderSettings(),
         locator: AppointmentLocator = AppointmentLocator { _, hint -> ApiResult.Success(hint) },
     ) = NotificationHistoryViewModel(
@@ -195,19 +195,6 @@ class NotificationHistoryViewModelTest {
         occurredAt = LocalDateTime.of(2026, 9, 17, hour, 0),
         readAt = readAt,
     )
-
-    /** [fail]이 켜져 있으면 읽기가 연결 실패다. */
-    private class FailingHistory(var fail: Boolean = true, private val entries: List<VisitNotification> = emptyList()) :
-        VisitNotificationHistory {
-        override suspend fun load(): ApiResult<List<VisitNotification>> =
-            if (fail) ApiResult.NetworkUnavailable(IOException()) else ApiResult.Success(entries)
-
-        override suspend fun record(notification: VisitNotification) = Unit
-
-        override suspend fun markRead(id: String, at: LocalDateTime): ApiResult<Unit> = ApiResult.Success(Unit)
-
-        override suspend fun clear() = Unit
-    }
 
     private companion object {
         val ZONE: ZoneId = ZoneId.of("Asia/Seoul")

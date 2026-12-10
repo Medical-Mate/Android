@@ -8,7 +8,7 @@ import com.mist.medicalmate.core.network.ApiErrorCode
 import com.mist.medicalmate.core.network.ApiResult
 import com.mist.medicalmate.home.data.HomeRepository
 import com.mist.medicalmate.home.data.HomeSnapshot
-import com.mist.medicalmate.notification.data.InMemoryVisitNotificationHistory
+import com.mist.medicalmate.notification.data.FakeVisitNotificationHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -69,7 +69,7 @@ class HomeViewModelTest {
 
     @Test
     fun `읽지 않은 알림이 있으면 벨 점이 켜지고 다 읽으면 꺼진다`() = runTest {
-        val history = InMemoryVisitNotificationHistory()
+        val history = FakeVisitNotificationHistory()
         history.record(notification("n1"))
         val viewModel = viewModel(notifications = history)
 
@@ -203,7 +203,7 @@ class HomeViewModelTest {
         repository: suspend (LocalDate) -> ApiResult<HomeSnapshot> = {
             ApiResult.Success(snapshot)
         },
-        notifications: VisitNotificationHistory = InMemoryVisitNotificationHistory(),
+        notifications: VisitNotificationHistory = FakeVisitNotificationHistory(),
     ) = HomeViewModel(
         repository = object : HomeRepository {
             override suspend fun load(today: LocalDate) = repository(today)

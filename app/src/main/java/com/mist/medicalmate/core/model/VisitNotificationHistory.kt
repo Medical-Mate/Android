@@ -38,21 +38,21 @@ data class VisitNotification(
  * 쌓는 것은 `calendar`의 알림 일꾼, 읽는 것은 `notification`의 목록과 `home`의 벨이다. 서로 직접 부르지 않도록
  * `core`에 둔다([VisitReminders]와 같은 방식).
  *
- * **저장 위치는 아직 정하지 않았다.** 기기 안에 둘지 서버에 둘지에 따라 실패하는 자리가 달라서, 읽기와 읽음 처리를
- * 실패할 수 있는 값으로 둔다. 기기에만 두면 늘 성공한다.
+ * 기기 안에 둔다(사용자 결정). 서버에 알림 이력 API가 없고, 기기에 두면 연결이 없어도 목록이 열린다. 그래도 저장소를
+ * 읽고 쓰다 실패할 수 있어 모든 조작이 결과를 값으로 돌려준다 — 알림 일꾼이 저장에 실패해도 알림은 떠야 한다.
  */
 interface VisitNotificationHistory {
     /** 이 계정이 받은 알림 전부. 순서는 정하지 않는다 — 화면이 탭마다 최신순으로 줄 세운다. */
     suspend fun load(): ApiResult<List<VisitNotification>>
 
     /** 알림이 생긴 것을 남긴다. 같은 [VisitNotification.occurrenceKey]가 이미 있으면 아무것도 하지 않는다. */
-    suspend fun record(notification: VisitNotification)
+    suspend fun record(notification: VisitNotification): ApiResult<Unit>
 
     /** 그 알림을 읽은 것으로 둔다. 이미 읽었으면 처음 읽은 시각을 그대로 둔다. */
     suspend fun markRead(id: String, at: LocalDateTime): ApiResult<Unit>
 
     /** 로그아웃할 때 지운다. 다음 계정에 이전 계정의 알림이 보이면 안 된다. */
-    suspend fun clear()
+    suspend fun clear(): ApiResult<Unit>
 }
 
 /**

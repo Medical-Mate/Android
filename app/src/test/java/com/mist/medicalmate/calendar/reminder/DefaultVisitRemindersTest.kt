@@ -8,7 +8,7 @@ import com.mist.medicalmate.calendar.data.NewAppointment
 import com.mist.medicalmate.core.model.ReminderSettings
 import com.mist.medicalmate.core.model.VisitReminderSetting
 import com.mist.medicalmate.core.network.ApiResult
-import com.mist.medicalmate.notification.data.InMemoryVisitNotificationHistory
+import com.mist.medicalmate.notification.data.FakeVisitNotificationHistory
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -99,7 +99,7 @@ class DefaultVisitRemindersTest {
         setting = VisitReminderSetting { settings },
         scheduler = scheduler,
         clock = clock,
-        history = InMemoryVisitNotificationHistory(),
+        history = FakeVisitNotificationHistory(),
     )
 
     private fun appointment(id: Long) = Appointment(
