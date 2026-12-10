@@ -169,8 +169,8 @@ enum class AppSetting(@StringRes val labelRes: Int) {
  * [ProfileSetupStep.optionsRes]로 가져온다. 두 화면의 목록이 갈리면 1b에서 고른 것이
  * 여기에 없는 일이 생긴다.
  *
- * [adding]은 "직접 추가"를 누른 갈래다. 시안에 그 칩만 있고 뒤에 무엇이 나오는지는 정해져
- * 있지 않아, 1i의 추가 질문과 같은 방식(입력 칸 + 더하기)으로 뒀다.
+ * [adding]은 "직접 추가"를 누른 갈래다. 그 칩이 그 자리에서 글을 받고, 다른 곳을 누르면 적은 것이 칩으로 붙는다
+ * (사용자 결정, 시안에 적는 동안의 모양이 없다).
  */
 data class HealthEditUiState(
     val chosen: Map<ProfileSetupStep, Set<String>> = emptyMap(),
@@ -185,6 +185,4 @@ data class HealthEditUiState(
     fun chosenIn(step: ProfileSetupStep): Set<String> = chosen[step].orEmpty()
 
     fun extrasIn(step: ProfileSetupStep): List<String> = extras[step].orEmpty()
-
-    val canAddDraft: Boolean get() = draft.isNotBlank()
 }

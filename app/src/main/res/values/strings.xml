@@ -461,7 +461,7 @@
     <string name="health_edit_notice_body">이미 만든 카드는 그대로 남고,\n새로 만드는 카드에 적용됩니다.</string>
     <string name="health_edit_add">+ 직접 추가</string>
     <string name="health_edit_add_placeholder">직접 적어주세요</string>
-    <string name="health_edit_add_submit">추가</string>
+    <string name="health_edit_add_cancel">적던 것 지우기</string>
     <string name="health_edit_save">저장하기</string>
     <string name="health_edit_cancel">취소</string>
     <string-array name="profile_setup_medications_options">

@@ -81,6 +81,18 @@ class HealthEditViewModelTest {
     }
 
     @Test
+    fun `적다가 바로 저장을 눌러도 적은 것이 함께 저장된다`() {
+        val repository = repository()
+        val viewModel = HealthEditViewModel(repository).apply { load() }
+        viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
+        viewModel.onDraftChange("메밀")
+
+        viewModel.onSaveClick {}
+
+        assertEquals(setOf("페니실린", "메밀"), repository.saved?.allergies?.items?.toSet())
+    }
+
+    @Test
     fun `고른 것을 저장하고 나간다`() {
         val repository = repository()
         val viewModel = HealthEditViewModel(repository).apply { load() }
@@ -168,19 +180,7 @@ class HealthEditViewModelTest {
     }
 
     @Test
-    fun `열린 갈래를 다시 누르면 닫힌다`() {
-        val viewModel = loaded()
-
-        viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
-        viewModel.onDraftChange("메밀")
-        viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
-
-        assertNull(viewModel.uiState.value.adding)
-        assertEquals("", viewModel.uiState.value.draft)
-    }
-
-    @Test
-    fun `다른 갈래를 누르면 그쪽으로 옮겨가고 적던 것은 사라진다`() {
+    fun `다른 갈래의 직접 추가를 누르면 적던 것을 넣고 그쪽으로 옮겨간다`() {
         val viewModel = loaded()
 
         viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
@@ -189,6 +189,21 @@ class HealthEditViewModelTest {
 
         assertEquals(ProfileSetupStep.MEDICATIONS, viewModel.uiState.value.adding)
         assertEquals("", viewModel.uiState.value.draft)
+        assertTrue("메밀" in viewModel.uiState.value.chosenIn(ProfileSetupStep.ALLERGIES))
+    }
+
+    @Test
+    fun `적다가 다른 칩을 누르면 적던 것을 넣고 그 칩도 바뀐다`() {
+        val viewModel = loaded()
+
+        viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
+        viewModel.onDraftChange("메밀")
+        viewModel.onOptionClick(ProfileSetupStep.CONDITIONS, "당뇨")
+
+        val state = viewModel.uiState.value
+        assertNull(state.adding)
+        assertTrue("메밀" in state.chosenIn(ProfileSetupStep.ALLERGIES))
+        assertTrue("당뇨" in state.chosenIn(ProfileSetupStep.CONDITIONS))
     }
 
     @Test
@@ -204,6 +219,23 @@ class HealthEditViewModelTest {
         assertEquals(listOf("페니실린", "메밀"), state.extrasIn(ProfileSetupStep.ALLERGIES))
         assertTrue("메밀" in state.chosenIn(ProfileSetupStep.ALLERGIES))
         assertEquals("", state.draft)
+        // 다시 "+ 직접 추가" 칩이 선다.
+        assertNull(state.adding)
+    }
+
+    @Test
+    fun `엑스를 누르면 적던 것을 버리고 돌아간다`() {
+        val viewModel = loaded()
+
+        viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
+        viewModel.onDraftChange("메밀")
+        viewModel.onDraftCancel()
+        // 칩이 사라지며 포커스를 놓아도 넣지 않는다.
+        viewModel.onDraftSubmit()
+
+        val state = viewModel.uiState.value
+        assertNull(state.adding)
+        assertEquals(listOf("페니실린"), state.extrasIn(ProfileSetupStep.ALLERGIES))
     }
 
     @Test
@@ -223,11 +255,11 @@ class HealthEditViewModelTest {
 
         viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
         viewModel.onDraftChange("   ")
-        assertFalse(viewModel.uiState.value.canAddDraft)
 
         viewModel.onDraftSubmit()
 
         assertEquals(listOf("페니실린"), viewModel.uiState.value.extrasIn(ProfileSetupStep.ALLERGIES))
+        assertNull(viewModel.uiState.value.adding)
     }
 
     @Test
@@ -237,6 +269,7 @@ class HealthEditViewModelTest {
         viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
         viewModel.onDraftChange("메밀")
         viewModel.onDraftSubmit()
+        viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
         viewModel.onDraftChange("메밀")
         viewModel.onDraftSubmit()
 
