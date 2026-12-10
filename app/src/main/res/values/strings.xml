@@ -293,7 +293,7 @@
     <string name="brief_card_item_delete">%1$s 항목 삭제</string>
     <string name="brief_card_question_add">질문 추가</string>
     <string name="brief_card_question_delete">%1$d번 질문 삭제</string>
-    <string name="brief_card_question_placeholder">물어볼 것을 적어주세요</string>
+    <string name="brief_card_question_placeholder">질문을 적어주세요</string>
     <string name="brief_card_delete">브리핑 카드 삭제</string>
     <string name="brief_card_delete_title">이 브리핑 카드를 삭제할까요?</string>
     <string name="brief_card_delete_body">연결된 진료 기록은 남고 이 카드는 사라져요.</string>
