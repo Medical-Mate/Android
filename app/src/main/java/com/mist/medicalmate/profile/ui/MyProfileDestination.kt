@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.mist.medicalmate.BuildConfig
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.notification.rememberNotificationPermission
@@ -27,9 +28,13 @@ import com.mist.medicalmate.navigation.NavResult
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
-/** 와이어프레임 1s-1. 홈 헤더의 아바타에서 들어온다. */
+/**
+ * 와이어프레임 1s-1. 홈 헤더의 아바타에서 들어온다.
+ *
+ * [focusReminders]면 알림 칸이 보이게 내려서 연다. 알림 화면(1n-3)의 `설정`이 그렇게 연다(핸드오프 가이드의 알림 행 동작).
+ */
 @Serializable
-internal data object MyProfileDestination
+internal data class MyProfileDestination(val focusReminders: Boolean = false)
 
 /** 와이어프레임 1s-2. */
 @Serializable
@@ -46,6 +51,7 @@ internal fun NavGraphBuilder.myProfileDestination(
     onExit: () -> Unit,
 ) {
     composable<MyProfileDestination> { entry ->
+        val focusReminders = entry.toRoute<MyProfileDestination>().focusReminders
         var savedMessage by remember { mutableStateOf<Int?>(null) }
         entry.ConsumeResult(NavResult.PROFILE_SAVED) { result ->
             savedMessage = when (result) {
@@ -62,6 +68,7 @@ internal fun NavGraphBuilder.myProfileDestination(
         }
         MyProfileRoute(
             savedMessage = savedMessage,
+            focusReminders = focusReminders,
             accountActions = accountActions,
             onHealthEdit = onHealthEdit,
             onReminderTime = onReminderTime,
@@ -103,6 +110,7 @@ internal fun NavGraphBuilder.healthEditDestination(onSaved: () -> Unit, onExit: 
 @Composable
 private fun MyProfileRoute(
     savedMessage: Int?,
+    focusReminders: Boolean,
     accountActions: AccountActionCallbacks,
     onHealthEdit: () -> Unit,
     onReminderTime: () -> Unit,
@@ -168,6 +176,7 @@ private fun MyProfileRoute(
         VoiceWakeCallbacks(onDeleteModel = viewModel::onVoiceWakeModelDelete),
         onDeviceCallbacks = OnDeviceCallbacks(onDeleteModel = viewModel.onDeviceToggle::deleteModel),
         savedMessage = savedMessage,
+        focusReminders = focusReminders,
     )
 }
 

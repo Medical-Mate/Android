@@ -153,13 +153,13 @@ internal fun NavGraphBuilder.profileDestinations(
 /**
  * 알림 화면(1n-3). 홈 배너의 벨에서 들어온다(알림 PRD).
  *
- * `설정`은 내 정보(1s-1)로 간다 — 알림 칸이 거기 있다. 행은 그 일정의 일자 화면(1r-2)을 이 화면 위에 연다. 뒤로 가면
- * 알림 목록으로 돌아온다.
+ * `설정`은 내 정보(1s-1)를 알림 칸이 보이게 내려서 연다. 행은 그 일정의 일자 화면(1r-2)을 이 화면 위에 연다. 어느 쪽이든
+ * 뒤로 가면 알림 목록이 보던 자리로 돌아온다(목록 스크롤은 백스택 항목에 저장된다).
  */
 internal fun NavGraphBuilder.notificationDestinations(navController: NavHostController) {
     notificationDestination(
         onBack = { navController.popBackStack() },
-        onSettings = { navController.navigate(MyProfileDestination) },
+        onSettings = { navController.navigate(MyProfileDestination(focusReminders = true)) },
         onOpenDay = { date, appointmentId ->
             navController.navigate(CalendarDayDestination(date.toString(), appointmentId))
         },

@@ -263,7 +263,7 @@ private fun NavHostController.homeCallbacks(): HomeCallbacks = HomeCallbacks(
         navigate(CalendarDayDestination(date.toString(), appointmentId.toLongOrNull()))
     },
     onCalendarClick = { selectTab(MedicalMateTab.CALENDAR) },
-    onProfileClick = { navigate(MyProfileDestination) },
+    onProfileClick = { navigate(MyProfileDestination()) },
     onNotificationClick = { navigate(NotificationDestination) },
     // 배너 링크(#312). 갈 곳은 시안 10-15의 "흐름" 메모를 따른다.
     onRecordVisitClick = { visit -> openVisitRecord(visit.cardId, visit.cardTitle, visit.date, visit.clinic) },

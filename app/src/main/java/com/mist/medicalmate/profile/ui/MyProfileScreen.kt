@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +61,9 @@ fun MyProfileScreen(
     voiceWakeCallbacks: VoiceWakeCallbacks = VoiceWakeCallbacks(),
     onDeviceCallbacks: OnDeviceCallbacks = OnDeviceCallbacks(),
     savedMessage: Int? = null,
+    focusReminders: Boolean = false,
 ) {
+    val reminders = rememberReminderFocus(focusReminders, state.health)
     Box(modifier = modifier.fillMaxSize().background(MedicalMateTheme.colors.bgSurface)) {
         Column(Modifier.fillMaxSize()) {
             MedicalMateNavBar(
@@ -95,7 +98,12 @@ fun MyProfileScreen(
                     onActionClick = callbacks.onHealthEditClick,
                 )
                 HealthCard(state.health)
-                ReminderSection(state = state, callbacks = callbacks)
+                Column(
+                    modifier = Modifier.bringIntoViewRequester(reminders),
+                    verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
+                ) {
+                    ReminderSection(state = state, callbacks = callbacks)
+                }
                 MateSection(
                     state = state,
                     onSettingChange = callbacks.onSettingChange,
@@ -107,16 +115,20 @@ fun MyProfileScreen(
                 AppInfoSection(appVersion = callbacks.appVersion)
             }
         }
-        if (savedMessage != null) {
-            MedicalMateToast(
-                message = stringResource(savedMessage),
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .medicalMateBottomInset()
-                    .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
-                tone = MedicalMateToastTone.SUCCESS,
-            )
-        }
+        if (savedMessage != null) SavedToast(savedMessage, Modifier.align(Alignment.BottomCenter))
     }
+}
+
+/** 1s-2 · 1s-3에서 저장하고 돌아왔을 때의 결과(1s-1-TS · TS2). */
+@Composable
+private fun SavedToast(message: Int, modifier: Modifier) {
+    MedicalMateToast(
+        message = stringResource(message),
+        modifier = modifier
+            .medicalMateBottomInset()
+            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+        tone = MedicalMateToastTone.SUCCESS,
+    )
 }
 
 /**
