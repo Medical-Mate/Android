@@ -105,7 +105,7 @@ private val MinWidth = 64.dp
  * 번째 칸이라, 기본을 회색 면으로 두면 여러 개를 늘어놓았을 때 고른 것과 아닌 것의 대비가
  * 약해진다. 비활성만 회색 면으로 남긴다.
  */
-private val BorderWidth = 1.dp
+private val BorderWidth = MedicalMateSize.borderWidth1
 
 /** 칩의 최소 폭과 기본 테두리. 칩 모양 그대로 글을 받는 자리(건강 정보 수정의 직접 추가)가 같은 값을 쓴다. */
 internal val ChipMinWidth: Dp get() = MinWidth

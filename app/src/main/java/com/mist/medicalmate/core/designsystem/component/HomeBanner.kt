@@ -183,7 +183,11 @@ fun MedicalMateHomeBannerHeader(
                 Modifier
                     .size(AvatarSize)
                     .background(color = MedicalMateTheme.colors.bgOnDark, shape = MedicalMateRadius.full)
-                    .border(width = 1.dp, color = MedicalMateTheme.colors.borderOnDark, shape = MedicalMateRadius.full),
+                    .border(
+                        width = MedicalMateSize.borderWidth1,
+                        color = MedicalMateTheme.colors.borderOnDark,
+                        shape = MedicalMateRadius.full,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

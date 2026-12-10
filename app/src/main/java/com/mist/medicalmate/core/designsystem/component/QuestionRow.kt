@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
+import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 
@@ -126,4 +127,4 @@ private fun MedicalMateQuestionRowState.textColor(): Color = when (this) {
 /** 마스터의 줄 높이 64. */
 private val RowHeight = 64.dp
 
-private val BorderWidth = 1.dp
+private val BorderWidth = MedicalMateSize.borderWidth1

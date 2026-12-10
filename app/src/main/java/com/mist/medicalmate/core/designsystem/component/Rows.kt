@@ -505,11 +505,11 @@ fun MedicalMateDivider(modifier: Modifier = Modifier) {
         modifier =
         modifier
             .fillMaxWidth()
-            .height(1.dp),
+            .height(MedicalMateSize.borderWidth1),
     ) {
         Surface(
             color = MedicalMateTheme.colors.borderSubtle,
-            modifier = Modifier.fillMaxWidth().height(1.dp),
+            modifier = Modifier.fillMaxWidth().height(MedicalMateSize.borderWidth1),
             content = {},
         )
     }
@@ -560,7 +560,7 @@ private fun Modifier.editingUnderline(color: Color): Modifier = this
         )
     }
 
-private val UnderlineWidth = 1.dp
+private val UnderlineWidth = MedicalMateSize.borderWidth1
 
 /** 문서의 List Row 높이. */
 private val RowHeightLg = 79.dp

@@ -88,7 +88,7 @@ fun MedicalMateSocialLoginButton(
         shape = MedicalMateRadius.md,
         color = provider.container,
         contentColor = provider.label,
-        border = provider.border?.let { BorderStroke(width = 1.dp, color = it) },
+        border = provider.border?.let { BorderStroke(width = MedicalMateSize.borderWidth1, color = it) },
         modifier =
         modifier
             .fillMaxWidth()

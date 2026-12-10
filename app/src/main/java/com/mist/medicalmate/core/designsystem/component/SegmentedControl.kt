@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -100,7 +99,7 @@ private fun Segment(label: String, selected: Boolean, onClick: () -> Unit, modif
     }
 }
 
-private val SelectedBorderWidth = 1.dp
+private val SelectedBorderWidth = MedicalMateSize.borderWidth1
 
 /** 문서의 inset padding 4. */
 private val InsetPadding = MedicalMateSpace.s4

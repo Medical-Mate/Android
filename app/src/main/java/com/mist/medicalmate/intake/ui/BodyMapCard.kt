@@ -13,7 +13,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -109,4 +108,4 @@ private fun SelectionCaption(text: String, modifier: Modifier = Modifier) {
 }
 
 /** 시안이 라벨을 판 안쪽 12에 뒀다. */
-private val LabelInset = 12.dp
+private val LabelInset = MedicalMateSpace.s12

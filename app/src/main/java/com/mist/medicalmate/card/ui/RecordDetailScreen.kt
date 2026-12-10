@@ -231,7 +231,7 @@ private fun FailedContent(onRetryClick: () -> Unit, modifier: Modifier = Modifie
 /** 세로선이 점 가운데를 지나도록 둔 값. 점 지름 10의 절반에서 선 두께의 절반을 뺀다. */
 private val RailOffset = 4.dp
 
-private val RailWidth = 2.dp
+private val RailWidth = MedicalMateSize.borderWidth2
 
 /** 점 가운데. When Row 높이 18 안에서 점이 4부터 시작해 지름이 10이다. */
 private val RailTop = 9.dp
