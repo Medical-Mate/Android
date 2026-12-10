@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
@@ -105,3 +106,7 @@ private val MinWidth = 64.dp
  * 약해진다. 비활성만 회색 면으로 남긴다.
  */
 private val BorderWidth = 1.dp
+
+/** 칩의 최소 폭과 기본 테두리. 칩 모양 그대로 글을 받는 자리(건강 정보 수정의 직접 추가)가 같은 값을 쓴다. */
+internal val ChipMinWidth: Dp get() = MinWidth
+internal val ChipBorderWidth: Dp get() = BorderWidth

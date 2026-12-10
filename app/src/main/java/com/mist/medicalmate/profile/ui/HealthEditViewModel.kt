@@ -60,6 +60,8 @@ internal constructor(private val repository: HealthProfileRepository) : ViewMode
     fun onSaveClick(onFailed: () -> Unit = {}, onSaved: () -> Unit) {
         val base = profile ?: return
         if (mutableUiState.value.saving) return
+        // 적다가 바로 저장을 눌러도 적은 것이 빠지지 않는다.
+        mutableUiState.update { it.committed() }
         mutableUiState.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
             val saved = repository.save(base, mutableUiState.value.toHealthEdit())
@@ -69,6 +71,7 @@ internal constructor(private val repository: HealthProfileRepository) : ViewMode
     }
 
     fun onOptionClick(step: ProfileSetupStep, option: String) {
+        mutableUiState.update { it.committed() }
         mutableUiState.update { state ->
             val chosen = state.chosenIn(step)
             val next = if (option in chosen) chosen - option else chosen + option
@@ -77,19 +80,12 @@ internal constructor(private val repository: HealthProfileRepository) : ViewMode
     }
 
     /**
-     * 직접 추가 칩을 눌렀을 때.
+     * 직접 추가 칩을 눌렀을 때. 그 칩이 글을 받는다.
      *
-     * 이미 열려 있던 갈래를 다시 누르면 닫는다. 열어 둔 것을 닫을 방법이 없으면 적다 만
-     * 입력 칸이 화면에 남는다.
+     * 다른 갈래에서 적던 것이 있으면 먼저 넣는다 — 다른 곳을 누르면 넣는 규칙과 같다(사용자 결정).
      */
     fun onAddClick(step: ProfileSetupStep) {
-        mutableUiState.update { state ->
-            if (state.adding == step) {
-                state.copy(adding = null, draft = "")
-            } else {
-                state.copy(adding = step, draft = "")
-            }
-        }
+        mutableUiState.update { state -> state.committed().copy(adding = step) }
     }
 
     fun onDraftChange(draft: String) {
@@ -115,20 +111,30 @@ internal constructor(private val repository: HealthProfileRepository) : ViewMode
         }
     }
 
-    /** 빈 값과 이미 있는 항목은 넣지 않는다. 같은 칩이 두 개 생기면 어느 쪽이 골라졌는지 알 수 없다. */
+    /**
+     * 직접 추가 칩에서 다 적었다(다른 곳을 눌렀거나 자판의 완료). 적은 것을 넣고 "+ 직접 추가"로 돌아간다.
+     */
     fun onDraftSubmit() {
-        mutableUiState.update { state ->
-            val step = state.adding ?: return@update state
-            val value = state.draft.trim()
-            if (value.isEmpty()) return@update state
-            val extras = state.extrasIn(step)
-            if (value in extras) return@update state.copy(draft = "")
-            state.copy(
-                extras = state.extras + (step to extras + value),
-                chosen = state.chosen + (step to state.chosenIn(step) + value),
-                draft = "",
-            )
-        }
+        mutableUiState.update { it.committed() }
+    }
+}
+
+/**
+ * 적던 것을 넣고 칩을 닫은 상태. 빈 값과 이미 있는 항목은 넣지 않는다 — 같은 칩이 두 개 생기면 어느 쪽이 골라졌는지
+ * 알 수 없다. 넣은 것은 골라진 채로 선다.
+ */
+private fun HealthEditUiState.committed(): HealthEditUiState {
+    val step = adding ?: return this
+    val value = draft.trim()
+    val extras = extrasIn(step)
+    val closed = copy(adding = null, draft = "")
+    return if (value.isEmpty() || value in extras) {
+        closed
+    } else {
+        closed.copy(
+            extras = this.extras + (step to extras + value),
+            chosen = chosen + (step to chosenIn(step) + value),
+        )
     }
 }
 

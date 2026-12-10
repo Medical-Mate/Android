@@ -1,6 +1,7 @@
 package com.mist.medicalmate.profile.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,10 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.mist.medicalmate.R
-import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -24,13 +26,11 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateChip
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
-import com.mist.medicalmate.core.designsystem.component.MedicalMateIconButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavLeading
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
-import com.mist.medicalmate.core.designsystem.component.MedicalMateTextField
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 
@@ -101,12 +101,15 @@ data class HealthEditCallbacks(
 
 @Composable
 private fun ColumnScope.EditContent(state: HealthEditUiState, callbacks: HealthEditCallbacks) {
+    val focusManager = LocalFocusManager.current
     Column(
         modifier =
         Modifier
             .fillMaxWidth()
             .weight(1f)
             .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
+            // 직접 추가 칩에 적다가 빈 곳을 누르면 놓는다. 놓을 때 적은 것이 붙는다.
+            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
             .padding(
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
@@ -149,40 +152,15 @@ private fun EditGroup(step: ProfileSetupStep, state: HealthEditUiState, callback
                     onClick = { callbacks.onOptionClick(step, option) },
                 )
             }
-            MedicalMateChip(
-                label = stringResource(R.string.health_edit_add),
-                selected = false,
+            HealthEditAddChip(
+                editing = state.adding == step,
+                draft = state.draft,
                 onClick = { callbacks.onAddClick(step) },
+                onDraftChange = callbacks.onDraftChange,
+                onDone = callbacks.onDraftSubmit,
             )
-        }
-        if (state.adding == step) {
-            AddField(state = state, callbacks = callbacks)
         }
     }
-}
-
-/**
- * 직접 추가.
- *
- * 시안에는 "+ 직접 추가" 칩만 있고 누른 뒤가 그려져 있지 않다. 추가 질문(1i)이 입력 칸과
- * 더하기 버튼으로 목록을 늘리므로 같은 방식으로 뒀다. 같은 일을 하는 두 화면이 다르게
- * 동작하면 익힐 것이 늘어난다.
- */
-@Composable
-private fun AddField(state: HealthEditUiState, callbacks: HealthEditCallbacks) {
-    MedicalMateTextField(
-        value = state.draft,
-        onValueChange = callbacks.onDraftChange,
-        placeholder = stringResource(R.string.health_edit_add_placeholder),
-        trailing = {
-            MedicalMateIconButton(
-                onClick = callbacks.onDraftSubmit,
-                icon = MedicalMateIcons.Plus,
-                contentDescription = stringResource(R.string.health_edit_add_submit),
-                enabled = state.canAddDraft,
-            )
-        },
-    )
 }
 
 @MedicalMateScreenPreviews
