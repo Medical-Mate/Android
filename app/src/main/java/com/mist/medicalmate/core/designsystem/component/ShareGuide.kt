@@ -3,7 +3,6 @@ package com.mist.medicalmate.core.designsystem.component
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
@@ -33,22 +31,14 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 /**
  * DESIGN.md의 `Hint Row`(`3645:2369`). 하단 버튼 위 한 줄 안내.
  *
- * 아이콘 18과 `Label/M` `fg/primary`를 8 간격으로 가운데에 둔다. [onClick]이 있으면 줄 전체가 버튼이다 —
- * 1r-4는 이 줄을 눌러 예약 문자 안내 시트(1r-4-S)를 연다. 높이는 마스터대로 18이다.
+ * 누르지 않는 읽기 전용이다(핸드오프 가이드 2026-12-08). 아이콘 20과 `Label/M`을 8 간격으로 가운데에 두고 둘 다
+ * `fg/subtle`이다. 누르면 무언가 열리는 안내는 이 줄이 아니라 글자 버튼을 쓴다(1r-4 예약 문자 안내).
  */
 @Composable
-fun MedicalMateHintRow(
-    @DrawableRes icon: Int,
-    label: String,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-) {
-    val color = MedicalMateTheme.colors.fgPrimary
+fun MedicalMateHintRow(@DrawableRes icon: Int, label: String, modifier: Modifier = Modifier) {
+    val color = MedicalMateTheme.colors.fgSubtle
     Row(
-        modifier =
-        modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -56,7 +46,7 @@ fun MedicalMateHintRow(
             painter = painterResource(icon),
             contentDescription = null,
             tint = color,
-            modifier = Modifier.size(MedicalMateSize.iconSm),
+            modifier = Modifier.size(MedicalMateSize.iconMd),
         )
         Text(text = label, style = MedicalMateTheme.typography.labelM, color = color)
     }

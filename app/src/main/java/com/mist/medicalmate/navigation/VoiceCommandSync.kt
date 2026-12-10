@@ -189,7 +189,7 @@ private fun NavHostController.perform(request: VoiceCommandRequest, targets: Voi
         // 내 정보가 그 말로 알림을 켜고 끄거나 알림 시간을 연다(#320).
         VoiceCommand.PROFILE -> {
             targets.handOff(text)
-            openOn(tab, MyProfileDestination, targets)
+            openOn(tab, MyProfileDestination(), targets)
         }
 
         VoiceCommand.SCHEDULE_ADD ->

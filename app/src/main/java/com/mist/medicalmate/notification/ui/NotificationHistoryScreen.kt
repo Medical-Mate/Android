@@ -29,6 +29,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateTabs
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
+import com.mist.medicalmate.core.voice.rememberVoiceLazyListState
 
 internal enum class HistoryTab(val titleRes: Int, val categoryRes: Int, val icon: Int) {
     BEFORE_VISIT(R.string.notification_before, R.string.notification_appointment, MedicalMateIcons.Calendar),
@@ -171,6 +172,8 @@ private fun HistoryToast(
 private fun HistoryList(tab: HistoryTab, entries: List<HistoryRow>, toastShown: Boolean, onOpen: (HistoryRow) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        // 저장되는 상태라 `설정`이나 일자 화면에 다녀와도 보던 자리로 돌아온다. 말로도 굴린다.
+        state = rememberVoiceLazyListState(),
         contentPadding = PaddingValues(
             bottom = if (toastShown) MedicalMateSize.touchMin + MedicalMateSpace.s32 else MedicalMateSize.contentBottom,
         ),
