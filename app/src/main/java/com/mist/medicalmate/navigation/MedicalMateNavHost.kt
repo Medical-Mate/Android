@@ -29,6 +29,7 @@ import com.mist.medicalmate.home.ui.HomeCallbacks
 import com.mist.medicalmate.home.ui.HomeDestination
 import com.mist.medicalmate.home.ui.homeDestination
 import com.mist.medicalmate.intake.ui.IntakeDestination
+import com.mist.medicalmate.notification.ui.NotificationDestination
 import com.mist.medicalmate.profile.ui.AccountActionCallbacks
 import com.mist.medicalmate.profile.ui.MyProfileDestination
 import com.mist.medicalmate.profile.ui.OnboardingIntroDestination
@@ -99,6 +100,7 @@ internal fun MedicalMateNavHost(
             profileDestinations(navController = navController, accountActions = accountActions)
             calendarDestinations(navController)
             visitDestinations(navController)
+            notificationDestinations(navController)
         }
     }
 
@@ -262,6 +264,7 @@ private fun NavHostController.homeCallbacks(): HomeCallbacks = HomeCallbacks(
     },
     onCalendarClick = { selectTab(MedicalMateTab.CALENDAR) },
     onProfileClick = { navigate(MyProfileDestination) },
+    onNotificationClick = { navigate(NotificationDestination) },
     // 배너 링크(#312). 갈 곳은 시안 10-15의 "흐름" 메모를 따른다.
     onRecordVisitClick = { visit -> openVisitRecord(visit.cardId, visit.cardTitle, visit.date, visit.clinic) },
     onScheduleAddClick = { cardId -> navigate(ScheduleAddDestination(cardId = cardId)) },

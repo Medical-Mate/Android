@@ -60,7 +60,15 @@ class BriefCardEditActions(private val update: ((BriefCardDraft) -> BriefCardDra
 
     fun onQuestionDeleteClick(index: Int) {
         update { draft ->
-            if (index !in draft.questions.indices) draft else draft.copy(questions = draft.questions.withoutAt(index))
+            when {
+                index !in draft.questions.indices -> draft
+
+                // 더한 질문을 지우면 더한 수도 줄인다. 끝의 [BriefCardDraft.addedQuestions]개가 더한 질문이다.
+                index >= draft.questions.size - draft.addedQuestions ->
+                    draft.copy(questions = draft.questions.withoutAt(index), addedQuestions = draft.addedQuestions - 1)
+
+                else -> draft.copy(questions = draft.questions.withoutAt(index))
+            }
         }
     }
 
@@ -80,7 +88,7 @@ class BriefCardEditActions(private val update: ((BriefCardDraft) -> BriefCardDra
             ) {
                 draft
             } else {
-                draft.copy(questions = draft.questions + "")
+                draft.copy(questions = draft.questions + "", addedQuestions = draft.addedQuestions + 1)
             }
         }
     }

@@ -142,7 +142,15 @@ data class BriefCardItem(
  * 값만 담지 않고 목록째로 담는다. 항목과 질문을 지우고 더할 수 있게 되면서 순번을 열쇠로
  * 쓰는 방식이 깨졌다. 두 번째 항목을 지우면 그 뒤 항목의 순번이 하나씩 밀린다.
  */
-data class BriefCardDraft(val items: List<BriefCardItem>, val questions: List<String>) {
+data class BriefCardDraft(
+    val items: List<BriefCardItem>,
+    val questions: List<String>,
+    /**
+     * 이번 편집에서 `질문 추가`로 더한 질문 수. 더한 질문은 늘 목록 끝에 붙으므로 끝에서 이만큼이
+     * 새 질문이다. 시안 1e-1-A · A2가 그 줄을 `New Question`(테두리 · 회색 번호)으로 그린다.
+     */
+    val addedQuestions: Int = 0,
+) {
     internal companion object {
         fun of(card: BriefCard) = BriefCardDraft(items = card.items, questions = card.questions)
     }
@@ -186,6 +194,9 @@ sealed interface BriefCardUiState {
         val items: List<BriefCardItem> get() = draft?.items ?: card.items
 
         val questions: List<String> get() = draft?.questions ?: card.questions
+
+        /** 이번 편집에서 더한 질문이 시작하는 자리. 편집 중이 아니면 [questions]의 크기다. */
+        val newQuestionFrom: Int get() = questions.size - (draft?.addedQuestions ?: 0)
 
         /**
          * 편집 중에 무엇이든 바뀌었는지. Nav 우측이 `취소`에서 `확인`으로 바뀌는 기준이다.

@@ -259,7 +259,7 @@ private fun ColumnScope.CardContent(
             }
             QuestionsCallout(
                 questions = state.questions,
-                edit = if (state.editing) questionEdit(callbacks, state.questions.size) else null,
+                edit = questionEdit(callbacks, state),
             )
             HospitalSection(
                 hospital = state.card.hospital,
@@ -271,13 +271,14 @@ private fun ColumnScope.CardContent(
     BriefCardFooter(state = state, today = today, callbacks = callbacks)
 }
 
-/** 질문 편집에 필요한 문구와 조작을 모은다. 문구는 화면이 들고 조작은 사본이 받는다. */
+/** 질문 편집에 필요한 문구와 조작을 모은다. 문구는 화면이 들고 조작은 사본이 받는다. 편집 중이 아니면 null이다. */
 @Composable
-private fun questionEdit(callbacks: BriefCardCallbacks, questionCount: Int): MedicalMateCalloutEdit {
+private fun questionEdit(callbacks: BriefCardCallbacks, state: BriefCardUiState.Content): MedicalMateCalloutEdit? {
+    if (!state.editing) return null
     val deleteLabelFormat = stringResource(R.string.brief_card_question_delete, QUESTION_NUMBER_SLOT)
     return MedicalMateCalloutEdit(
         // 상한(#264)에 닿으면 `질문 추가` 줄을 감춘다. 문답 4단계와 같은 수다.
-        canAdd = questionCount < MAX_BRIEF_CARD_QUESTIONS,
+        canAdd = state.questions.size < MAX_BRIEF_CARD_QUESTIONS,
         addLabel = stringResource(R.string.brief_card_question_add),
         deleteContentDescription = { number ->
             deleteLabelFormat.replace(QUESTION_NUMBER_SLOT.toString(), number.toString())
@@ -286,6 +287,7 @@ private fun questionEdit(callbacks: BriefCardCallbacks, questionCount: Int): Med
         onQuestionChange = callbacks.edit::onQuestionChange,
         onQuestionDelete = callbacks.edit::onQuestionDeleteClick,
         onQuestionAdd = callbacks.edit::onQuestionAddClick,
+        newFrom = state.newQuestionFrom,
     )
 }
 

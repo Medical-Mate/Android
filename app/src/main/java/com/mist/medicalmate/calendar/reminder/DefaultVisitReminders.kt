@@ -1,6 +1,7 @@
 package com.mist.medicalmate.calendar.reminder
 
 import com.mist.medicalmate.calendar.data.AppointmentRepository
+import com.mist.medicalmate.core.model.VisitNotificationHistory
 import com.mist.medicalmate.core.model.VisitReminderSetting
 import com.mist.medicalmate.core.model.VisitReminders
 import com.mist.medicalmate.core.network.ApiResult
@@ -41,6 +42,7 @@ constructor(
     private val setting: VisitReminderSetting,
     private val scheduler: ReminderScheduler,
     private val clock: Clock,
+    private val history: VisitNotificationHistory,
 ) : VisitReminders {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
@@ -50,7 +52,13 @@ constructor(
     }
 
     override fun clear() {
-        scope.launch { mutex.withLock { scheduler.cancelAll() } }
+        // 알림 목록(1n-3)의 이력도 함께 지운다. 다음 계정에 이전 계정이 받은 알림이 보이면 안 된다.
+        scope.launch {
+            mutex.withLock {
+                scheduler.cancelAll()
+                history.clear()
+            }
+        }
     }
 
     /** [refresh]의 본체. 시험이 기다릴 수 있게 따로 둔다. */

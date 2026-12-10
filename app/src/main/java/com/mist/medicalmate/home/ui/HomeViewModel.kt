@@ -2,6 +2,7 @@ package com.mist.medicalmate.home.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mist.medicalmate.core.model.VisitNotificationHistory
 import com.mist.medicalmate.core.network.ApiResult
 import com.mist.medicalmate.home.data.HomeRepository
 import com.mist.medicalmate.home.data.HomeSnapshot
@@ -24,8 +25,11 @@ import kotlin.random.Random
 @HiltViewModel
 class HomeViewModel
 @Inject
-constructor(private val repository: HomeRepository, private val clock: Clock) :
-    ViewModel() {
+constructor(
+    private val repository: HomeRepository,
+    private val clock: Clock,
+    private val notifications: VisitNotificationHistory,
+) : ViewModel() {
     private val mutableUiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = mutableUiState.asStateFlow()
 
@@ -47,22 +51,25 @@ constructor(private val repository: HomeRepository, private val clock: Clock) :
     fun refresh() {
         mutableUiState.value = HomeUiState.Loading
         viewModelScope.launch {
+            val unread = hasUnreadNotification()
             mutableUiState.value =
                 when (val result = repository.load(LocalDate.now(clock))) {
-                    is ApiResult.Success -> result.value.toContent()
+                    is ApiResult.Success -> result.value.toContent(unread)
                     is ApiResult.Rejected, is ApiResult.NetworkUnavailable -> HomeUiState.Failed
                 }
         }
     }
 
     /**
-     * 읽지 않은 알림 표시는 늘 꺼 둔다.
-     *
-     * `HomeResponse`에 대응하는 값이 없고 알림 목록 API도 없다. 서버가 알림을 주기 시작하면 여기만 바꾼다.
+     * 벨의 점. 알림 목록(1n-3)과 같은 읽음 데이터를 본다 — 마지막 읽지 않은 알림을 읽고 돌아오면 점이 사라진다.
+     * 못 읽으면 끈다. 없는 알림을 있다고 하는 쪽이 더 나쁘다.
      */
-    private fun HomeSnapshot.toContent() = HomeUiState.Content(
+    private suspend fun hasUnreadNotification(): Boolean =
+        (notifications.load() as? ApiResult.Success)?.value?.any { it.unread } ?: false
+
+    private fun HomeSnapshot.toContent(unread: Boolean) = HomeUiState.Content(
         userInitial = userInitial,
-        hasUnreadNotification = false,
+        hasUnreadNotification = unread,
         banners = banners(),
         resume = resume,
         savedCards = savedCards,

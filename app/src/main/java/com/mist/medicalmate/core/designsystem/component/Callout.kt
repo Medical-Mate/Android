@@ -1,5 +1,6 @@
 package com.mist.medicalmate.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +30,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  * 브리핑 카드에서 "환자가 묻고 싶어 하는 것"을 한 번만 보여준다. 화면에 두 번 이상 두면
  * 무엇이 환자의 질문인지 흐려진다.
  *
- * 질문마다 번호와 흰색 pill을 쓴다. 의사가 진료실에서 순서대로 짚어야 하므로 번호가
+ * 질문마다 번호와 흰 pill을 쓴다(마스터 설명은 75%라 적지만 칠은 불투명 `bg/surface`다). 의사가 진료실에서 순서대로 짚어야 하므로 번호가
  * 필요하다.
  *
  * 제목 문구는 파라미터로 받는다. 제품 카피를 디자인 시스템이 들고 있으면 문구를 바꿀 때
@@ -53,6 +54,11 @@ data class MedicalMateCalloutEdit(
     val onQuestionAdd: () -> Unit,
     /** 더할 자리가 남았는지. 상한에 닿으면 `질문 추가` 줄을 그리지 않는다. 상한은 제품이 정한다. */
     val canAdd: Boolean = true,
+    /**
+     * 이 자리부터 끝까지가 이번 편집에서 더한 질문이다. 마스터의 `Show New Question` 줄로 그린다 —
+     * 1e-1-A · A2가 `border/primary` 1 테두리, `bg/subtle` 번호 칩에 `fg/subtle` 번호로 덮어 그린다.
+     */
+    val newFrom: Int = Int.MAX_VALUE,
 )
 
 @Composable
@@ -90,8 +96,11 @@ fun MedicalMateCallout(
                     color = MedicalMateTheme.colors.fgPrimary,
                 )
             }
-            questions.forEachIndexed { index, question ->
-                QuestionPill(number = index + 1, question = question, index = index, edit = edit)
+            // 머리와 질문 묶음 사이는 12, 질문끼리는 8이다(마스터 `Questions`).
+            Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8)) {
+                questions.forEachIndexed { index, question ->
+                    QuestionPill(number = index + 1, question = question, index = index, edit = edit)
+                }
             }
             if (edit != null && edit.canAdd) {
                 MedicalMateAddRow(label = edit.addLabel, onClick = edit.onQuestionAdd)
@@ -100,24 +109,39 @@ fun MedicalMateCallout(
     }
 }
 
+/**
+ * 질문 한 줄. 마스터 `Callout`(`293:657`)의 `Question n` — 반경 12 · `bg/surface` · 여백 위아래 12 ·
+ * 왼쪽 12 · 오른쪽 14, 번호 칩 20과 글 사이 10이다.
+ *
+ * 이번 편집에서 더한 줄(`New Question`)은 `border/primary` 1로 두르고 번호 칩을 `bg/subtle` ·
+ * `fg/subtle`로 가라앉힌다. 아직 다 적지 않은 질문이 이미 있던 질문과 같아 보이지 않게 한다.
+ */
 @Composable
 private fun QuestionPill(number: Int, question: String, index: Int, edit: MedicalMateCalloutEdit?) {
+    val colors = MedicalMateTheme.colors
+    val isNew = edit != null && index >= edit.newFrom
     Surface(
         shape = MedicalMateRadius.sm,
-        // 문서의 컴포넌트 규격이 지정한 흰색 75%다. 뒤의 브랜드 tint가 살짝 배어 나온다.
-        color = MedicalMateTheme.colors.bgSurface.copy(alpha = QUESTION_PILL_ALPHA),
-        contentColor = MedicalMateTheme.colors.fgDefault,
+        color = colors.bgSurface,
+        contentColor = colors.fgDefault,
+        border = if (isNew) BorderStroke(MedicalMateSize.borderWidth1, colors.borderPrimary) else null,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(MedicalMateSpace.s12),
-            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
+            modifier =
+            Modifier.padding(
+                start = MedicalMateSpace.s12,
+                end = MedicalMateSpace.s14,
+                top = MedicalMateSpace.s12,
+                bottom = MedicalMateSpace.s12,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
                 shape = MedicalMateRadius.full,
-                color = MedicalMateTheme.colors.bgPrimary,
-                contentColor = MedicalMateTheme.colors.fgOnPrimary,
+                color = if (isNew) colors.bgSubtle else colors.bgPrimary,
+                contentColor = if (isNew) colors.fgSubtle else colors.fgOnPrimary,
                 modifier = Modifier.size(NumberSize),
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -167,7 +191,8 @@ private fun QuestionField(
             Text(
                 text = placeholder,
                 style = MedicalMateTheme.typography.bodyM,
-                color = MedicalMateTheme.colors.fgSubtle,
+                // 1e-1-A의 안내 글자는 `fg/tertiary`다.
+                color = MedicalMateTheme.colors.fgTertiary,
             )
         }
         BasicTextField(
@@ -180,6 +205,5 @@ private fun QuestionField(
     }
 }
 
-private const val QUESTION_PILL_ALPHA = 0.75f
-
-private val NumberSize = 24.dp
+/** 번호 칩 20. 마스터 `Num`이 크기 스케일에 없는 값이다. */
+private val NumberSize = 20.dp

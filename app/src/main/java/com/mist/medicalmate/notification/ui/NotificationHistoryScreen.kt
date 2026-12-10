@@ -47,6 +47,9 @@ internal sealed interface HistoryContent {
 internal enum class HistoryNotice {
     PERMISSION_OFF,
     REFRESH_FAILED,
+
+    /** 누른 알림의 일정을 지웠거나 취소했다. 동작 없이 알리기만 한다. */
+    GONE,
 }
 
 /** 알림 정본 1n-3 계열의 표시 전용 화면. 이력 조회와 읽음 처리는 호출자가 제공한다. */
@@ -124,7 +127,10 @@ internal fun NotificationHistoryScreen(
     }
 }
 
-/** 권한 꺼짐(Warning · 기기 설정)과 갱신 실패(Danger · 다시 시도) 토스트. 행동이 있어 5초 이상 보인다. */
+/**
+ * 권한 꺼짐(Warning · 기기 설정)과 갱신 실패(Danger · 다시 시도) 토스트. 행동이 있어 5초 이상 보인다.
+ * 열 수 없는 일정(Info)은 행동 없이 알리기만 한다.
+ */
 @Composable
 private fun HistoryToast(
     notice: HistoryNotice,
@@ -132,20 +138,32 @@ private fun HistoryToast(
     onDeviceSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val permission = notice == HistoryNotice.PERMISSION_OFF
-    MedicalMateToast(
-        message = stringResource(
-            if (permission) R.string.notification_permission_off else R.string.notification_refresh_failed,
-        ),
-        modifier = modifier
+    val placed =
+        modifier
             .medicalMateBottomInset()
-            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
-        tone = if (permission) MedicalMateToastTone.WARNING else MedicalMateToastTone.DANGER,
-        actionLabel = stringResource(
-            if (permission) R.string.notification_open_settings else R.string.hospital_pick_retry,
-        ),
-        onActionClick = if (permission) onDeviceSettings else onRetry,
-    )
+            .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16)
+    when (notice) {
+        HistoryNotice.PERMISSION_OFF ->
+            MedicalMateToast(
+                message = stringResource(R.string.notification_permission_off),
+                modifier = placed,
+                tone = MedicalMateToastTone.WARNING,
+                actionLabel = stringResource(R.string.notification_open_settings),
+                onActionClick = onDeviceSettings,
+            )
+
+        HistoryNotice.REFRESH_FAILED ->
+            MedicalMateToast(
+                message = stringResource(R.string.notification_refresh_failed),
+                modifier = placed,
+                tone = MedicalMateToastTone.DANGER,
+                actionLabel = stringResource(R.string.hospital_pick_retry),
+                onActionClick = onRetry,
+            )
+
+        HistoryNotice.GONE ->
+            MedicalMateToast(message = stringResource(R.string.notification_gone), modifier = placed)
+    }
 }
 
 /** 알림 목록. 토스트가 떠 있으면 목록 끝이 토스트 뒤에 가리지 않게 토스트 높이 + 32를 비운다. */
