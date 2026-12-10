@@ -16,10 +16,10 @@ import com.mist.medicalmate.core.network.ApiResult
 import jakarta.inject.Inject
 import jakarta.inject.Qualifier
 import jakarta.inject.Singleton
-import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.IOException
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -48,17 +48,26 @@ internal annotation class NotificationStore
  *
  * 계정을 가르지 않는다. 로그아웃할 때 [clear]로 지운다.
  *
- * **보관 기간은 정하지 않았다.** 지우는 것은 로그아웃뿐이다.
+ * **받은 지 [RETENTION_DAYS]일이 지난 알림은 목록을 읽을 때 지운다**(사용자 결정). 가이드와 알림 PRD에 값이 없다. 일정
+ * 하나에 알림이 둘이라 그대로 두면 목록이 끝없이 길어진다. 그 밖에는 로그아웃할 때 모두 지운다.
  */
 @Singleton
 internal class DeviceVisitNotificationHistory
 @Inject
 constructor(
     @NotificationStore private val store: DataStore<Preferences>,
+    private val clock: Clock,
 ) : VisitNotificationHistory {
     override suspend fun load(): ApiResult<List<VisitNotification>> = io {
+        val since = LocalDateTime.now(clock).minusDays(RETENTION_DAYS)
+        val kept =
+            store.edit { preferences ->
+                val saved = read(preferences)
+                val fresh = saved.filter { it.receivedAfter(since) }
+                if (fresh.size != saved.size) write(preferences, fresh)
+            }
         // 한 칸을 못 읽으면 그 칸만 뺀다. 목록 한 칸 때문에 알림 화면이 막히면 안 된다.
-        read(store.data.first()).mapNotNull { runCatching { it.toModel() }.getOrNull() }
+        read(kept).mapNotNull { runCatching { it.toModel() }.getOrNull() }
     }
 
     override suspend fun record(notification: VisitNotification): ApiResult<Unit> = io {
@@ -104,6 +113,9 @@ constructor(
     }
 
     private companion object {
+        /** 알림을 두는 날 수. */
+        const val RETENTION_DAYS = 90L
+
         val entriesKey = stringPreferencesKey("visit_notifications")
         val json = Json { ignoreUnknownKeys = true }
     }
@@ -122,6 +134,10 @@ internal data class StoredNotification(
     val occurredAt: String,
     val readAt: String? = null,
 ) {
+    /** [since]보다 뒤에 받았는지. 받은 시각을 못 읽으면 남긴다 — 지우는 쪽이 되돌릴 수 없다. */
+    fun receivedAfter(since: LocalDateTime): Boolean =
+        runCatching { LocalDateTime.parse(occurredAt).isAfter(since) }.getOrDefault(true)
+
     fun toModel() = VisitNotification(
         id = id,
         appointmentId = appointmentId,
