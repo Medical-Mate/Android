@@ -117,6 +117,11 @@ internal constructor(private val repository: HealthProfileRepository) : ViewMode
     fun onDraftSubmit() {
         mutableUiState.update { it.committed() }
     }
+
+    /** 직접 추가 칩의 ×. 적던 것을 버리고 "+ 직접 추가"로 돌아간다(사용자 결정). */
+    fun onDraftCancel() {
+        mutableUiState.update { it.copy(adding = null, draft = "") }
+    }
 }
 
 /**

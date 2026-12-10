@@ -224,6 +224,21 @@ class HealthEditViewModelTest {
     }
 
     @Test
+    fun `엑스를 누르면 적던 것을 버리고 돌아간다`() {
+        val viewModel = loaded()
+
+        viewModel.onAddClick(ProfileSetupStep.ALLERGIES)
+        viewModel.onDraftChange("메밀")
+        viewModel.onDraftCancel()
+        // 칩이 사라지며 포커스를 놓아도 넣지 않는다.
+        viewModel.onDraftSubmit()
+
+        val state = viewModel.uiState.value
+        assertNull(state.adding)
+        assertEquals(listOf("페니실린"), state.extrasIn(ProfileSetupStep.ALLERGIES))
+    }
+
+    @Test
     fun `앞뒤 공백은 잘라낸다`() {
         val viewModel = loaded()
 

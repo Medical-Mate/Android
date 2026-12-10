@@ -96,6 +96,7 @@ data class HealthEditCallbacks(
     val onAddClick: (ProfileSetupStep) -> Unit = {},
     val onDraftChange: (String) -> Unit = {},
     val onDraftSubmit: () -> Unit = {},
+    val onDraftCancel: () -> Unit = {},
     val onSaveClick: () -> Unit = {},
 )
 
@@ -158,6 +159,7 @@ private fun EditGroup(step: ProfileSetupStep, state: HealthEditUiState, callback
                 onClick = { callbacks.onAddClick(step) },
                 onDraftChange = callbacks.onDraftChange,
                 onDone = callbacks.onDraftSubmit,
+                onCancel = callbacks.onDraftCancel,
             )
         }
     }

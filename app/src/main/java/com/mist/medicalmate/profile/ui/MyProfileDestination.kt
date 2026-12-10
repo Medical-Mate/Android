@@ -214,6 +214,7 @@ private fun HealthEditRoute(
             onAddClick = viewModel::onAddClick,
             onDraftChange = viewModel::onDraftChange,
             onDraftSubmit = viewModel::onDraftSubmit,
+            onDraftCancel = viewModel::onDraftCancel,
             onSaveClick = save,
         ),
         modifier = modifier,
