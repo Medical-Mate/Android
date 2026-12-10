@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
-import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -39,7 +38,11 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateDivider
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFab
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
+import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitleType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSurface
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTextArea
 import com.mist.medicalmate.core.designsystem.component.MedicalMateVoiceInputMate
 import com.mist.medicalmate.core.designsystem.component.MedicalMateVoiceState
@@ -179,20 +182,14 @@ private fun NoteArea(state: VisitNoteUiState, callbacks: VisitNoteCallbacks) {
     )
 }
 
+// figma: 5309:14944 Page Title · Type=Intro
 @Composable
 private fun Heading() {
-    Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6)) {
-        Text(
-            text = stringResource(R.string.visit_note_heading),
-            style = MedicalMateTheme.typography.headingL,
-            color = MedicalMateTheme.colors.fgDefault,
-        )
-        Text(
-            text = stringResource(R.string.visit_note_description),
-            style = MedicalMateTheme.typography.bodyM,
-            color = MedicalMateTheme.colors.fgSubtle,
-        )
-    }
+    MedicalMatePageTitle(
+        title = stringResource(R.string.visit_note_heading),
+        description = stringResource(R.string.visit_note_description),
+        type = MedicalMatePageTitleType.INTRO,
+    )
 }
 
 /**
@@ -201,7 +198,7 @@ private fun Heading() {
  * 아이콘 상자 · 병원 이름 · 무엇으로 받은 진료인지 · 구분선 · 언제인지 순이다. 1e-1의
  * "진료받을 병원" 블록과 뼈대가 같다. 같은 흐름에서 두 번 나오는 카드라 모양이 같아야 한다.
  *
- * `Hospital Card` 컴포넌트를 쓰지 않는다. 그쪽은 흰 면에 그림자이고 아래가 칩 pill인데,
+ * Figma `Surface`의 `Tone=Subtle` 안에 담는다. `Hospital Card` 컴포넌트를 쓰지 않는다. 그쪽은 흰 면에 그림자이고 아래가 칩 pill인데,
  * 여기는 조용한 면에 평평한 글줄이다. 시안에서도 이 블록은 인스턴스가 아니라 프레임이다.
  *
  * 병원을 고르지 않았으면 그리지 않는다. 진료 후 기록은 병원을 반드시 고르고 들어온다.
@@ -210,55 +207,53 @@ private fun Heading() {
 private fun VisitCard(visit: VisitHeadline) {
     val clinic = visit.clinic ?: return
     val colors = MedicalMateTheme.colors
-    Column(
-        modifier = Modifier.fillMaxWidth()
-            .background(colors.bgSubtle, MedicalMateRadius.control)
-            .padding(MedicalMateSpace.insetCard),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Box(modifier = Modifier.size(VisitLocationSlot), contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(MedicalMateIcons.LocationPin),
-                    contentDescription = null,
-                    tint = colors.fgDefault,
-                    modifier = Modifier.size(MedicalMateSize.iconLg),
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s2)) {
-                Text(text = clinic, style = MedicalMateTheme.typography.bodyLStrong, color = colors.fgDefault)
-                visit.cardTitle?.let { title ->
-                    Text(
-                        text = stringResource(R.string.visit_note_headline_card, title),
-                        style = MedicalMateTheme.typography.bodyS,
-                        color = colors.fgSubtle,
+    // figma: 5226:14158 Surface · Tone=Subtle
+    MedicalMateSurface(tone = MedicalMateSurfaceTone.SUBTLE) {
+        Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Box(modifier = Modifier.size(VisitLocationSlot), contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(MedicalMateIcons.LocationPin),
+                        contentDescription = null,
+                        tint = colors.fgDefault,
+                        modifier = Modifier.size(MedicalMateSize.iconLg),
                     )
                 }
+                Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s2)) {
+                    Text(text = clinic, style = MedicalMateTheme.typography.bodyLStrong, color = colors.fgDefault)
+                    visit.cardTitle?.let { title ->
+                        Text(
+                            text = stringResource(R.string.visit_note_headline_card, title),
+                            style = MedicalMateTheme.typography.bodyS,
+                            color = colors.fgSubtle,
+                        )
+                    }
+                }
             }
-        }
-        MedicalMateDivider()
-        Row(horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4)) {
-            Text(
-                text =
-                stringResource(
-                    if (visit.today) {
-                        R.string.visit_note_headline_label
-                    } else {
-                        R.string.visit_note_headline_label_past
-                    },
-                ),
-                style = MedicalMateTheme.typography.bodySStrong,
-                color = colors.fgPrimary,
-            )
-            Text(
-                text = stringResource(R.string.visit_note_headline_date, visit.visitedOn.format(HeadlineDate)),
-                style = MedicalMateTheme.typography.bodyS,
-                color = colors.fgSubtle,
-            )
+            MedicalMateDivider()
+            Row(horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4)) {
+                Text(
+                    text =
+                    stringResource(
+                        if (visit.today) {
+                            R.string.visit_note_headline_label
+                        } else {
+                            R.string.visit_note_headline_label_past
+                        },
+                    ),
+                    style = MedicalMateTheme.typography.bodySStrong,
+                    color = colors.fgPrimary,
+                )
+                Text(
+                    text = stringResource(R.string.visit_note_headline_date, visit.visitedOn.format(HeadlineDate)),
+                    style = MedicalMateTheme.typography.bodyS,
+                    color = colors.fgSubtle,
+                )
+            }
         }
     }
 }

@@ -150,4 +150,4 @@ private fun TabItem(tab: MedicalMateTab, selected: Boolean, onClick: () -> Unit,
 /** 마스터 실제 높이 79 = 1 + 8 + 46 + 24. */
 private val TabRowHeight = 54.dp
 
-private val HairlineHeight = 1.dp
+private val HairlineHeight = MedicalMateSize.borderWidth1

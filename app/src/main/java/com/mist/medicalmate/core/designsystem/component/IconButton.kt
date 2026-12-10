@@ -71,7 +71,7 @@ fun MedicalMateIconButton(
             shape = MedicalMateRadius.full,
             color = colors.container,
             contentColor = colors.content,
-            border = colors.border?.let { BorderStroke(width = 1.dp, color = it) },
+            border = colors.border?.let { BorderStroke(width = MedicalMateSize.borderWidth1, color = it) },
             modifier = Modifier.size(size.box),
         ) {
             Box(contentAlignment = Alignment.Center) {

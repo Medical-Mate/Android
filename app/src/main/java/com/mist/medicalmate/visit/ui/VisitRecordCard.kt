@@ -1,19 +1,21 @@
 package com.mist.medicalmate.visit.ui
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.mist.medicalmate.R
-import com.mist.medicalmate.core.designsystem.MedicalMateRadius
-import com.mist.medicalmate.core.designsystem.MedicalMateSize
+import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateCard
+import com.mist.medicalmate.core.designsystem.component.MedicalMateBriefCard
+import com.mist.medicalmate.core.designsystem.component.MedicalMateBriefCardMode
+import com.mist.medicalmate.core.designsystem.component.MedicalMateBriefCardType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDivider
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEditingKvRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRow
@@ -23,34 +25,25 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateRowDelete
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTooltip
 
 /**
- * 분류 결과 카드. Figma `587:3134`.
+ * 분류 결과 카드. Figma `Brief Card`(`5313:15350`)의 `Type=Record`.
  *
  * 나눈 항목과 원문 메모를 한 장에 담는다. 파일을 나눈 이유는 화면 쪽의 함수 수다.
  */
 @Composable
 internal fun VisitRecordCard(state: VisitRecordUiState.Content, callbacks: VisitRecordCallbacks) {
-    MedicalMateCard(
-        // 수정 중에는 카드 전체를 브랜드 테두리로 감싼다. 값마다 밑줄이 생기지만 밑줄만으로는
-        // 몇 줄이 열렸는지가 보이지 않는다. 브리핑 카드의 전체 수정(1e-1-E)과 같은 처리다.
-        modifier =
-        if (state.editing) {
-            Modifier.border(
-                width = MedicalMateSize.borderWidth2,
-                color = MedicalMateTheme.colors.borderFocus,
-                shape = MedicalMateRadius.lg,
-            )
-        } else {
-            Modifier
-        },
+    val clinicLine = if (state.record.clinic.isNullOrBlank()) {
+        listOf(stringResource(R.string.brief_card_hospital_unset), state.record.clinicLine)
+            .filter(String::isNotBlank)
+            .joinToString(" · ")
+    } else {
+        state.record.clinicLine
+    }
+    MedicalMateBriefCard(
+        title = stringResource(R.string.visit_record_card_title),
+        meta = clinicLine,
+        type = MedicalMateBriefCardType.RECORD,
+        mode = if (state.editing) MedicalMateBriefCardMode.EDIT else MedicalMateBriefCardMode.VIEW,
     ) {
-        val clinicLine = if (state.record.clinic.isNullOrBlank()) {
-            listOf(stringResource(R.string.brief_card_hospital_unset), state.record.clinicLine)
-                .filter(String::isNotBlank)
-                .joinToString(" · ")
-        } else {
-            state.record.clinicLine
-        }
-        Head(clinicLine = clinicLine)
         MedicalMateDivider()
         // 하나도 못 나눴으면 줄이 없다. 그때는 머리 아래가 바로 원문이라 구분선이 겹치지
         // 않게 줄과 함께 뒤쪽 구분선도 빠진다.
@@ -84,39 +77,24 @@ internal fun VisitRecordCard(state: VisitRecordUiState.Content, callbacks: Visit
     }
 }
 
-/**
- * 카드 머리.
- *
- * 편집 진입은 여기 없다. 카드 안 연필을 Nav 우측 `편집`으로 옮겼다. 문서의 CRUD 규칙이
- * 편집 상태를 Nav 한 자리에서 바꾸기로 정했고, 카드 안에 연필을 남기면 진입이 두 곳이 된다.
- */
-@Composable
-private fun Head(clinicLine: String) {
-    Text(
-        text = stringResource(R.string.visit_record_card_title),
-        style = MedicalMateTheme.typography.headingS,
-        color = MedicalMateTheme.colors.fgDefault,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Text(
-        text = clinicLine,
-        style = MedicalMateTheme.typography.bodyS,
-        color = MedicalMateTheme.colors.fgSubtle,
-    )
-}
-
 /** 원문 메모. 나눈 값 아래에 그대로 남긴다. */
 @Composable
 private fun Memo(memo: String) {
-    Text(
-        text = stringResource(R.string.visit_record_memo),
-        style = MedicalMateTheme.typography.labelS,
-        color = MedicalMateTheme.colors.fgSubtle,
-    )
-    MedicalMateQuoteBlock(
-        label = stringResource(R.string.visit_record_memo_quote),
-        text = memo,
-    )
+    // 시안의 `진료 메모` 묶음. 구분선 아래 14를 띄우고 이름표와 인용 사이가 6이다.
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = MedicalMateSpace.s14),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
+    ) {
+        Text(
+            text = stringResource(R.string.visit_record_memo),
+            style = MedicalMateTheme.typography.labelS,
+            color = MedicalMateTheme.colors.fgSubtle,
+        )
+        MedicalMateQuoteBlock(
+            label = stringResource(R.string.visit_record_memo_quote),
+            text = memo,
+        )
+    }
 }
 
 /** AI가 몇 가지로 나눴는지. 옆의 툴팁이 무엇을 기준으로 나눴는지 알린다. */
@@ -124,13 +102,14 @@ private fun Memo(memo: String) {
 private fun Caption(count: Int) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(R.string.visit_record_caption, count),
             style = MedicalMateTheme.typography.bodyS,
             color = MedicalMateTheme.colors.fgSubtle,
+            modifier = Modifier.weight(1f),
         )
         MedicalMateTooltip(
             text = stringResource(R.string.visit_record_caption_tooltip),

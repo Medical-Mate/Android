@@ -121,7 +121,7 @@ internal val HEALTH_EDIT_SUGGESTIONS =
         VoiceSuggestion(
             R.string.voice_suggest_health_add,
             R.string.voice_suggest_health_add_do,
-            MedicalMateIcons.HeartPulse,
+            MedicalMateIcons.Plus,
         ),
         VoiceSuggestion(
             R.string.voice_suggest_health_save,

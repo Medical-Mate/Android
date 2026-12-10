@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,6 +22,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateOptionRow
+import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -101,21 +101,11 @@ private fun ColumnScope.ConfirmContent(clinic: String, address: String?, schedul
             ),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20),
     ) {
-        Column(
-            modifier = Modifier.padding(top = MedicalMateSpace.s8),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-        ) {
-            Text(
-                text = stringResource(R.string.clinic_confirm_question),
-                style = MedicalMateTheme.typography.headingL,
-                color = MedicalMateTheme.colors.fgDefault,
-            )
-            Text(
-                text = stringResource(R.string.clinic_confirm_description, scheduledOn.format(ScheduledOn)),
-                style = MedicalMateTheme.typography.bodyM,
-                color = MedicalMateTheme.colors.fgSubtle,
-            )
-        }
+        // figma: 5309:14944 Page Title · Type=Question
+        MedicalMatePageTitle(
+            title = stringResource(R.string.clinic_confirm_question),
+            description = stringResource(R.string.clinic_confirm_description, scheduledOn.format(ScheduledOn)),
+        )
         MedicalMateOptionRow(
             title = clinic,
             meta = address,

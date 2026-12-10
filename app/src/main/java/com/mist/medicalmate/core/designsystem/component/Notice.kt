@@ -162,5 +162,5 @@ private fun pastel(container: Color, tone: Color, @DrawableRes icon: Int) = Noti
 /** 아이콘 뒤의 흰 원. 마스터의 `Icon Badge`가 32다. */
 private val IconBadgeSize = 32.dp
 
-/** 제목과 본문 사이. 마스터가 3이라 간격 토큰(2 · 4) 사이에 있다. */
-private val TextGap = 3.dp
+/** 제목과 본문 사이. 마스터(`292:668`)의 `Copy` 간격 2다. */
+private val TextGap = MedicalMateSpace.s2

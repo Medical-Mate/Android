@@ -28,7 +28,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -233,4 +232,4 @@ private fun UnderlinedField(
 }
 
 /** `KV Row`의 편집 밑줄과 같은 1이다. */
-private val UnderlineWidth = 1.dp
+private val UnderlineWidth = MedicalMateSize.borderWidth1

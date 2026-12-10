@@ -36,11 +36,15 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  */
 
 /**
- * 설정 행을 담는 카드. 10-15 시안의 `Card`(반경 20 · `Elevation/Card` · 좌우 18 · 위아래 6)다. 건강 정보 카드만
- * 위아래가 4라 [verticalPadding]으로 받는다.
+ * Figma `Setting Group`(`5226:14138`). 설정 화면의 행 묶음 카드다. 반경 20 · 위아래 6 · 좌우 16 · `bg/surface` +
+ * `Elevation/Card`이고 행 사이는 0이다.
+ *
+ * 1s-1의 프로필 · 건강 정보 카드는 이 마스터가 아니라 같은 면에 여백만 다른 프레임이다(프로필 16 · 건강 정보 위아래
+ * 4). 그 둘을 위해 [verticalPadding]을 받는다.
  */
+// figma: 5226:14138 Setting Group
 @Composable
-fun MedicalMateSettingCard(
+fun MedicalMateSettingGroup(
     modifier: Modifier = Modifier,
     verticalPadding: Dp = MedicalMateSpace.s6,
     content: @Composable ColumnScope.() -> Unit,

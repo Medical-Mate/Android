@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
-import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -34,6 +33,8 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateTyp
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
+import com.mist.medicalmate.core.designsystem.component.MedicalMateWhenRow
+import com.mist.medicalmate.core.designsystem.component.MedicalMateWhenRowState
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -148,6 +149,7 @@ private fun Head(detail: RecordDetail) {
 @Composable
 private fun Timeline(steps: List<RecordStep>, expandedSteps: Set<Int>, onExpandToggle: (Int) -> Unit) {
     val railColor = MedicalMateTheme.colors.borderSubtle
+    val whenStates = whenRowStates(steps)
     Column(modifier = Modifier.fillMaxWidth()) {
         steps.forEachIndexed { index, step ->
             val trailing = index != steps.lastIndex
@@ -159,7 +161,7 @@ private fun Timeline(steps: List<RecordStep>, expandedSteps: Set<Int>, onExpandT
                     .padding(bottom = if (trailing) MedicalMateSpace.s16 else 0.dp),
                 verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
             ) {
-                WhenRow(step)
+                MedicalMateWhenRow(label = step.at, state = whenStates[index])
                 Box(modifier = Modifier.padding(start = IndentStart)) {
                     when (step) {
                         is RecordStep.Block ->
@@ -187,33 +189,23 @@ private fun DrawScope.drawRail(color: Color) {
 }
 
 /**
- * 점과 때.
+ * 단계마다의 시점 줄 상태. Figma `When Row`다.
  *
- * 지난 단계와 오지 않은 단계를 점 색으로 구분한다. Figma는 앞의 셋에 `bg/primary`를,
- * 재방문 예정에 `border/strong`을 썼다.
+ * 예정은 `Upcoming`이다. 진료 후 기록이 둘 이상 쌓이면(1j-3-R) 가장 최근 기록이 `Current`, 이전 방문이 `Past`다.
+ * 진료 후 기록은 [RecordStep.Block] 가운데 [RecordStep.Block.card]가 없는 단계이고 목록은 최신이 위라 처음 나온
+ * 것이 가장 최근이다. 기록이 하나뿐이거나 브리핑 카드 단계면 `Default`다(1j-3 · 1j-3-X).
  */
-@Composable
-private fun WhenRow(step: RecordStep) {
-    val dotColor =
-        when (step) {
-            is RecordStep.Block -> MedicalMateTheme.colors.bgPrimary
-            is RecordStep.Pending -> MedicalMateTheme.colors.borderStrong
+internal fun whenRowStates(steps: List<RecordStep>): List<MedicalMateWhenRowState> {
+    val visits = steps.filter { it is RecordStep.Block && it.card == null }
+    val stacked = visits.size > 1
+    val latest = visits.firstOrNull()
+    return steps.map { step ->
+        when {
+            step is RecordStep.Pending -> MedicalMateWhenRowState.UPCOMING
+            !stacked || visits.none { it === step } -> MedicalMateWhenRowState.DEFAULT
+            step === latest -> MedicalMateWhenRowState.CURRENT
+            else -> MedicalMateWhenRowState.PAST
         }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(DotSize)
-                .background(dotColor, MedicalMateRadius.full),
-        )
-        Text(
-            text = step.at,
-            style = MedicalMateTheme.typography.labelM,
-            color = MedicalMateTheme.colors.fgSubtle,
-        )
     }
 }
 
@@ -236,19 +228,16 @@ private fun FailedContent(onRetryClick: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
-/** 점 지름. */
-private val DotSize = 10.dp
-
 /** 세로선이 점 가운데를 지나도록 둔 값. 점 지름 10의 절반에서 선 두께의 절반을 뺀다. */
 private val RailOffset = 4.dp
 
-private val RailWidth = 2.dp
+private val RailWidth = MedicalMateSize.borderWidth2
 
 /** 점 가운데. When Row 높이 18 안에서 점이 4부터 시작해 지름이 10이다. */
 private val RailTop = 9.dp
 
 /** 점과 세로선 오른쪽에서 블록이 시작하는 자리. */
-private val IndentStart = 20.dp
+private val IndentStart = MedicalMateSpace.s20
 
 /** 1j-3-X. 브리핑 카드를 펼친 상태다. */
 @MedicalMateScreenPreviews

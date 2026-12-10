@@ -39,6 +39,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateTyp
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateOptionRow
+import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSearchField
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
@@ -191,25 +192,15 @@ private fun SearchHeader(state: HospitalPickUiState, onQueryChange: (String) -> 
         modifier = Modifier.fillMaxWidth().padding(horizontal = MedicalMateSize.gutter),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20),
     ) {
-        Column(
-            modifier = Modifier.padding(top = MedicalMateSpace.s8),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-        ) {
-            Text(
-                text = stringResource(
-                    if (before) R.string.hospital_pick_question_before else R.string.hospital_pick_question,
-                ),
-                style = MedicalMateTheme.typography.headingL,
-                color = MedicalMateTheme.colors.fgDefault,
-            )
-            Text(
-                text = stringResource(
-                    if (before) R.string.hospital_pick_description_before else R.string.hospital_pick_description,
-                ),
-                style = MedicalMateTheme.typography.bodyM,
-                color = MedicalMateTheme.colors.fgSubtle,
-            )
-        }
+        // figma: 5309:14944 Page Title · Type=Question
+        MedicalMatePageTitle(
+            title = stringResource(
+                if (before) R.string.hospital_pick_question_before else R.string.hospital_pick_question,
+            ),
+            description = stringResource(
+                if (before) R.string.hospital_pick_description_before else R.string.hospital_pick_description,
+            ),
+        )
         MedicalMateSearchField(
             value = state.query,
             onValueChange = onQueryChange,

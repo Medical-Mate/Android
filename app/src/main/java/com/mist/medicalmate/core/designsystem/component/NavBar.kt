@@ -250,7 +250,7 @@ private fun Modifier.bottomBorder(color: Color): Modifier = this.drawBehind {
     drawLine(color = color, start = Offset(0f, y), end = Offset(size.width, y), strokeWidth = stroke)
 }
 
-private val BottomBorderWidth = 1.dp
+private val BottomBorderWidth = MedicalMateSize.borderWidth1
 
 /** 제목 좌우로 비워 두는 폭. 바깥 8 + 슬롯 48 + 간격 4다. */
 private val TitleInset = 60.dp

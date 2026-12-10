@@ -35,11 +35,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
-import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
@@ -47,8 +45,10 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomSheet
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCalendarDayState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCalendarGrid
-import com.mist.medicalmate.core.designsystem.component.MedicalMateIconButton
-import com.mist.medicalmate.core.designsystem.component.MedicalMateIconButtonSize
+import com.mist.medicalmate.core.designsystem.component.MedicalMateMonthHead
+import com.mist.medicalmate.core.designsystem.component.MedicalMateMonthHeadSize
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSheetTitle
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSheetTitleSize
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
@@ -103,7 +103,6 @@ private fun DateSheet(initial: LocalDate?, onConfirm: (LocalDate) -> Unit, onDis
 
     MedicalMateBottomSheet(
         onDismissRequest = onDismissRequest,
-        grabberGap = MedicalMateSpace.s14,
         grabberColor = MedicalMateTheme.colors.borderSubtle,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -137,30 +136,15 @@ private fun DateSheet(initial: LocalDate?, onConfirm: (LocalDate) -> Unit, onDis
     }
 }
 
-/** 월 이동. 시안의 32 줄에 `Body/L Strong` 달과 좌우 화살표다. */
+/** 월 이동. Figma `Month Head`의 `Size=S`다(1r-4-D). 누르는 영역이 48이다. */
 @Composable
 private fun MonthHead(month: YearMonth, onPreviousClick: () -> Unit, onNextClick: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        MedicalMateIconButton(
-            onClick = onPreviousClick,
-            icon = MedicalMateIcons.ChevronLeft,
-            contentDescription = stringResource(R.string.calendar_previous_month),
-            size = MedicalMateIconButtonSize.S,
-        )
-        Text(
-            text = stringResource(R.string.calendar_month, month.year, month.monthValue),
-            style = MedicalMateTheme.typography.bodyLStrong,
-            color = MedicalMateTheme.colors.fgDefault,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
-        )
-        MedicalMateIconButton(
-            onClick = onNextClick,
-            icon = MedicalMateIcons.ChevronRight,
-            contentDescription = stringResource(R.string.calendar_next_month),
-            size = MedicalMateIconButtonSize.S,
-        )
-    }
+    MedicalMateMonthHead(
+        month = stringResource(R.string.calendar_month, month.year, month.monthValue),
+        onPreviousClick = onPreviousClick,
+        onNextClick = onNextClick,
+        size = MedicalMateMonthHeadSize.S,
+    )
 }
 
 /**
@@ -328,16 +312,10 @@ private fun ReportSettledItem(listState: LazyListState, onSettle: (Int) -> Unit)
     }
 }
 
-/** 시트 제목. 두 시트가 같은 자리에 같은 크기로 둔다. 시안 1r-4-D · 1r-4-T 둘 다 `Heading/S`다(#340). */
+/** 시트 제목. Figma `Sheet Title`의 `Size=S`다(1r-4-D · 1r-4-T). */
 @Composable
 private fun ColumnScope.SheetTitle(text: String) {
-    Text(
-        text = text,
-        style = MedicalMateTheme.typography.headingS,
-        color = MedicalMateTheme.colors.fgDefault,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    MedicalMateSheetTitle(title = text, size = MedicalMateSheetTitleSize.S)
 }
 
 /** 시안의 휠 156과 항목 52. 세 칸이 보인다. */

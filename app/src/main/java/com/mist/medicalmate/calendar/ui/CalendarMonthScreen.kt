@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,9 +27,9 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCalendarDayState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCalendarGrid
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFab
-import com.mist.medicalmate.core.designsystem.component.MedicalMateIconButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateListRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateListRowType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateMonthHead
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
@@ -234,33 +233,14 @@ private fun MonthContent(
     }
 }
 
-/** 월 이동. 가운데에 연·월을 두고 좌우에 화살표다. 사이가 8이다. */
+/** 월 이동. Figma `Month Head`의 `Size=L`이다(1r-1). */
 @Composable
 private fun MonthHeader(month: YearMonth, onPreviousMonthClick: () -> Unit, onNextMonthClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MedicalMateIconButton(
-            onClick = onPreviousMonthClick,
-            icon = MedicalMateIcons.ChevronLeft,
-            contentDescription = stringResource(R.string.calendar_previous_month),
-        )
-        Text(
-            text = stringResource(R.string.calendar_month, month.year, month.monthValue),
-            // 1r-1의 Month Head 제목이 `Heading/M` 20이다(#326).
-            style = MedicalMateTheme.typography.headingM,
-            color = MedicalMateTheme.colors.fgDefault,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.weight(1f),
-        )
-        MedicalMateIconButton(
-            onClick = onNextMonthClick,
-            icon = MedicalMateIcons.ChevronRight,
-            contentDescription = stringResource(R.string.calendar_next_month),
-        )
-    }
+    MedicalMateMonthHead(
+        month = stringResource(R.string.calendar_month, month.year, month.monthValue),
+        onPreviousClick = onPreviousMonthClick,
+        onNextClick = onNextMonthClick,
+    )
 }
 
 /**

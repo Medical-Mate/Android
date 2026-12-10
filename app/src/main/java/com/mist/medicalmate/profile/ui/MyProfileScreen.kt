@@ -28,7 +28,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNoticeTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingCard
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingGroup
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingNavigationRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingToggleRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
@@ -156,7 +156,7 @@ data class MyProfileCallbacks(
 private fun ReminderSection(state: MyProfileUiState, callbacks: MyProfileCallbacks) {
     val untimed = reminderTimeWords(state.untimedReminderTime)
     MedicalMateSectionHeader(title = stringResource(R.string.my_profile_reminders))
-    MedicalMateSettingCard {
+    MedicalMateSettingGroup {
         MedicalMateSettingToggleRow(
             title = stringResource(AppSetting.VISIT_REMINDER.labelRes),
             description = stringResource(R.string.my_profile_visit_reminder_description, untimed),
@@ -201,7 +201,7 @@ private fun MateSection(
     if (settings.isEmpty()) return
     MedicalMateSectionHeader(title = stringResource(R.string.my_profile_mate))
     Column {
-        MedicalMateSettingCard {
+        MedicalMateSettingGroup {
             settings.forEach { setting ->
                 MedicalMateSettingToggleRow(
                     title = stringResource(setting.labelRes),
@@ -227,7 +227,7 @@ private fun MateSection(
 @Composable
 private fun AppInfoSection(appVersion: String) {
     MedicalMateSectionHeader(title = stringResource(R.string.my_profile_app_info))
-    MedicalMateSettingCard {
+    MedicalMateSettingGroup {
         MedicalMateSettingNavigationRow(title = stringResource(R.string.my_profile_terms), onClick = {})
         MedicalMateSettingNavigationRow(title = stringResource(R.string.my_profile_privacy), onClick = {})
         MedicalMateSettingNavigationRow(
@@ -251,7 +251,7 @@ private fun AppInfoSection(appVersion: String) {
 @Composable
 private fun ProfileCard(profile: MyProfile) {
     // 시안 `Profile`. 사방 16 · 아바타와 글 사이 14 · 글 줄 사이 2다(D02 · D36).
-    MedicalMateSettingCard(verticalPadding = MedicalMateSpace.insetCard) {
+    MedicalMateSettingGroup(verticalPadding = MedicalMateSpace.insetCard) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
@@ -301,7 +301,7 @@ private fun metaLine(profile: MyProfile): String? = listOfNotNull(
 /** 알러지만 브랜드색으로 세운다. 진료 때 먼저 전해야 하는 값이다. 카드는 위아래 4다(시안 `Health Card`). */
 @Composable
 private fun HealthCard(health: HealthSummary) {
-    MedicalMateSettingCard(verticalPadding = MedicalMateSpace.s4) {
+    MedicalMateSettingGroup(verticalPadding = MedicalMateSpace.s4) {
         MedicalMateKvRow(
             key = stringResource(R.string.my_profile_health_medications),
             value = summaryText(health.medications),

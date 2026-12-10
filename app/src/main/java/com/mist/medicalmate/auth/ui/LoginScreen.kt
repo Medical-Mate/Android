@@ -14,13 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateLogo
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.component.MedicalMateLogoLockupSize
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSocialLoginButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSocialProvider
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
@@ -78,7 +78,7 @@ private fun Hero() {
             painter = painterResource(MedicalMateLogo.Lockup),
             // 워드마크가 앱 이름이라 그대로 읽힌다. 아래 제목은 다른 문장이다.
             contentDescription = stringResource(R.string.app_name),
-            modifier = Modifier.height(LockupHeight),
+            modifier = Modifier.height(MedicalMateLogoLockupSize.M.symbol),
         )
         Text(
             text = stringResource(R.string.login_title),
@@ -137,9 +137,6 @@ private fun LoginFailure.messageRes(): Int = when (this) {
     LoginFailure.NETWORK -> R.string.login_failed_network
     LoginFailure.SERVER -> R.string.login_failed_server
 }
-
-/** Figma Logo Lockup 139x36. 폭은 그림 비율이 정한다. */
-private val LockupHeight = 36.dp
 
 @Composable
 private fun LoginScreenPreview(state: LoginUiState, restoreFailed: Boolean = false) {

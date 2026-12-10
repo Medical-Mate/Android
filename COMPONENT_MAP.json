@@ -1,194 +1,20 @@
 [
   {
-    "nodeId": "311:839",
-    "componentName": "MedicalMateAvatar",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Avatar.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "311:834",
-    "componentName": "MedicalMateBadge",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Badge.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "294:652",
-    "componentName": "MedicalMateBottomCtaBar",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/BottomCtaBar.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "294:681",
-    "componentName": "MedicalMateBottomSheet",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/BottomSheet.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "313:999",
-    "componentName": "MedicalMateBubble",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Bubble.kt",
-    "label": "Compose"
-  },
-  {
     "nodeId": "291:670",
     "componentName": "MedicalMateButton",
     "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Button.kt",
     "label": "Compose"
   },
   {
-    "nodeId": "293:657",
-    "componentName": "MedicalMateCallout",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Callout.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "293:656",
-    "componentName": "MedicalMateCard",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Card.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "311:851",
-    "componentName": "MedicalMateCheckbox",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Selection.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "311:823",
-    "componentName": "MedicalMateChip",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Chip.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "335:1188",
-    "componentName": "MedicalMateDateCell",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/DateCell.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "312:845",
-    "componentName": "MedicalMateDialog",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Dialog.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "333:1088",
-    "componentName": "MedicalMateDivider",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "333:1155",
-    "componentName": "MedicalMateDoctorCard",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/DoctorCard.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "335:1166",
-    "componentName": "MedicalMateEmptyState",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/EmptyState.kt",
+    "nodeId": "3313:4925",
+    "componentName": "MedicalMateLinkOnImage",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/LinkOnImage.kt",
     "label": "Compose"
   },
   {
     "nodeId": "298:715",
     "componentName": "MedicalMateIconButton",
     "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/IconButton.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "333:1100",
-    "componentName": "MedicalMateKvRow",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "335:1114",
-    "componentName": "MedicalMateListRow",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "335:1175",
-    "componentName": "MedicalMateLoadingSpinner",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Loading.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "351:1303",
-    "componentName": "MedicalMateLogo.Lockup",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/MedicalMateLogo.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "351:1281",
-    "componentName": "MedicalMateLogo.Symbol",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/MedicalMateLogo.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "298:739",
-    "componentName": "MedicalMateNavBar",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/NavBar.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "292:668",
-    "componentName": "MedicalMateNotice",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Notice.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "335:1189",
-    "componentName": "MedicalMateOverlayScrim",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/OverlayScrim.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "334:1139",
-    "componentName": "MedicalMateProgressIndicator",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/ProgressIndicator.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "311:858",
-    "componentName": "MedicalMateRadio",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Selection.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "334:1156",
-    "componentName": "MedicalMateSectionHeader",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "334:1150",
-    "componentName": "MedicalMateSegmentedControl",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SegmentedControl.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "333:1126",
-    "componentName": "MedicalMateSeverityReadout",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityReadout.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "331:1188",
-    "componentName": "MedicalMateSeverityScale",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityInputs.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "295:898",
-    "componentName": "MedicalMateSeveritySelect",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityInputs.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "339:1293",
-    "componentName": "MedicalMateSeveritySlider",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityInputs.kt",
     "label": "Compose"
   },
   {
@@ -204,21 +30,15 @@
     "label": "Compose"
   },
   {
-    "nodeId": "313:1022",
-    "componentName": "MedicalMateSourceQuote",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SourceQuote.kt",
+    "nodeId": "311:823",
+    "componentName": "MedicalMateChip",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Chip.kt",
     "label": "Compose"
   },
   {
-    "nodeId": "319:1026",
-    "componentName": "MedicalMateTabBar",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/TabBar.kt",
-    "label": "Compose"
-  },
-  {
-    "nodeId": "334:1102",
-    "componentName": "MedicalMateTextArea",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/TextFields.kt",
+    "nodeId": "339:1293",
+    "componentName": "MedicalMateSeveritySlider",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityInputs.kt",
     "label": "Compose"
   },
   {
@@ -228,9 +48,27 @@
     "label": "Compose"
   },
   {
-    "nodeId": "312:844",
-    "componentName": "MedicalMateToast",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Toast.kt",
+    "nodeId": "334:1102",
+    "componentName": "MedicalMateTextArea",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/TextFields.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "311:851",
+    "componentName": "MedicalMateCheckbox",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Selection.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "590:1307",
+    "componentName": "MedicalMateSearchField",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SearchField.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5252:14459",
+    "componentName": "MedicalMateTimeWheel",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/TimeWheel.kt",
     "label": "Compose"
   },
   {
@@ -240,9 +78,291 @@
     "label": "Compose"
   },
   {
+    "nodeId": "334:1155",
+    "componentName": "MedicalMateSwitch",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Selection.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5124:14105",
+    "componentName": "MedicalMateOptionRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/OptionRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5226:14206",
+    "componentName": "MedicalMateSelectField",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SelectField.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5253:14475",
+    "componentName": "MedicalMateTodoRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/TodoRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5253:14477",
+    "componentName": "MedicalMateFieldLabel",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/FieldLabel.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "293:656",
+    "componentName": "MedicalMateCard",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Card.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3644:7446",
+    "componentName": "MedicalMateQuestionRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/QuestionRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "335:1114",
+    "componentName": "MedicalMateListRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "333:1126",
+    "componentName": "MedicalMateSeverityReadout",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityReadout.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3610:10245",
+    "componentName": "MedicalMateExportPreview",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/ExportPreview.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "333:1100",
+    "componentName": "MedicalMateKvRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "333:1100",
+    "componentName": "MedicalMateEditingKvRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3645:2327",
+    "componentName": "MedicalMateSettingToggleRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SettingRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3645:2327",
+    "componentName": "MedicalMateSettingNavigationRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SettingRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3645:2327",
+    "componentName": "MedicalMateSettingValueRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SettingRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "313:999",
+    "componentName": "MedicalMateBubble",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Bubble.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "293:657",
+    "componentName": "MedicalMateCallout",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Callout.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "4688:11905",
+    "componentName": "MedicalMateSectionHeader",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "311:839",
+    "componentName": "MedicalMateAvatar",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Avatar.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "311:834",
+    "componentName": "MedicalMateBadge",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Badge.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3313:4946",
+    "componentName": "MedicalMateActionCard",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/HomeCards.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3313:4957",
+    "componentName": "MedicalMateResumeCard",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/HomeCards.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3313:4967",
+    "componentName": "MedicalMateScheduleCard",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/HomeCards.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3644:7400",
+    "componentName": "MedicalMateNumberBadge",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/NumberBadge.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3644:7457",
+    "componentName": "MedicalMateStepRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/ShareGuide.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3645:2369",
+    "componentName": "MedicalMateHintRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/ShareGuide.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "333:1088",
+    "componentName": "MedicalMateDivider",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5226:14135",
+    "componentName": "MedicalMateDateChip",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/DateChip.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5226:14138",
+    "componentName": "MedicalMateSettingGroup",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SettingRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5226:14158",
+    "componentName": "MedicalMateSurface",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Surface.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5306:14795",
+    "componentName": "MedicalMateHospitalCard",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/HospitalCard.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5308:15025",
+    "componentName": "MedicalMateWhenRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/WhenRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5309:14944",
+    "componentName": "MedicalMatePageTitle",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/PageTitle.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5313:15350",
+    "componentName": "MedicalMateBriefCard",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/BriefCard.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3778:1867",
+    "componentName": "MedicalMateCalendarDay",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Calendar.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3778:1868",
+    "componentName": "MedicalMateCalendarGrid",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Calendar.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5253:14449",
+    "componentName": "MedicalMateMonthHead",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/MonthHead.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3539:5647",
+    "componentName": "MedicalMateVoiceInputMate",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/VoiceInputMate.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3539:5606",
+    "componentName": "MateWaveform",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/MateWaveform.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3317:5085",
+    "componentName": "MedicalMateHomeBannerPage",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/HomeBanner.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3317:5085",
+    "componentName": "MedicalMateHomeBannerHeader",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/HomeBanner.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "3645:2450",
+    "componentName": "MedicalMateShareSheetIllustration",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/ShareGuide.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "335:1166",
+    "componentName": "MedicalMateEmptyState",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/EmptyState.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "292:668",
+    "componentName": "MedicalMateNotice",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Notice.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "334:1139",
+    "componentName": "MedicalMateProgressIndicator",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/ProgressIndicator.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "542:1295",
+    "componentName": "MedicalMateTooltip",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Tooltip.kt",
+    "label": "Compose"
+  },
+  {
     "nodeId": "542:1295",
     "componentName": "MedicalMateTooltipTrigger",
     "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/TooltipTrigger.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "1155:854",
+    "componentName": "MedicalMateOnboardingProgress",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/OnboardingProgress.kt",
     "label": "Compose"
   },
   {
@@ -252,9 +372,93 @@
     "label": "Compose"
   },
   {
-    "nodeId": "313:993",
-    "componentName": "MedicalMateVoiceInput",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/VoiceInput.kt",
+    "nodeId": "4757:18016",
+    "componentName": "MedicalMateProgressRing",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/ProgressRing.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "4810:3662",
+    "componentName": "MedicalMateToast",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Toast.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "298:739",
+    "componentName": "MedicalMateNavBar",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/NavBar.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "319:1026",
+    "componentName": "MedicalMateTabBar",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/TabBar.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "4781:18569",
+    "componentName": "MedicalMateTabs",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Tabs.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5253:14502",
+    "componentName": "MedicalMateFooter",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Footer.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5306:14809",
+    "componentName": "MedicalMateOnboardingTopBar",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/OnboardingTopBar.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "335:1189",
+    "componentName": "MedicalMateOverlayScrim",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/OverlayScrim.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "4691:2050",
+    "componentName": "MedicalMateBottomSheet",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/BottomSheet.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "312:845",
+    "componentName": "MedicalMateDialog",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Dialog.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5253:14486",
+    "componentName": "MedicalMateSheetTitle",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/SheetTitle.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "5310:15034",
+    "componentName": "MedicalMateHomeSheet",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/HomeSheet.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "351:1303",
+    "componentName": "MedicalMateLogoLockup",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/LogoLockup.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "4768:3683",
+    "componentName": "MedicalMateNotificationRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/NotificationRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "4768:3759",
+    "componentName": "MedicalMateNotificationDot",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/NotificationDot.kt",
     "label": "Compose"
   }
 ]

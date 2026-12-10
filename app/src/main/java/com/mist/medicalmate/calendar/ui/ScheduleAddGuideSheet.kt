@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +18,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateBottomSheet
 import com.mist.medicalmate.core.designsystem.component.MedicalMateShareSheetIllustration
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSheetTitle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateStepRow
 
 /**
@@ -35,22 +35,13 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateStepRow
 internal fun ScheduleAddGuideSheet(onDismissRequest: () -> Unit) {
     MedicalMateBottomSheet(
         onDismissRequest = onDismissRequest,
-        grabberGap = MedicalMateSpace.s14,
         grabberColor = MedicalMateTheme.colors.borderSubtle,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4)) {
-                Text(
-                    text = stringResource(R.string.schedule_add_guide_title),
-                    style = MedicalMateTheme.typography.headingM,
-                    color = MedicalMateTheme.colors.fgDefault,
-                )
-                Text(
-                    text = stringResource(R.string.schedule_add_guide_body),
-                    style = MedicalMateTheme.typography.bodyM,
-                    color = MedicalMateTheme.colors.fgSubtle,
-                )
-            }
+            MedicalMateSheetTitle(
+                title = stringResource(R.string.schedule_add_guide_title),
+                description = stringResource(R.string.schedule_add_guide_body),
+            )
             MedicalMateShareSheetIllustration(modifier = Modifier.padding(vertical = MedicalMateSpace.s16))
             Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
                 GuideSteps.forEachIndexed { index, step ->

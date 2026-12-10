@@ -11,9 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
+import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 
@@ -110,5 +110,5 @@ private fun OriginalQuote(quoteLabel: String, quote: String) {
     }
 }
 
-/** 문서의 Edited 경계. Chip 선택 경계와 같은 두께를 쓴다. */
-private val EditedBorderWidth = 1.5.dp
+/** 문서의 Edited 경계. 선택 · 포커스 · 오류 선은 2다(D13). */
+private val EditedBorderWidth = MedicalMateSize.borderWidth2

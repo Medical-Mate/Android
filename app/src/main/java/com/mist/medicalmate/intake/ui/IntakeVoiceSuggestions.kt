@@ -56,12 +56,12 @@ internal val SEVERITY_SUGGESTIONS =
         VoiceSuggestion(
             R.string.voice_suggest_severity_word,
             R.string.voice_suggest_severity_word_do,
-            MedicalMateIcons.HeartPulse,
+            MedicalMateIcons.CheckCircle,
         ),
         VoiceSuggestion(
             R.string.voice_suggest_severity_score,
             R.string.voice_suggest_severity_score_do,
-            MedicalMateIcons.HeartPulse,
+            MedicalMateIcons.CheckCircle,
         ),
         VoiceSuggestion(
             R.string.voice_suggest_severity_next,

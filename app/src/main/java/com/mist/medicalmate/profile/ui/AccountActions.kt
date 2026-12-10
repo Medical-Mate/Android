@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingCard
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingGroup
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingNavigationRow
 
 /**
@@ -25,7 +25,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingNaviga
 internal fun AccountActions(accountActions: AccountActionCallbacks, modifier: Modifier = Modifier) {
     var confirmingWithdraw by remember { mutableStateOf(false) }
 
-    MedicalMateSettingCard(modifier = modifier) {
+    MedicalMateSettingGroup(modifier = modifier) {
         MedicalMateSettingNavigationRow(
             title = stringResource(R.string.account_logout),
             onClick = accountActions.onLogoutClick,

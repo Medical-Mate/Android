@@ -83,5 +83,5 @@ fun MedicalMateBadge(
     }
 }
 
-/** 문서의 높이. 큰 글꼴에서는 글자에 맞춰 늘어난다. */
-private val BadgeHeight = 26.dp
+/** 마스터(`311:834`)의 높이 24(위아래 4 + `Label/S` 16). 큰 글꼴에서는 글자에 맞춰 늘어난다. */
+private val BadgeHeight = 24.dp
