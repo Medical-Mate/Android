@@ -149,6 +149,7 @@ private fun Head(detail: RecordDetail) {
 @Composable
 private fun Timeline(steps: List<RecordStep>, expandedSteps: Set<Int>, onExpandToggle: (Int) -> Unit) {
     val railColor = MedicalMateTheme.colors.borderSubtle
+    val whenStates = whenRowStates(steps)
     Column(modifier = Modifier.fillMaxWidth()) {
         steps.forEachIndexed { index, step ->
             val trailing = index != steps.lastIndex
@@ -160,7 +161,7 @@ private fun Timeline(steps: List<RecordStep>, expandedSteps: Set<Int>, onExpandT
                     .padding(bottom = if (trailing) MedicalMateSpace.s16 else 0.dp),
                 verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
             ) {
-                WhenRow(step)
+                MedicalMateWhenRow(label = step.at, state = whenStates[index])
                 Box(modifier = Modifier.padding(start = IndentStart)) {
                     when (step) {
                         is RecordStep.Block ->
@@ -188,17 +189,24 @@ private fun DrawScope.drawRail(color: Color) {
 }
 
 /**
- * 점과 때. Figma `When Row`다. 지난 단계는 `Default`, 재방문 예정은 `Upcoming`이다.
+ * 단계마다의 시점 줄 상태. Figma `When Row`다.
  *
- * 1j-3-R은 재방문이 쌓였을 때 지금 기록을 `Current`, 이전 방문을 `Past`로 칠하는데 단계 데이터에 어느 기록이 지금
- * 것인지가 없어 아직 `Default`로 둔다.
+ * 예정은 `Upcoming`이다. 진료 후 기록이 둘 이상 쌓이면(1j-3-R) 가장 최근 기록이 `Current`, 이전 방문이 `Past`다.
+ * 진료 후 기록은 [RecordStep.Block] 가운데 [RecordStep.Block.card]가 없는 단계이고 목록은 최신이 위라 처음 나온
+ * 것이 가장 최근이다. 기록이 하나뿐이거나 브리핑 카드 단계면 `Default`다(1j-3 · 1j-3-X).
  */
-@Composable
-private fun WhenRow(step: RecordStep) {
-    MedicalMateWhenRow(
-        label = step.at,
-        state = if (step is RecordStep.Pending) MedicalMateWhenRowState.UPCOMING else MedicalMateWhenRowState.DEFAULT,
-    )
+internal fun whenRowStates(steps: List<RecordStep>): List<MedicalMateWhenRowState> {
+    val visits = steps.filter { it is RecordStep.Block && it.card == null }
+    val stacked = visits.size > 1
+    val latest = visits.firstOrNull()
+    return steps.map { step ->
+        when {
+            step is RecordStep.Pending -> MedicalMateWhenRowState.UPCOMING
+            !stacked || visits.none { it === step } -> MedicalMateWhenRowState.DEFAULT
+            step === latest -> MedicalMateWhenRowState.CURRENT
+            else -> MedicalMateWhenRowState.PAST
+        }
+    }
 }
 
 @Composable
