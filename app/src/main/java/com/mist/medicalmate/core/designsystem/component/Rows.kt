@@ -526,8 +526,8 @@ private val RowHeightLg = 79.dp
 /** 마스터 `List Row`의 오른쪽 여백 14. 오른쪽 끝 chevron 자리라 카드 안쪽 16보다 좁다(D02). */
 private val RowEndPadding = 14.dp
 
-/** 고른 줄의 테두리. 마스터 `List Row`(`Show Select`)의 선 1.5 `bg/primary-subtle`이다. */
-private val SelectedBorderWidth = 1.5.dp
+/** 고른 줄의 테두리. 마스터 `List Row`(`335:1114`, `Type=Pick` · `State=Selected`)의 선 2 `bg/primary-subtle`이다(D13). */
+private val SelectedBorderWidth = MedicalMateSize.borderWidth2
 
 /** 문서의 컴포넌트 규격이 고정한 key 열 폭. 값 열이 세로로 정렬되게 만든다. */
 private val KeyColumnWidth = 72.dp

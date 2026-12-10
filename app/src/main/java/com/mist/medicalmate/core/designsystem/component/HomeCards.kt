@@ -243,8 +243,8 @@ private const val RING_FILL_MS = 800
 private const val STEP_FADE_DELAY_MS = 1_000
 private const val STEP_FADE_MS = 400
 
-/** 마스터의 좌우 18. 간격 스케일 밖 값이다. */
-private val CardPaddingHorizontal = 18.dp
+/** 마스터 `Card / Resume` · `Card / Schedule`의 좌우 16(D02 `space/inset-card`). */
+private val CardPaddingHorizontal = MedicalMateSpace.insetCard
 
 private val OrbSize = 44.dp
 private val RingSize = 44.dp

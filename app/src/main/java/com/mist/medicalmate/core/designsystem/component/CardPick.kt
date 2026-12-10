@@ -124,8 +124,8 @@ private fun CheckMark(selected: Boolean) {
     }
 }
 
-/** 마스터의 테두리 1.5. 미선택도 같은 굵기여야 고를 때 크기가 흔들리지 않는다. */
-private val BorderWidth = 1.5.dp
+/** 선 2(D13). 미선택도 같은 굵기여야 고를 때 크기가 흔들리지 않는다. */
+private val BorderWidth = MedicalMateSize.borderWidth2
 
 /** 마스터의 좌우 여백 18. */
 

@@ -167,7 +167,7 @@ internal val PROFILE_SUGGESTIONS =
         VoiceSuggestion(
             R.string.voice_suggest_profile_health,
             R.string.voice_suggest_profile_health_do,
-            MedicalMateIcons.HeartPulse,
+            MedicalMateIcons.Edit,
         ),
     )
 

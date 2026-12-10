@@ -35,7 +35,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateStepRow
 internal fun ScheduleAddGuideSheet(onDismissRequest: () -> Unit) {
     MedicalMateBottomSheet(
         onDismissRequest = onDismissRequest,
-        grabberGap = MedicalMateSpace.s14,
         grabberColor = MedicalMateTheme.colors.borderSubtle,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -33,6 +35,7 @@ import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
+import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.ShadowTint
@@ -177,12 +180,12 @@ private fun StepExpandRow(expanded: Boolean, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = OpenPadding),
+            .heightIn(min = MedicalMateSize.touchMin),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(if (expanded) R.string.record_detail_collapse else R.string.record_detail_expand),
-            style = MedicalMateTheme.typography.bodyMStrong,
+            style = MedicalMateTheme.typography.bodyLStrong,
             color = MedicalMateTheme.colors.fgPrimary,
             modifier = Modifier.weight(1f),
         )
@@ -190,6 +193,7 @@ private fun StepExpandRow(expanded: Boolean, onClick: () -> Unit) {
             painter = painterResource(if (expanded) MedicalMateIcons.ChevronUp else MedicalMateIcons.ChevronDown),
             contentDescription = null,
             tint = MedicalMateTheme.colors.fgPrimary,
+            modifier = Modifier.size(MedicalMateSize.iconMd),
         )
     }
 }
@@ -210,5 +214,3 @@ internal fun RecordStepPending(step: RecordStep.Pending) {
 
 /** 문서의 KV Row보다 좁은 키 열. 블록 안 요약이라 한 단계 작다. */
 private val ItemKeyWidth = 52.dp
-
-private val OpenPadding = 11.dp

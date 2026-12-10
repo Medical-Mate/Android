@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSeverity
+import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import kotlin.math.roundToInt
@@ -298,5 +299,5 @@ private val StopSize = 6.dp
 
 private val LevelChipSize = 28.dp
 
-/** Chip과 Source Quote의 선택 경계와 같은 두께다. */
-private val SelectedWidth = 1.5.dp
+/** Chip과 Source Quote의 선택 경계와 같은 두께 2다(D13). */
+private val SelectedWidth = MedicalMateSize.borderWidth2

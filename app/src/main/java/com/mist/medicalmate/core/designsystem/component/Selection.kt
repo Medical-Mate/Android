@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
+import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 
@@ -256,7 +257,8 @@ private val SelectionRowHeight = 54.dp
 /** 문서의 box 24. Radio도 같은 지름을 쓴다. */
 private val BoxSize = 24.dp
 
-private val UncheckedBorderWidth = 1.5.dp
+/** 마스터 `Checkbox`(`311:851`)의 `Box` 선 2(D13). */
+private val UncheckedBorderWidth = MedicalMateSize.borderWidth2
 
 /** 마스터 `Box` 안의 `Check` 16. 크기 토큰(18 · 20 · 24)에 없는 값이다. */
 private val CheckSize = 16.dp

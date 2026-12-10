@@ -52,7 +52,7 @@ fun MedicalMateBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    grabberGap: Dp = MedicalMateSpace.s12,
+    grabberGap: Dp = MedicalMateSpace.s14,
     grabberColor: Color = MedicalMateTheme.colors.borderDefault,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -75,7 +75,7 @@ fun MedicalMateBottomSheet(
                     end = MedicalMateSize.gutter,
                 )
                 .medicalMateBottomInset(),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
+            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
             content = content,
         )
     }

@@ -84,7 +84,7 @@ internal fun BriefCardFooter(state: BriefCardUiState.Content, today: LocalDate, 
 @Composable
 internal fun BriefCardScheduleSheet(visible: Boolean, onScheduleClick: () -> Unit, onDismiss: () -> Unit) {
     if (!visible) return
-    MedicalMateBottomSheet(onDismissRequest = onDismiss, grabberGap = MedicalMateSpace.s14) {
+    MedicalMateBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHead(
                 title = stringResource(R.string.brief_card_schedule_sheet_title),

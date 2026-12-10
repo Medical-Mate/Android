@@ -87,8 +87,8 @@ fun MedicalMateChip(
     }
 }
 
-/** 문서의 컴포넌트 규격이 지정한 선택 경계 두께다. */
-private val SelectedBorderWidth = 1.5.dp
+/** 마스터 `Chip`(`311:823`)의 `State=Selected` 선 2(D13). */
+private val SelectedBorderWidth = MedicalMateSize.borderWidth2
 
 /**
  * 마스터의 `min-w-[64px]`.
