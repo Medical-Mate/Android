@@ -25,6 +25,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateActionCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeBannerPage
+import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeSheet
 import com.mist.medicalmate.core.designsystem.component.MedicalMateResumeCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
@@ -140,7 +141,7 @@ private fun LoadingContent(entrance: HomeEntryMotion) {
             scrimOpacity = 0.15f,
             entrance = entrance.banner,
         )
-        HomeSheet(modifier = Modifier.weight(1f).then(entrance.sheet)) {}
+        MedicalMateHomeSheet(modifier = Modifier.weight(1f).then(entrance.sheet)) {}
     }
 }
 
@@ -184,7 +185,7 @@ private fun HomeContent(
         modifier = Modifier.underStatusBar(statusBar).fillMaxSize().verticalScroll(scroll).voicePanelSpace(),
     ) {
         HomeBannerPager(content = content, callbacks = callbacks, entrance = entrance, statusBar = statusBar)
-        HomeSheet(modifier = entrance.sheet) {
+        MedicalMateHomeSheet(modifier = entrance.sheet) {
             SheetTop(content = content, callbacks = callbacks, entrance = entrance)
             if (content.savedCards.isNotEmpty()) {
                 Column(modifier = entrance.recent, verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
@@ -226,7 +227,7 @@ private fun FirstHomeContent(content: HomeUiState.Content, callbacks: HomeCallba
     MedicalMateStatusBarIcons(light = true)
     Column(modifier = Modifier.underStatusBar(statusBar).fillMaxSize()) {
         HomeBannerPager(content = content, callbacks = callbacks, entrance = entrance, statusBar = statusBar)
-        HomeSheet(modifier = Modifier.weight(1f).then(entrance.sheet)) {
+        MedicalMateHomeSheet(modifier = Modifier.weight(1f).then(entrance.sheet)) {
             SheetTop(content = content, callbacks = callbacks, entrance = entrance)
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 MedicalMateEmptyState(

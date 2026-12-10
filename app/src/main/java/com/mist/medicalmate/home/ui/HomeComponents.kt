@@ -1,25 +1,12 @@
 package com.mist.medicalmate.home.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import com.mist.medicalmate.R
-import com.mist.medicalmate.core.designsystem.MedicalMateEffects
-import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
-import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateBadgeTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateListRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateListRowType
@@ -33,33 +20,6 @@ import java.util.Locale
 /*
  * 홈(1n-1 · 1n-2)을 이루는 조각(#312). 화면 틀은 `HomeScreen.kt`, 맨 위 배너는 `HomeBanners.kt`에 있다.
  */
-
-/**
- * 배너 아래 흰 시트. 배너 위로 28 겹쳐 올라오고(1n-1의 프레임 간격 −28) 위 모서리가 28이다. `Elevation/Sheet`를
- * 두 겹 그대로 건다. 안쪽 여백은 위 24 · 좌우 20 · 아래 20이고 블록 간격은 12다.
- */
-@Composable
-internal fun HomeSheet(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = MedicalMateRadius.sheetTop
-    Column(
-        modifier =
-        modifier
-            .overlapUp(SheetOverlap)
-            .fillMaxWidth()
-            .dropShadow(shape, MedicalMateEffects.sheetWide)
-            .dropShadow(shape, MedicalMateEffects.sheetTight)
-            .clip(shape)
-            .background(MedicalMateTheme.colors.bgSurface)
-            .padding(
-                start = MedicalMateSize.gutter,
-                end = MedicalMateSize.gutter,
-                top = SheetPaddingTop,
-                bottom = MedicalMateSize.gutter,
-            ),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
-        content = content,
-    )
-}
 
 /**
  * 최근 브리핑 카드 묶음. 줄마다 따로 뜬 `List Row`이고 사이가 12다(1n-1, #326). 전에는 카드 한 장 안에 줄을 담고
@@ -116,29 +76,7 @@ private fun HomeCardStatus.tone(): MedicalMateBadgeTone = when (this) {
     HomeCardStatus.VISITED -> MedicalMateBadgeTone.SUCCESS
 }
 
-/**
- * 위로 [by]만큼 겹쳐 올린다. 차지하는 높이도 그만큼 줄여 아래가 비지 않는다. 높이가 정해진 자리(처음 홈의
- * 남은 높이)에서는 그만큼 더 크게 그려 바닥까지 채운다.
- */
-private fun Modifier.overlapUp(by: Dp): Modifier = layout { measurable, constraints ->
-    val extra = by.roundToPx()
-    val grown =
-        if (constraints.hasBoundedHeight) {
-            Constraints(
-                minWidth = constraints.minWidth,
-                maxWidth = constraints.maxWidth,
-                minHeight = constraints.minHeight + extra,
-                maxHeight = constraints.maxHeight + extra,
-            )
-        } else {
-            constraints
-        }
-    val placeable = measurable.measure(grown)
-    layout(placeable.width, (placeable.height - extra).coerceAtLeast(0)) { placeable.place(0, -extra) }
-}
-
 internal val SheetOverlap = -MedicalMateSize.sheetOverlap
-private val SheetPaddingTop = MedicalMateSize.sheetTop
 
 /** 카드 메타용 "2026.09.18". */
 private val cardDate = DateTimeFormatter.ofPattern("yyyy.MM.dd")

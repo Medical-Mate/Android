@@ -7,41 +7,30 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.mist.medicalmate.R
-import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
-import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
-import com.mist.medicalmate.core.designsystem.component.MedicalMateOnboardingProgress
+import com.mist.medicalmate.core.designsystem.component.MedicalMateOnboardingTopBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
+import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitleType
 
 /**
  * 와이어프레임 온보딩 v2. Figma `V2-00`~`V2-03`.
@@ -72,7 +61,7 @@ fun OnboardingScreen(
             .fillMaxSize()
             .background(MedicalMateTheme.colors.bgSurface),
     ) {
-        TopBar(page = page, onSkipClick = onSkipClick)
+        MedicalMateOnboardingTopBar(step = page.step, total = OnboardingPage.total, onActionClick = onSkipClick)
         PageContent(
             page = page,
             onNext = onNextClick,
@@ -84,51 +73,6 @@ fun OnboardingScreen(
                 onClick = onNextClick,
                 modifier = Modifier.fillMaxWidth(),
             )
-        }
-    }
-}
-
-/**
- * 진행 표시와 건너뛰기.
- *
- * 시안이 건너뛰기 폭과 같은 빈 칸을 왼쪽에 둬서 진행 표시를 가운데에 세운다. 그 빈 칸을
- * 59로 박지 않고 양쪽에 같은 가중치를 준다. 결과는 시안과 같고, 글꼴 배율이 커져 건너뛰기가
- * 넓어져도 진행 표시가 한쪽으로 밀리지 않는다.
- *
- * 건너뛰기는 `Button`이 아니다. Ghost 버튼의 라벨이 15·13인데 시안은 `Body/L Strong` 17이다.
- * 대신 48 터치 영역과 버튼 역할을 얹는다 — 글자 높이가 26뿐이라 그냥 두면 접근성 기준에
- * 못 미친다.
- *
- * 마지막 장에도 둔다. 시안 네 장이 모두 그렇다.
- */
-@Composable
-private fun TopBar(page: OnboardingPage, onSkipClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(TopBarHeight)
-            .padding(horizontal = MedicalMateSize.gutter),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Spacer(Modifier.weight(1f))
-        MedicalMateOnboardingProgress(current = page.step, total = OnboardingPage.total)
-        Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.CenterEnd,
-        ) {
-            Box(
-                modifier = Modifier
-                    .heightIn(min = MedicalMateSize.touchMin)
-                    .clip(MedicalMateRadius.sm)
-                    .clickable(role = Role.Button, onClick = onSkipClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.onboarding_skip),
-                    style = MedicalMateTheme.typography.bodyLStrong,
-                    color = MedicalMateTheme.colors.fgSubtle,
-                )
-            }
         }
     }
 }
@@ -186,22 +130,12 @@ private fun PageBody(shown: OnboardingPage) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MedicalMateSize.onboardingGap),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12)) {
-            Text(
-                text = stringResource(shown.title),
-                style = MedicalMateTheme.typography.displayM,
-                color = MedicalMateTheme.colors.fgDefault,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(shown.description),
-                style = MedicalMateTheme.typography.bodyMStrong,
-                color = MedicalMateTheme.colors.fgSubtle,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        // figma: 5309:14944 Page Title · Type=Display
+        MedicalMatePageTitle(
+            title = stringResource(shown.title),
+            description = stringResource(shown.description),
+            type = MedicalMatePageTitleType.DISPLAY,
+        )
         OnboardingPreview(page = shown)
     }
 }
@@ -211,9 +145,6 @@ private const val PAGE_DURATION = 350
 
 /** Figma의 `EASE_IN_AND_OUT`. */
 private val FigmaEaseInAndOut = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
-
-/** 진행 표시와 건너뛰기를 담는 상단 바. */
-private val TopBarHeight = 56.dp
 
 /** 장이 넘어가는 최소 거리. 이보다 짧으면 넘기려던 것이 아니라 스쳤다고 본다. */
 private val SwipeThreshold = 56.dp

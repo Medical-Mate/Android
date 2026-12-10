@@ -1,10 +1,8 @@
 package com.mist.medicalmate.card.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,9 +15,10 @@ import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateBadge
 import com.mist.medicalmate.core.designsystem.component.MedicalMateBadgeTone
+import com.mist.medicalmate.core.designsystem.component.MedicalMateBriefCard
+import com.mist.medicalmate.core.designsystem.component.MedicalMateBriefCardMode
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCallout
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCalloutEdit
-import com.mist.medicalmate.core.designsystem.component.MedicalMateCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDivider
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEditingKvRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateIconButton
@@ -33,7 +32,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSeverityReado
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTooltip
 
 /**
- * 브리핑 카드 본체. Figma `404:1711`.
+ * 브리핑 카드 본체. Figma `Brief Card`(`5313:15350`)의 `Type=Brief`.
  *
  * 1e-1 읽기, 1e-1-E 수정, 1f-1 진료실 화면이 같은 블록을 쓴다. 세 화면이 각자 그리면
  * 의사가 보는 카드와 환자가 고치는 카드가 어긋난다.
@@ -59,8 +58,15 @@ internal fun BriefCardBlock(
     maskPatient: Boolean = false,
     export: BriefCardHeadExport? = null,
 ) {
-    MedicalMateCard(modifier = modifier) {
-        CardHead(card = card, maskPatient = maskPatient, export = export)
+    MedicalMateBriefCard(
+        title = card.title,
+        // 이미지로 내보낼 때 가리기를 켰으면 가린 줄이다(#306). 찍는 동안만 바뀐다.
+        meta = if (maskPatient) card.maskedPatientLine else card.patientLine,
+        modifier = modifier,
+        mode = if (editing) MedicalMateBriefCardMode.EDIT else MedicalMateBriefCardMode.VIEW,
+        badge = { MedicalMateBadge(label = visitedLabel(card.visited), tone = visitedTone(card.visited)) },
+        menu = export?.let { { ExportButton(it) } },
+    ) {
         MedicalMateDivider()
         items.forEachIndexed { index, item ->
             KvLine(
@@ -121,54 +127,6 @@ private fun kvRowType(item: BriefCardItem, editing: Boolean): MedicalMateKvRowTy
 }
 
 /**
- * 제목·상태 배지·환자 줄. Figma `596:3160`.
- *
- * 편집 진입은 여기 없다. 카드 안 연필에서 Nav 우측 `편집`으로 옮겼다. 문서의 CRUD 규칙이
- * 편집 상태를 Nav 한 자리에서 `편집 → 취소 → 확인`으로 바꾸기로 정했고, 카드 안에 연필을
- * 남기면 진입이 두 곳이 된다.
- */
-@Composable
-private fun CardHead(card: BriefCard, maskPatient: Boolean, export: BriefCardHeadExport?) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
-        ) {
-            // 시안의 `Title Row`. 제목 · 배지가 붙어 서고 남는 폭 끝에 내보내기(Icon Button S)가 선다(#314).
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = card.title,
-                        style = MedicalMateTheme.typography.headingM,
-                        color = MedicalMateTheme.colors.fgDefault,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    MedicalMateBadge(label = visitedLabel(card.visited), tone = visitedTone(card.visited))
-                }
-                export?.let { ExportButton(it) }
-            }
-            Text(
-                // 이미지로 내보낼 때 가리기를 켰으면 가린 줄이다(#306). 찍는 동안만 바뀐다.
-                text = if (maskPatient) card.maskedPatientLine else card.patientLine,
-                style = MedicalMateTheme.typography.bodyS,
-                color = MedicalMateTheme.colors.fgSubtle,
-            )
-        }
-    }
-}
-
-/**
  * 카드 머리의 내보내기. [onClick]이 시트(1e-1-X)를 연다. [hidden]이면 자리는 두고 그리지 않는다 — 이미지로
  * 찍는 그 한 프레임에 버튼이 함께 찍히지 않게 한다.
  */
@@ -210,9 +168,8 @@ private fun visitedTone(visited: Boolean): MedicalMateBadgeTone =
 @Composable
 private fun AiCaption() {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = MedicalMateSpace.s10),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

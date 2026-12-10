@@ -4,14 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -23,6 +21,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateChip
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
+import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateProgressIndicator
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTextField
@@ -107,32 +106,24 @@ fun ProfileSetupScreen(
  * 말풍선은 [MedicalMateTooltip]이 별도 창에 띄운다. 같은 레이아웃에서 겹치면 감싸는 상자가
  * 커져서 아래 칩들이 밀려 내려간다(#71).
  */
+// figma: 5309:14944 Page Title · Type=Question (1b-3은 Show Tooltip)
 @Composable
 private fun Question(step: ProfileSetupStep) {
-    Column(
-        modifier = Modifier.padding(top = MedicalMateSpace.s8),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(step.questionRes),
-                style = MedicalMateTheme.typography.headingL,
-                color = MedicalMateTheme.colors.fgDefault,
-                modifier = Modifier.weight(1f),
-            )
-            if (step == ProfileSetupStep.ALLERGIES) {
+    MedicalMatePageTitle(
+        title = stringResource(step.questionRes),
+        description = stringResource(step.descriptionRes),
+        tooltip =
+        if (step == ProfileSetupStep.ALLERGIES) {
+            {
                 MedicalMateTooltip(
                     text = stringResource(R.string.profile_setup_allergies_tooltip),
                     contentDescription = stringResource(R.string.profile_setup_allergies_tooltip_open),
                 )
             }
-        }
-        Text(
-            text = stringResource(step.descriptionRes),
-            style = MedicalMateTheme.typography.bodyM,
-            color = MedicalMateTheme.colors.fgSubtle,
-        )
-    }
+        } else {
+            null
+        },
+    )
 }
 
 /** 고를 항목들. Figma `398:1247`. 줄이 넘치면 다음 줄로 흐른다. */

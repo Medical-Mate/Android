@@ -31,6 +31,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonSize
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCardEmphasis
+import com.mist.medicalmate.core.designsystem.component.MedicalMateDateChip
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDialog
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
@@ -403,15 +404,7 @@ private fun ColumnScope.NextEventSection(state: CalendarDayUiState, callbacks: C
             .padding(MedicalMateSpace.s16),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
     ) {
-        Text(
-            text = next.chip,
-            style = MedicalMateTheme.typography.labelS,
-            color = MedicalMateTheme.colors.fgPrimary,
-            modifier =
-            Modifier
-                .background(color = MedicalMateTheme.colors.bgSurface, shape = MedicalMateRadius.full)
-                .padding(horizontal = MedicalMateSpace.s10, vertical = MedicalMateSpace.s4),
-        )
+        MedicalMateDateChip(label = next.chip)
         Text(
             text = next.title,
             style = MedicalMateTheme.typography.headingS,

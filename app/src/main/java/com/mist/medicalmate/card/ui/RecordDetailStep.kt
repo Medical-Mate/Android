@@ -58,6 +58,9 @@ import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
  * 아래쪽에 있고, 펼치면 새로 나온 내용이 화면 밖으로 나간다. 높이가 자라는 동안이 아니라
  * 자리를 잡은 뒤에 옮긴다 — 자라는 중에 부르면 옛 높이를 기준으로 서서 아래가 다시 잘린다.
  */
+// figma: 5226:14158 Surface · Tone=Raised
+// [MedicalMateSurface]와 값이 같다(반경 16 · 안쪽 16 · 간격 8 · `Elevation/Card`). 그림자가 크기 애니메이션 바깥에
+// 있어야 해서 컴포넌트에 싸지 않고 같은 값을 직접 쓴다.
 @Composable
 internal fun RecordStepBlock(step: RecordStep.Block, expanded: Boolean, onExpandToggle: () -> Unit) {
     val block = remember { BringIntoViewRequester() }

@@ -43,17 +43,18 @@ private fun TodoRowPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Picker Field", widthDp = 360)
+@Preview(showBackground = true, name = "Select Field", widthDp = 360)
 @Composable
-private fun PickerFieldPreview() {
-    ComponentPreviewSurface {
-        MedicalMatePickerField(value = null, placeholder = "병원을 골라주세요", onClick = {})
-        MedicalMatePickerField(value = "서울OO병원 내과", placeholder = "병원을 골라주세요", onClick = {})
-        MedicalMatePickerField(
-            value = "서울OO병원 내과",
-            placeholder = "병원을 골라주세요",
+private fun SelectFieldPreview() {
+    ComponentPreviewSurface(gap = MedicalMateSpace.s16) {
+        MedicalMateSelectField(value = null, placeholder = "진료받을 병원을 찾아주세요", onClick = {})
+        MedicalMateSelectField(value = "서울OO병원 내과", placeholder = "진료받을 병원을 찾아주세요", onClick = {})
+        MedicalMateSelectField(
+            value = null,
+            placeholder = "날짜",
             onClick = {},
-            enabled = false,
+            size = MedicalMateSelectFieldSize.M,
+            next = true,
         )
     }
 }

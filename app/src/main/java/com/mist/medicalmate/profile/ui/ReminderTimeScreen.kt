@@ -22,7 +22,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateHintRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingCard
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingGroup
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingValueRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTimeWheel
@@ -68,7 +68,7 @@ fun ReminderTimeScreen(
             verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
         ) {
             MedicalMateSectionHeader(title = stringResource(R.string.reminder_time_timed), topSpacing = false)
-            MedicalMateSettingCard {
+            MedicalMateSettingGroup {
                 MedicalMateSettingValueRow(
                     title = stringResource(R.string.my_profile_setting_visit_reminder),
                     value = stringResource(R.string.reminder_time_before_value),
@@ -79,7 +79,7 @@ fun ReminderTimeScreen(
                 )
             }
             MedicalMateSectionHeader(title = stringResource(R.string.reminder_time_untimed))
-            MedicalMateSettingCard {
+            MedicalMateSettingGroup {
                 // 서버 값을 읽기 전에 그리면 기본값에서 시작했다가 읽은 값으로 튄다.
                 if (state.loaded) {
                     MedicalMateTimeWheel(

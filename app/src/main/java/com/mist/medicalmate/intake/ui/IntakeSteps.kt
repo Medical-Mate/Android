@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -18,8 +17,8 @@ import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSeverity
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
-import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
+import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSeveritySlider
 import com.mist.medicalmate.core.model.IntakeStep
 import com.mist.medicalmate.core.voice.VoiceFocusFrame
@@ -85,21 +84,11 @@ internal fun SeverityStep(
 ) {
     val focus = rememberVoiceFocus(state.voiceFocus)
     StepContent(step = state.step, modifier = modifier, spacing = MedicalMateSpace.s20) {
-        Column(
-            modifier = Modifier.padding(top = MedicalMateSpace.s8),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-        ) {
-            Text(
-                text = stringResource(R.string.intake_severity_question, state.bodyPartSubject),
-                style = MedicalMateTheme.typography.headingL,
-                color = MedicalMateTheme.colors.fgDefault,
-            )
-            Text(
-                text = stringResource(R.string.intake_severity_description),
-                style = MedicalMateTheme.typography.bodyM,
-                color = MedicalMateTheme.colors.fgSubtle,
-            )
-        }
+        // figma: 5309:14944 Page Title · Type=Question
+        MedicalMatePageTitle(
+            title = stringResource(R.string.intake_severity_question, state.bodyPartSubject),
+            description = stringResource(R.string.intake_severity_description),
+        )
         VoiceFocusFrame(focus, IntakeFocusTarget.Severity, MedicalMateRadius.md) {
             MedicalMateSeveritySlider(severity = state.severity, onSeverityChange = onSeverityChange)
         }

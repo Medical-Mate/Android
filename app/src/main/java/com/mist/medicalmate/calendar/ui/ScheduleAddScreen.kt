@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,14 +37,16 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonSize
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateCardPick
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFieldLabel
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavLeading
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNoticeTone
-import com.mist.medicalmate.core.designsystem.component.MedicalMatePickerField
 import com.mist.medicalmate.core.designsystem.component.MedicalMateRowDelete
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSelectField
+import com.mist.medicalmate.core.designsystem.component.MedicalMateSelectFieldSize
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTodoRow
@@ -69,7 +70,7 @@ import java.time.format.DateTimeFormatter
  *
  * 하단 Footer의 예약 문자 안내는 Text M으로 방법 안내 시트(1r-4-S)를 연다.
  *
- * 병원·날짜·시간은 [MedicalMatePickerField]다. 적는 것이 아니라 골라 채우는 값이라
+ * 병원·날짜·시간은 [MedicalMateSelectField]다. 적는 것이 아니라 골라 채우는 값이라
  * 키보드를 띄우지 않는다. 병원은 검색 화면(1m-B)으로, 날짜와 시간은 시트로 간다.
  *
  * 상단 왼쪽은 ‹다. 10-15 시안 1r-4 · 1r-4-B · 1r-4-S가 모두 ‹로 그린다(DESIGN.md의 Nav Bar 조합 표는
@@ -165,7 +166,7 @@ private fun ColumnScope.FormContent(state: ScheduleAddUiState, callbacks: Schedu
         ShareReadNotice(state.shareRead)
         FieldLabel(stringResource(R.string.schedule_add_hospital), topSpacing = false)
         VoiceFocusFrame(focus, ScheduleAddFocusTarget.Hospital, MedicalMateRadius.md) {
-            MedicalMatePickerField(
+            MedicalMateSelectField(
                 value = state.hospital,
                 placeholder = stringResource(R.string.schedule_add_hospital_placeholder),
                 onClick = callbacks.onHospitalClick,
@@ -204,13 +205,11 @@ private fun ShareReadNotice(read: ScheduleAddShareRead) {
     )
 }
 
-/** 필드 위의 작은 이름. 시안이 필드마다 위에 한 줄 둔다. */
+/** Figma `Field Label`. 아래 입력과 8을 띄우고, 앞 묶음과는 16을 띄운다. */
 @Composable
 private fun FieldLabel(text: String, topSpacing: Boolean = true) {
-    Text(
-        text = text,
-        style = MedicalMateTheme.typography.bodyS,
-        color = MedicalMateTheme.colors.fgSubtle,
+    MedicalMateFieldLabel(
+        label = text,
         modifier = Modifier.padding(
             top = if (topSpacing) MedicalMateSpace.s16 else 0.dp,
             bottom = MedicalMateSpace.s8,
@@ -230,24 +229,28 @@ private fun DateTimeFields(
     focus: ScheduleAddFocus?,
     onSheetOpen: (ScheduleAddSheet) -> Unit,
 ) {
+    // 병원을 고르면 날짜 · 시간이 다음에 고를 칸(`State=Next`)이 된다(1r-4-B).
+    val nextAfterHospital = !state.hospital.isNullOrBlank()
     Row(horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10)) {
         VoiceFocusFrame(focus, ScheduleAddFocusTarget.Date, MedicalMateRadius.md, Modifier.weight(1f)) {
-            MedicalMatePickerField(
+            MedicalMateSelectField(
                 value = state.date?.format(dateFormat),
                 placeholder = stringResource(R.string.schedule_add_date_placeholder),
                 onClick = { onSheetOpen(ScheduleAddSheet.DATE) },
-                trailingIcon = MedicalMateIcons.Calendar,
-                compact = true,
+                size = MedicalMateSelectFieldSize.M,
+                icon = MedicalMateIcons.Calendar,
+                next = nextAfterHospital,
                 errorText = stringResource(R.string.schedule_add_date_required).takeIf { state.dateMissing },
             )
         }
         VoiceFocusFrame(focus, ScheduleAddFocusTarget.Time, MedicalMateRadius.md, Modifier.weight(1f)) {
-            MedicalMatePickerField(
+            MedicalMateSelectField(
                 value = state.time?.let { timeLabel(it) },
                 placeholder = stringResource(R.string.schedule_add_time_placeholder),
                 onClick = { onSheetOpen(ScheduleAddSheet.TIME) },
-                trailingIcon = MedicalMateIcons.Clock,
-                compact = true,
+                size = MedicalMateSelectFieldSize.M,
+                icon = MedicalMateIcons.Clock,
+                next = nextAfterHospital,
             )
         }
     }

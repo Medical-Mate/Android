@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
-import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -34,6 +33,8 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateTyp
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
+import com.mist.medicalmate.core.designsystem.component.MedicalMateWhenRow
+import com.mist.medicalmate.core.designsystem.component.MedicalMateWhenRowState
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -187,34 +188,17 @@ private fun DrawScope.drawRail(color: Color) {
 }
 
 /**
- * 점과 때.
+ * 점과 때. Figma `When Row`다. 지난 단계는 `Default`, 재방문 예정은 `Upcoming`이다.
  *
- * 지난 단계와 오지 않은 단계를 점 색으로 구분한다. Figma는 앞의 셋에 `bg/primary`를,
- * 재방문 예정에 `border/strong`을 썼다.
+ * 1j-3-R은 재방문이 쌓였을 때 지금 기록을 `Current`, 이전 방문을 `Past`로 칠하는데 단계 데이터에 어느 기록이 지금
+ * 것인지가 없어 아직 `Default`로 둔다.
  */
 @Composable
 private fun WhenRow(step: RecordStep) {
-    val dotColor =
-        when (step) {
-            is RecordStep.Block -> MedicalMateTheme.colors.bgPrimary
-            is RecordStep.Pending -> MedicalMateTheme.colors.borderStrong
-        }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(DotSize)
-                .background(dotColor, MedicalMateRadius.full),
-        )
-        Text(
-            text = step.at,
-            style = MedicalMateTheme.typography.labelM,
-            color = MedicalMateTheme.colors.fgSubtle,
-        )
-    }
+    MedicalMateWhenRow(
+        label = step.at,
+        state = if (step is RecordStep.Pending) MedicalMateWhenRowState.UPCOMING else MedicalMateWhenRowState.DEFAULT,
+    )
 }
 
 @Composable
@@ -235,9 +219,6 @@ private fun FailedContent(onRetryClick: () -> Unit, modifier: Modifier = Modifie
         )
     }
 }
-
-/** 점 지름. */
-private val DotSize = 10.dp
 
 /** 세로선이 점 가운데를 지나도록 둔 값. 점 지름 10의 절반에서 선 두께의 절반을 뺀다. */
 private val RailOffset = 4.dp
