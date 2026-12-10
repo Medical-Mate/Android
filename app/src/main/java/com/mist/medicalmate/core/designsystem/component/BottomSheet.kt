@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
@@ -193,7 +192,7 @@ fun MedicalMateSheetActions(
 }
 
 /** 문서의 컴포넌트 규격이 지정한 위쪽 반경 28. */
-private val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+private val SheetShape = MedicalMateRadius.sheetTop
 
 private val GrabberWidth = 36.dp
 

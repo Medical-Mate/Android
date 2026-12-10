@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Icon
@@ -26,11 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
@@ -40,6 +37,9 @@ import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.ShadowTint
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDivider
+import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRow
+import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRowSize
+import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRowType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNoticeTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateQuoteBlock
@@ -127,40 +127,15 @@ private fun ExpandedCard(card: RecordStepCard) {
     }
 }
 
-/**
- * 한 줄. 키 폭을 고정해서 값이 세로로 맞는다.
- *
- * 브리핑 카드의 `KV Row`를 쓰지 않는다. 그쪽은 키 폭 72에 값이 `Body/L`인 본문이고, 이건
- * 블록 안 요약이라 키 폭 52에 값이 `Body/M`으로 한 단계 작다.
- */
+/** 한 줄. 마스터 `KV Row` S(1j-3 · 1j-3-X · 1j-3-R의 블록 안 요약)다. */
 @Composable
 private fun StepItemRow(item: RecordDetailItem) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = MedicalMateSpace.s2),
-        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
-    ) {
-        Text(
-            text = item.key,
-            style = MedicalMateTheme.typography.bodyS,
-            color = MedicalMateTheme.colors.fgSubtle,
-            modifier = Modifier.width(ItemKeyWidth),
-        )
-        Text(
-            text = item.value,
-            style = MedicalMateTheme.typography.bodyM,
-            color = itemValueColor(item.tone),
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun itemValueColor(tone: RecordDetailItem.Tone): Color = when (tone) {
-    RecordDetailItem.Tone.DEFAULT -> MedicalMateTheme.colors.fgDefault
-    RecordDetailItem.Tone.WARNING -> MedicalMateTheme.colors.fgWarning
-    RecordDetailItem.Tone.LINK -> MedicalMateTheme.colors.fgPrimary
+    MedicalMateKvRow(
+        key = item.key,
+        value = item.value,
+        type = if (item.emphasized) MedicalMateKvRowType.EMPHASIS else MedicalMateKvRowType.DEFAULT,
+        size = MedicalMateKvRowSize.S,
+    )
 }
 
 /**
@@ -211,6 +186,3 @@ internal fun RecordStepPending(step: RecordStep.Pending) {
     // 앞으로 갈 일 하나만 색으로 선다.
     MedicalMateNotice(title = step.message, body = step.detail, tone = MedicalMateNoticeTone.BRAND)
 }
-
-/** 문서의 KV Row보다 좁은 키 열. 블록 안 요약이라 한 단계 작다. */
-private val ItemKeyWidth = 52.dp

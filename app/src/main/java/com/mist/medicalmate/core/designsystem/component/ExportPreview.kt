@@ -94,7 +94,7 @@ private fun CardThumbnail(title: String, patientLine: String) {
             .clip(shape)
             .background(colors.bgSurface)
             .padding(7.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
     ) {
         Text(text = title, style = thumbnailText(9.492.dp, FontWeight.Bold), color = colors.fgDefault, maxLines = 1)
         Text(

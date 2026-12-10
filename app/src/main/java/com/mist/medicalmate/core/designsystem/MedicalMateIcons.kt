@@ -57,7 +57,6 @@ object MedicalMateIcons {
 
     // 임상. 다른 도메인의 일반 아이콘처럼 재해석하지 않는다
     val Stethoscope = R.drawable.ic_stethoscope
-    val Pill = R.drawable.ic_pill
     val HeartPulse = R.drawable.ic_heart_pulse
     val BodyPoint = R.drawable.ic_body_point
     val LocationPin = R.drawable.ic_location_pin

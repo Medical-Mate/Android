@@ -84,12 +84,10 @@ sealed interface RecordStep {
 /**
  * 단계 안의 한 줄.
  *
- * [tone]으로 값의 색이 갈린다. 알러지는 경고색, 재방문 날짜는 브랜드색이다. 어느 값을
- * 세울지는 화면이 아니라 데이터가 정한다.
+ * [emphasized]면 `KV Row`의 `Emphasis`(`Body/M Strong` · `fg/primary`)로 선다. 시안 1j-3-R의 기간 · 재방문
+ * 날짜가 그렇다. 어느 값을 세울지는 화면이 아니라 데이터가 정한다.
  */
-data class RecordDetailItem(val key: String, val value: String, val tone: Tone = Tone.DEFAULT) {
-    enum class Tone { DEFAULT, WARNING, LINK }
-}
+data class RecordDetailItem(val key: String, val value: String, val emphasized: Boolean = false)
 
 /** 환자가 말한 원문. 정리된 항목 아래에 그대로 남긴다. */
 data class RecordQuote(val label: String, val text: String)

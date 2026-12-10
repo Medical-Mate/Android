@@ -19,7 +19,7 @@ private const val COLLAPSED_CARD_ITEMS = 3
 private val abdomenCardItems =
     listOf(
         RecordDetailItem(key = "부위", value = "복부 (명치 아래 · 배꼽 위)"),
-        RecordDetailItem(key = "기간", value = "3주 전 시작 · 최근 악화", tone = RecordDetailItem.Tone.LINK),
+        RecordDetailItem(key = "기간", value = "3주 전 시작 · 최근 악화", emphasized = true),
         RecordDetailItem(key = "양상", value = "식후 30분 뒤 쓰림 · 밤에 심해짐"),
         RecordDetailItem(key = "복용약", value = "혈압약 · 진통제(증상 시)"),
         RecordDetailItem(key = "기저질환", value = "고혈압"),
@@ -62,7 +62,7 @@ internal val previewRecordDetail =
                     RecordDetailItem(
                         key = "재방문",
                         value = "2주 뒤 (9월 26일 전후)",
-                        tone = RecordDetailItem.Tone.LINK,
+                        emphasized = true,
                     ),
                 ),
             ),
@@ -170,7 +170,7 @@ private val revisitedRecordDetail =
                     RecordDetailItem(
                         key = "재방문",
                         value = "2주 뒤 (9월 26일 전후)",
-                        tone = RecordDetailItem.Tone.LINK,
+                        emphasized = true,
                     ),
                 ),
             ),

@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
@@ -50,6 +51,18 @@ enum class MedicalMateKvRowType {
 }
 
 /**
+ * `KV Row`의 `Size`.
+ *
+ * [L]은 브리핑 카드 · 진료 후 기록 · 내 정보의 본문 줄이다(키 60 `Body/M` · 값 `Body/L` · 위아래 14 · 간격 16).
+ * [S]는 기록 상세(1j-3) 타임라인 블록 안의 요약 줄이다(키 52 `Body/S` · 값 `Body/M` · 위아래 4 · 간격 14).
+ * S에는 `Default`와 `Emphasis`만 있다.
+ */
+enum class MedicalMateKvRowSize {
+    L,
+    S,
+}
+
+/**
  * 행에 삭제 ×를 붙이는 방법. 동작과 접근성 이름을 함께 받는다.
  *
  * 둘을 따로 받으면 이름 없이 버튼만 켜는 호출이 가능해진다. 아이콘 하나뿐인 버튼은 이름이
@@ -65,7 +78,7 @@ data class MedicalMateRowDelete(val contentDescription: String, val onClick: () 
  * 브리핑 카드(1e-1-E)와 진료 후 기록(1q-1-E)이 같은 모양을 쓴다. 두 화면이 각자 조립하면
  * ×의 크기나 값 폭이 갈린다.
  *
- * ×를 [MedicalMateKvRow] 안에 넣지 않는다. 그 컴포넌트는 키 열을 72로 고정해 값의 정렬을
+ * ×를 [MedicalMateKvRow] 안에 넣지 않는다. 그 컴포넌트는 키 열 폭을 고정해 값의 정렬을
  * 맞추는 것이 일이고, 오른쪽에 버튼이 들어가면 값 폭이 행마다 달라진다. 그래서 행을 감싸서
  * 바깥에 둔다. 값의 밑줄은 그만큼 짧아지고, 시안도 그렇게 그려져 있다.
  *
@@ -100,8 +113,9 @@ fun MedicalMateEditingKvRow(
 /**
  * DESIGN.md의 `KV Row`.
  *
- * 의사가 훑어보는 자리다. key 열을 72로 고정해서 값이 세로로 정렬된다. 정렬이 깨지면
- * 여러 행을 눈으로 훑는 속도가 떨어진다.
+ * 의사가 훑어보는 자리다. key 열 폭을 고정해서 값이 세로로 정렬된다. 정렬이 깨지면
+ * 여러 행을 눈으로 훑는 속도가 떨어진다. 마스터(`KV Row`)대로 L은 60, 편집은 52에 간격 10, S는 52다.
+ * 값이 여러 줄이면 키는 첫 줄에 맞춰 위에 선다(마스터의 위 정렬).
  *
  * [MedicalMateKvRowType.EMPHASIS]는 카드당 최대 하나만 쓴다. 둘 이상이면 강조가 사라진다.
  *
@@ -118,21 +132,12 @@ fun MedicalMateKvRow(
     value: String,
     modifier: Modifier = Modifier,
     type: MedicalMateKvRowType = MedicalMateKvRowType.DEFAULT,
+    size: MedicalMateKvRowSize = MedicalMateKvRowSize.L,
     onClick: (() -> Unit)? = null,
     onValueChange: ((String) -> Unit)? = null,
 ) {
     val colors = MedicalMateTheme.colors
-    val typography = MedicalMateTheme.typography
-    val valueStyle =
-        when (type) {
-            MedicalMateKvRowType.EMPHASIS -> typography.bodyLStrong
-            else -> typography.bodyL
-        }
-    val valueColor =
-        when (type) {
-            MedicalMateKvRowType.LINK -> colors.fgLink
-            else -> colors.fgDefault
-        }
+    val spec = kvRowSpec(type = type, size = size)
     val valueModifier =
         if (type == MedicalMateKvRowType.EDITING) {
             Modifier.editingUnderline(colors.borderStrong)
@@ -145,19 +150,19 @@ fun MedicalMateKvRow(
             modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = RowHeightSm),
-            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s16),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(vertical = spec.verticalPadding),
+            horizontalArrangement = Arrangement.spacedBy(spec.gap),
+            verticalAlignment = Alignment.Top,
         ) {
             Text(
                 text = key,
-                style = typography.bodyM,
+                style = spec.keyStyle,
                 color = colors.fgSubtle,
-                modifier = Modifier.width(KeyColumnWidth),
+                modifier = Modifier.width(spec.keyWidth),
             )
             KvValue(
                 value = value,
-                style = valueStyle.copy(color = valueColor),
+                style = spec.valueStyle,
                 onValueChange = onValueChange.takeIf { type == MedicalMateKvRowType.EDITING },
                 modifier = valueModifier,
             )
@@ -173,6 +178,46 @@ fun MedicalMateKvRow(
             contentColor = colors.fgDefault,
             modifier = modifier,
             content = row,
+        )
+    }
+}
+
+/** `KV Row`의 크기 · 타입별 값. */
+private class KvRowSpec(
+    val keyStyle: TextStyle,
+    val valueStyle: TextStyle,
+    val keyWidth: Dp,
+    val gap: Dp,
+    val verticalPadding: Dp,
+)
+
+@Composable
+private fun kvRowSpec(type: MedicalMateKvRowType, size: MedicalMateKvRowSize): KvRowSpec {
+    val colors = MedicalMateTheme.colors
+    val typography = MedicalMateTheme.typography
+    val emphasis = type == MedicalMateKvRowType.EMPHASIS
+    val valueColor =
+        when (type) {
+            MedicalMateKvRowType.EMPHASIS -> colors.fgPrimary
+            MedicalMateKvRowType.LINK -> colors.fgLink
+            else -> colors.fgDefault
+        }
+    return if (size == MedicalMateKvRowSize.S) {
+        KvRowSpec(
+            keyStyle = typography.bodyS,
+            valueStyle = (if (emphasis) typography.bodyMStrong else typography.bodyM).copy(color = valueColor),
+            keyWidth = KeyColumnWidthNarrow,
+            gap = MedicalMateSpace.s14,
+            verticalPadding = MedicalMateSpace.s4,
+        )
+    } else {
+        val editing = type == MedicalMateKvRowType.EDITING
+        KvRowSpec(
+            keyStyle = typography.bodyM,
+            valueStyle = (if (emphasis) typography.bodyLStrong else typography.bodyL).copy(color = valueColor),
+            keyWidth = if (editing) KeyColumnWidthNarrow else KeyColumnWidth,
+            gap = if (editing) MedicalMateSpace.s10 else MedicalMateSpace.s16,
+            verticalPadding = MedicalMateSpace.s14,
         )
     }
 }
@@ -517,9 +562,6 @@ private fun Modifier.editingUnderline(color: Color): Modifier = this
 
 private val UnderlineWidth = 1.dp
 
-/** 문서의 KV Row와 Severity Readout이 쓰는 행 높이. */
-private val RowHeightSm = 54.dp
-
 /** 문서의 List Row 높이. */
 private val RowHeightLg = 79.dp
 
@@ -529,5 +571,8 @@ private val RowEndPadding = 14.dp
 /** 고른 줄의 테두리. 마스터 `List Row`(`335:1114`, `Type=Pick` · `State=Selected`)의 선 2 `bg/primary-subtle`이다(D13). */
 private val SelectedBorderWidth = MedicalMateSize.borderWidth2
 
-/** 문서의 컴포넌트 규격이 고정한 key 열 폭. 값 열이 세로로 정렬되게 만든다. */
-private val KeyColumnWidth = 72.dp
+/** 마스터 `KV Row` L의 key 열 폭 60. 값 열이 세로로 정렬되게 만든다. */
+private val KeyColumnWidth = 60.dp
+
+/** 마스터 `KV Row` S와 `Type=Editing`의 key 열 폭 52. */
+private val KeyColumnWidthNarrow = 52.dp
