@@ -30,7 +30,12 @@ internal sealed interface NotificationLoad {
 }
 
 /** 알림을 눌러 열 일자 화면. 화면을 옮기기 전에 [NotificationHistoryViewModel.onOpenHandled]로 소비한다. */
-internal data class NotificationTarget(val date: LocalDate, val appointmentId: Long)
+internal data class NotificationTarget(
+    val date: LocalDate,
+    val appointmentId: Long,
+    /** 진료 후 기록 알림이다. 일자 화면이 "이 날 기록"을 보이게 연다. */
+    val focusRecord: Boolean = false,
+)
 
 /**
  * 알림 화면(1n-3)의 상태.
@@ -115,13 +120,13 @@ constructor(
                 is ApiResult.Success ->
                     mutableUiState.update { state ->
                         found.value
-                            ?.let { state.copy(open = NotificationTarget(it, entry.appointmentId)) }
+                            ?.let { state.copy(open = NotificationTarget(it, entry.appointmentId, entry.recordsVisit)) }
                             ?: state.copy(gone = true)
                     }
 
                 is ApiResult.Rejected, is ApiResult.NetworkUnavailable ->
                     mutableUiState.update {
-                        it.copy(open = NotificationTarget(entry.visitDate, entry.appointmentId))
+                        it.copy(open = NotificationTarget(entry.visitDate, entry.appointmentId, entry.recordsVisit))
                     }
             }
         }
@@ -185,3 +190,7 @@ private fun NotificationUiState.withSettings(settings: ReminderSettings?): Notif
         allDisabled = !value.beforeVisit && !value.afterVisit,
     )
 }
+
+/** 진료 후 기록 알림인지. 누르면 기록하는 자리로 간다. */
+private val VisitNotification.recordsVisit: Boolean
+    get() = type == VisitNotificationType.AFTER_VISIT_RECORD

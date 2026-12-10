@@ -44,9 +44,16 @@ internal data object CalendarDestination
  * [appointmentId]는 월 화면에서 누른 일정이다. 하루에 일정이 둘 이상일 수 있어서 어느 것을
  * 눌렀는지를 들고 와야 한다 — 날짜만으로는 화면이 첫 건을 열고, 누른 것과 열린 것이 달랐다.
  * 없으면 그 날 첫 일정을 연다(#179).
+ *
+ * [focusRecord]면 "이 날 기록"이 보이게 내려서 연다. 진료 후 기록 알림(휴대폰 알림과 알림 목록의 행)이 그렇게 연다 —
+ * 알림이 하라는 일이 그 자리의 "진료 후 기록하기"다(핸드오프 가이드의 알림 행 동작).
  */
 @Serializable
-internal data class CalendarDayDestination(val date: String, val appointmentId: Long? = null)
+internal data class CalendarDayDestination(
+    val date: String,
+    val appointmentId: Long? = null,
+    val focusRecord: Boolean = false,
+)
 
 internal fun NavGraphBuilder.calendarDestination(
     onDayOpen: (date: LocalDate, appointmentId: Long?) -> Unit,
@@ -85,6 +92,7 @@ internal fun NavGraphBuilder.calendarDayDestination(
         CalendarDayRoute(
             date = date,
             appointmentId = route.appointmentId,
+            focusRecord = route.focusRecord,
             onCardOpen = onCardOpen,
             onScheduleConfirm = onScheduleConfirm,
             onScheduleEdit = { id -> onScheduleConfirm(null, date, id, null, false) },
@@ -203,6 +211,7 @@ private fun CalendarMonthRoute(
 private fun CalendarDayRoute(
     date: LocalDate,
     appointmentId: Long?,
+    focusRecord: Boolean,
     onCardOpen: (String) -> Unit,
     onScheduleConfirm: (
         clinic: String?,
@@ -279,6 +288,7 @@ private fun CalendarDayRoute(
         ),
         modifier = modifier,
         showSavedToast = savedToast > 0,
+        focusRecord = focusRecord,
     )
 }
 

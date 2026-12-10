@@ -35,6 +35,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
+import com.mist.medicalmate.core.designsystem.rememberArrivalFocus
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 import com.mist.medicalmate.profile.data.HealthField
@@ -63,7 +64,7 @@ fun MyProfileScreen(
     savedMessage: Int? = null,
     focusReminders: Boolean = false,
 ) {
-    val reminders = rememberReminderFocus(focusReminders, state.health)
+    val reminders = rememberArrivalFocus(focusReminders, state.health)
     Box(modifier = modifier.fillMaxSize().background(MedicalMateTheme.colors.bgSurface)) {
         Column(Modifier.fillMaxSize()) {
             MedicalMateNavBar(
