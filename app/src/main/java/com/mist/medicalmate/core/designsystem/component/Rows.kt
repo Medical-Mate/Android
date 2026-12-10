@@ -566,7 +566,7 @@ private val UnderlineWidth = 1.dp
 private val RowHeightLg = 79.dp
 
 /** 마스터 `List Row`의 오른쪽 여백 14. 오른쪽 끝 chevron 자리라 카드 안쪽 16보다 좁다(D02). */
-private val RowEndPadding = 14.dp
+private val RowEndPadding = MedicalMateSpace.s14
 
 /** 고른 줄의 테두리. 마스터 `List Row`(`335:1114`, `Type=Pick` · `State=Selected`)의 선 2 `bg/primary-subtle`이다(D13). */
 private val SelectedBorderWidth = MedicalMateSize.borderWidth2

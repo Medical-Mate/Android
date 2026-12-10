@@ -24,18 +24,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.mist.medicalmate.R
-import com.mist.medicalmate.core.designsystem.MedicalMateElevation
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.ShadowTint
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDivider
 import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRowSize
@@ -44,6 +41,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNoticeTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateQuoteBlock
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSeverityReadout
+import com.mist.medicalmate.core.designsystem.medicalMateCardShadow
 
 /**
  * 타임라인 한 단계의 내용. Figma `735:3850`.
@@ -76,12 +74,7 @@ internal fun RecordStepBlock(step: RecordStep.Block, expanded: Boolean, onExpand
             // 그림자가 크기 애니메이션보다 바깥이어야 한다. `animateContentSize`는 내용을
             // 자기 크기로 잘라서, 안쪽에 두면 옆으로 퍼지는 그림자가 잘려 카드 좌우가 칼로
             // 벤 것처럼 보인다.
-            .shadow(
-                elevation = MedicalMateElevation.card,
-                shape = MedicalMateRadius.md,
-                ambientColor = ShadowTint,
-                spotColor = ShadowTint,
-            )
+            .medicalMateCardShadow(MedicalMateRadius.md)
             .animateContentSize(
                 animationSpec = tween(EXPAND_DURATION, easing = FastOutSlowInEasing),
                 finishedListener = { _, _ -> settled += 1 },

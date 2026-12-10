@@ -248,7 +248,7 @@ private val RailWidth = 2.dp
 private val RailTop = 9.dp
 
 /** 점과 세로선 오른쪽에서 블록이 시작하는 자리. */
-private val IndentStart = 20.dp
+private val IndentStart = MedicalMateSpace.s20
 
 /** 1j-3-X. 브리핑 카드를 펼친 상태다. */
 @MedicalMateScreenPreviews

@@ -1,91 +1,134 @@
 # Figma ↔ 코드 컴포넌트 매핑
 
-> **이 표는 이전 Figma 파일의 매핑 기록입니다.** 2026-12-09 이관에는 [현재 Figma 디자인 시스템](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=291-636)의 컴포넌트 설명에 있는 `[코드]` 이름과 전달본 코드 신택스 확인 요청서를 기준으로 사용합니다.
+이 표는 생성한 것이다. 손으로 고치지 말고 아래 절차로 다시 만든다.
 
-Figma 마스터와 코드 컴포저블의 대응이다. 이 표는 생성한 것이다.
-손으로 고치지 말고 `scripts` 없이도 재생성할 수 있게 절차를 아래에 적었다.
-
-- 파일 키: `cG6lz8nwzp75bfAXCnMqxx`
-- 노드 URL 형식: `https://www.figma.com/design/cG6lz8nwzp75bfAXCnMqxx/AX-해커톤?node-id=<노드 id의 콜론을 하이픈으로>`
+- 기준: [현재 Figma 디자인 시스템](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=291-636)의 게시 컴포넌트. `Archive · 참고 (앱 미사용)` · `수정 중` 섹션과 `.` · `_`로 시작하는 이름은 뺐다.
+- 기준 시점: 2026-12-10. 아이콘 46종과 상태 바 같은 시스템 UI는 표에 넣지 않는다.
+- 코드 이름은 각 마스터 설명의 `[코드]` 줄과 코드 정의를 맞대어 적었다.
 
 ## Code Connect를 쓰지 못하는 이유
 
-Figma가 이 대응을 Dev Mode에 표시해 주는 기능이 Code Connect다. 지금은 쓸 수 없다.
+Figma Dev Mode에 이 대응을 띄우는 Code Connect는 Organization · Enterprise 플랜의 Dev 또는 Full 시트가 필요하다. 시트가 생기면 `COMPONENT_MAP.json`을 그대로 Code Connect 매핑으로 올린다. label은 `Compose`다.
 
-```
-You need a Dev or Full seat on an Organization or Enterprise plan to use Code Connect.
-```
+## 코드에 있는 컴포넌트 (59종)
 
-`wantedlab` org에서 View 시트다. 파일 편집도 막혀 있어 컴포넌트 설명에 적는 방법도 안 된다.
-Dev 또는 Full 시트가 생기면 아래 표를 그대로 Code Connect 매핑으로 옮길 수 있다.
-label은 `Compose`를 쓴다.
+| 묶음 | Figma 마스터 | 노드 id | 코드 | 파일 | 메모 |
+| -- | -- | -- | -- | -- | -- |
+| Actions | [`Button`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=291-670) | `291:670` | `MedicalMateButton` | `core/designsystem/component/Button.kt` |  |
+| Actions | [`Link / On Image`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3313-4925) | `3313:4925` | `MedicalMateLinkOnImage` | `core/designsystem/component/LinkOnImage.kt` | Figma 설명의 `MedicalMateBannerLink` 대신 이 이름 |
+| Actions | [`Icon Button`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=298-715) | `298:715` | `MedicalMateIconButton` | `core/designsystem/component/IconButton.kt` |  |
+| Actions | [`Social Login Button`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=383-1302) | `383:1302` | `MedicalMateSocialLoginButton` | `core/designsystem/component/SocialLoginButton.kt` |  |
+| Actions | [`Social Login Stack`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=383-1303) | `383:1303` | `MedicalMateSocialLoginStack` | `core/designsystem/component/SocialLoginButton.kt` | 로그인 화면이 버튼 하나를 직접 둔다 |
+| Actions | [`Chip`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=311-823) | `311:823` | `MedicalMateChip` | `core/designsystem/component/Chip.kt` |  |
+| Inputs | [`Severity Slider`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=339-1293) | `339:1293` | `MedicalMateSeveritySlider` | `core/designsystem/component/SeverityInputs.kt` |  |
+| Inputs | [`Text Field`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=295-692) | `295:692` | `MedicalMateTextField` | `core/designsystem/component/TextFields.kt` |  |
+| Inputs | [`Text Area`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=334-1102) | `334:1102` | `MedicalMateTextArea` | `core/designsystem/component/TextFields.kt` |  |
+| Inputs | [`Checkbox`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=311-851) | `311:851` | `MedicalMateCheckbox` | `core/designsystem/component/Selection.kt` |  |
+| Inputs | [`Search Field`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=590-1307) | `590:1307` | `MedicalMateSearchField` | `core/designsystem/component/SearchField.kt` |  |
+| Inputs | [`Time Wheel`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5252-14459) | `5252:14459` | `MedicalMateTimeWheel` | `core/designsystem/component/TimeWheel.kt` |  |
+| Inputs | [`Toggle`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=334-1155) | `334:1155` | `MedicalMateToggle` · `MedicalMateSwitch` | `core/designsystem/component/Selection.kt` |  |
+| Inputs | [`Option Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5124-14105) | `5124:14105` | `MedicalMateOptionRow` | `core/designsystem/component/OptionRow.kt` |  |
+| Inputs | [`Todo Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5253-14475) | `5253:14475` | `MedicalMateTodoRow` | `core/designsystem/component/TodoRow.kt` |  |
+| Contents | [`Card`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=293-656) | `293:656` | `MedicalMateCard` | `core/designsystem/component/Card.kt` |  |
+| Contents | [`Question Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3644-7446) | `3644:7446` | `MedicalMateQuestionRow` | `core/designsystem/component/QuestionRow.kt` |  |
+| Contents | [`List Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=335-1114) | `335:1114` | `MedicalMateListRow` | `core/designsystem/component/Rows.kt` |  |
+| Contents | [`Severity Readout`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=333-1126) | `333:1126` | `MedicalMateSeverityReadout` | `core/designsystem/component/SeverityReadout.kt` |  |
+| Contents | [`Export Preview / Long Image`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3610-10245) | `3610:10245` | `MedicalMateExportPreview` | `core/designsystem/component/ExportPreview.kt` |  |
+| Contents | [`KV Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=333-1100) | `333:1100` | `MedicalMateKvRow` · `MedicalMateEditingKvRow` | `core/designsystem/component/Rows.kt` | `Size=S`는 `MedicalMateKvRowSize.S` |
+| Contents | [`Setting Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3645-2327) | `3645:2327` | `MedicalMateSettingToggleRow` · `MedicalMateSettingNavigationRow` · `MedicalMateSettingValueRow` | `core/designsystem/component/SettingRow.kt` |  |
+| Contents | [`Bubble`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=313-999) | `313:999` | `MedicalMateBubble` | `core/designsystem/component/Bubble.kt` |  |
+| Contents | [`Callout`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=293-657) | `293:657` | `MedicalMateCallout` | `core/designsystem/component/Callout.kt` |  |
+| Contents | [`Section Header`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=4688-11905) | `4688:11905` | `MedicalMateSectionHeader` | `core/designsystem/component/Rows.kt` |  |
+| Contents | [`Avatar`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=311-839) | `311:839` | `MedicalMateAvatar` | `core/designsystem/component/Avatar.kt` |  |
+| Contents | [`Badge`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=311-834) | `311:834` | `MedicalMateBadge` | `core/designsystem/component/Badge.kt` |  |
+| Contents | [`Card / Action`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3313-4946) | `3313:4946` | `MedicalMateActionCard` | `core/designsystem/component/HomeCards.kt` |  |
+| Contents | [`Card / Resume`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3313-4957) | `3313:4957` | `MedicalMateResumeCard` | `core/designsystem/component/HomeCards.kt` |  |
+| Contents | [`Card / Schedule`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3313-4967) | `3313:4967` | `MedicalMateScheduleCard` | `core/designsystem/component/HomeCards.kt` |  |
+| Contents | [`Number Badge`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3644-7400) | `3644:7400` | `MedicalMateNumberBadge` | `core/designsystem/component/NumberBadge.kt` |  |
+| Contents | [`Step Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3644-7457) | `3644:7457` | `MedicalMateStepRow` | `core/designsystem/component/ShareGuide.kt` |  |
+| Contents | [`Hint Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3645-2369) | `3645:2369` | `MedicalMateHintRow` | `core/designsystem/component/ShareGuide.kt` |  |
+| Contents | [`Divider`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=333-1088) | `333:1088` | `MedicalMateDivider` | `core/designsystem/component/Rows.kt` |  |
+| Contents | [`Hospital Card`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5306-14795) | `5306:14795` | `MedicalMateHospitalCard` | `core/designsystem/component/HospitalCard.kt` | 2026-12-10 새 마스터로 다시 게시 |
+| Calendar | [`Calendar Day`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3778-1867) | `3778:1867` | `MedicalMateCalendarDay` | `core/designsystem/component/Calendar.kt` |  |
+| Calendar | [`Calendar Grid`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3778-1868) | `3778:1868` | `MedicalMateCalendarGrid` | `core/designsystem/component/Calendar.kt` |  |
+| Voice | [`Voice Input Mate`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3539-5647) | `3539:5647` | `MedicalMateVoiceInputMate` | `core/designsystem/component/VoiceInputMate.kt` |  |
+| Voice | [`Waveform`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3539-5606) | `3539:5606` | `MateWaveform` | `core/designsystem/component/MateWaveform.kt` |  |
+| Media | [`Home Banner`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3317-5085) | `3317:5085` | `MedicalMateHomeBannerPage` · `MedicalMateHomeBannerHeader` | `core/designsystem/component/HomeBanner.kt` |  |
+| Media | [`Illustration / Share Sheet`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3645-2450) | `3645:2450` | `MedicalMateShareSheetIllustration` | `core/designsystem/component/ShareGuide.kt` |  |
+| Feedback | [`Empty State`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=335-1166) | `335:1166` | `MedicalMateEmptyState` | `core/designsystem/component/EmptyState.kt` |  |
+| Feedback | [`Notice`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=292-668) | `292:668` | `MedicalMateNotice` | `core/designsystem/component/Notice.kt` |  |
+| Feedback | [`Progress Indicator`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=334-1139) | `334:1139` | `MedicalMateProgressIndicator` | `core/designsystem/component/ProgressIndicator.kt` |  |
+| Feedback | [`Tooltip`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=542-1295) | `542:1295` | `MedicalMateTooltip` · `MedicalMateTooltipTrigger` | `core/designsystem/component/Tooltip.kt` · `core/designsystem/component/TooltipTrigger.kt` |  |
+| Feedback | [`Onboarding Progress`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=1155-854) | `1155:854` | `MedicalMateOnboardingProgress` | `core/designsystem/component/OnboardingProgress.kt` |  |
+| Feedback | [`Tooltip Bubble`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=575-1287) | `575:1287` | `MedicalMateTooltipBubble` | `core/designsystem/component/TooltipBubble.kt` |  |
+| Feedback | [`Progress Ring`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=4757-18016) | `4757:18016` | `MedicalMateProgressRing` | `core/designsystem/component/ProgressRing.kt` |  |
+| Feedback | [`Toast`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=4810-3662) | `4810:3662` | `MedicalMateToast` | `core/designsystem/component/Toast.kt` |  |
+| Navigation | [`Nav Bar`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=298-739) | `298:739` | `MedicalMateNavBar` | `core/designsystem/component/NavBar.kt` |  |
+| Navigation | [`Tab Bar`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=319-1026) | `319:1026` | `MedicalMateTabBar` | `core/designsystem/component/TabBar.kt` |  |
+| Navigation | [`Tabs`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=4781-18569) | `4781:18569` | `MedicalMateTabs` | `core/designsystem/component/Tabs.kt` |  |
+| Navigation | [`Footer`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5253-14502) | `5253:14502` | `MedicalMateFooter` | `core/designsystem/component/Footer.kt` |  |
+| Overlays | [`Overlay Scrim`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=335-1189) | `335:1189` | `MedicalMateOverlayScrim` | `core/designsystem/component/OverlayScrim.kt` |  |
+| Overlays | [`Bottom Sheet`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=4691-2050) | `4691:2050` | `MedicalMateBottomSheet` | `core/designsystem/component/BottomSheet.kt` |  |
+| Overlays | [`Dialog`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=312-845) | `312:845` | `MedicalMateDialog` | `core/designsystem/component/Dialog.kt` |  |
+| Brand | [`Logo Lockup`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=351-1303) | `351:1303` | `MedicalMateLogoLockup` | `core/designsystem/component/LogoLockup.kt` | Figma 설명의 `MedicalMateLogo.Lockup` 대신 이 이름 |
+| Notification | [`Notification Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=4768-3683) | `4768:3683` | `MedicalMateNotificationRow` | `core/designsystem/component/NotificationRow.kt` |  |
+| Notification | [`Notification Dot`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=4768-3759) | `4768:3759` | `MedicalMateNotificationDot` | `core/designsystem/component/NotificationDot.kt` |  |
 
-## 구현한 컴포넌트
+## 코드에 공용 컴포넌트가 없는 마스터 (19종)
 
-| Figma 마스터 | 노드 id | 코드 | 파일 |
+대부분 2026-12-09 · 12-10에 새로 게시된 마스터다. 화면이 같은 모양을 직접 그리고 있는 경우가 많다.
+
+| 묶음 | Figma 마스터 | 노드 id | 메모 |
 | -- | -- | -- | -- |
-| `Add Row` | `1129:9199` | `MedicalMateAddRow` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/AddRow.kt` |
-| `Avatar` | `311:839` | `MedicalMateAvatar` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Avatar.kt` |
-| `Badge` | `311:834` | `MedicalMateBadge` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Badge.kt` |
-| `Bottom CTA Bar` | `294:652` | `MedicalMateBottomCtaBar` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/BottomCtaBar.kt` |
-| `Bottom Sheet` | `294:681` | `MedicalMateBottomSheet` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/BottomSheet.kt` |
-| `Bubble` | `313:999` | `MedicalMateBubble` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Bubble.kt` |
-| `Button` | `291:670` | `MedicalMateButton` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Button.kt` |
-| `Callout` | `293:657` | `MedicalMateCallout` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Callout.kt` |
-| `Card` | `293:656` | `MedicalMateCard` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Card.kt` |
-| `Card Pick` | `1129:9198` | `MedicalMateCardPick` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/CardPick.kt` |
-| `Checkbox` | `311:851` | `MedicalMateCheckbox` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Selection.kt` |
-| `Chip` | `311:823` | `MedicalMateChip` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Chip.kt` |
-| `Date Cell` | `335:1188` | `MedicalMateDateCell` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/DateCell.kt` |
-| `Dialog` | `312:845` | `MedicalMateDialog` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Dialog.kt` |
-| `Divider` | `333:1088` | `MedicalMateDivider` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt` |
-| `Doctor Card` | `333:1155` | `MedicalMateDoctorCard` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/DoctorCard.kt` |
-| `Empty State` | `335:1166` | `MedicalMateEmptyState` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/EmptyState.kt` |
-| `Hospital Card` | `1129:9195` | `MedicalMateHospitalCard` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/HospitalCard.kt` |
-| `Icon Button` | `298:715` | `MedicalMateIconButton` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/IconButton.kt` |
-| `KV Row` | `333:1100` | `MedicalMateKvRow` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt` |
-| `List Row` | `335:1114` | `MedicalMateListRow` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt` |
-| `Loading` | `335:1175` | `MedicalMateLoadingSpinner` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Loading.kt` |
-| `Logo Lockup` | `351:1303` | `MedicalMateLogo.Lockup` | `app/src/main/java/com/mist/medicalmate/core/designsystem/MedicalMateLogo.kt` |
-| `Logo Symbol` | `351:1281` | `MedicalMateLogo.Symbol` | `app/src/main/java/com/mist/medicalmate/core/designsystem/MedicalMateLogo.kt` |
-| `Nav Bar` | `298:739` | `MedicalMateNavBar` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/NavBar.kt` |
-| `Notice` | `292:668` | `MedicalMateNotice` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Notice.kt` |
-| `Onboarding Progress` | `1155:854` | `MedicalMateOnboardingProgress` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/OnboardingProgress.kt` |
-| `Overlay Scrim` | `335:1189` | `MedicalMateOverlayScrim` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/OverlayScrim.kt` |
-| `Picker Field` | `1129:9196` | `MedicalMatePickerField` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/PickerField.kt` |
-| `Progress Indicator` | `334:1139` | `MedicalMateProgressIndicator` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/ProgressIndicator.kt` |
-| `Radio` | `311:858` | `MedicalMateRadio` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Selection.kt` |
-| `Search Field` | `590:1307` | `MedicalMateSearchField` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SearchField.kt` |
-| `Section Header` | `334:1156` | `MedicalMateSectionHeader` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt` |
-| `Segmented Control` | `334:1150` | `MedicalMateSegmentedControl` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SegmentedControl.kt` |
-| `Select Bar` | `1129:9200` | `MedicalMateSelectBar` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SelectBar.kt` |
-| `Severity Readout` | `333:1126` | `MedicalMateSeverityReadout` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityReadout.kt` |
-| `Severity Select` | `295:898` | `MedicalMateSeveritySelect` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityInputs.kt` |
-| `Severity Slider` | `339:1293` | `MedicalMateSeveritySlider` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SeverityInputs.kt` |
-| `Social Login Button` | `383:1302` | `MedicalMateSocialLoginButton` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SocialLoginButton.kt` |
-| `Social Login Stack` | `383:1303` | `MedicalMateSocialLoginStack` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SocialLoginButton.kt` |
-| `Source Quote` | `313:1022` | `MedicalMateSourceQuote` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/SourceQuote.kt` |
-| `Tab Bar` | `319:1026` | `MedicalMateTabBar` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/TabBar.kt` |
-| `Text Area` | `334:1102` | `MedicalMateTextArea` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/TextFields.kt` |
-| `Text Field` | `295:692` | `MedicalMateTextField` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/TextFields.kt` |
-| `Toast` | `312:844` | `MedicalMateToast` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Toast.kt` |
-| `Todo Row` | `1129:9197` | `MedicalMateTodoRow` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/TodoRow.kt` |
-| `Toggle` | `334:1155` | `MedicalMateToggle` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/Selection.kt` |
-| `Tooltip` | `542:1295` | `MedicalMateTooltipTrigger` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/TooltipTrigger.kt` |
-| `Tooltip Bubble` | `575:1287` | `MedicalMateTooltipBubble` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/TooltipBubble.kt` |
-| `Voice Input` | `313:993` | `MedicalMateVoiceInput` | `app/src/main/java/com/mist/medicalmate/core/designsystem/component/VoiceInput.kt` |
+| Inputs | [`Select Field`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5226-14206) | `5226:14206` | 2026-12-09 추가. 1r-4 계열 7장. 코드는 `MedicalMatePickerField` |
+| Inputs | [`Field Label`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5253-14477) | `5253:14477` | 2026-12-09 추가. 1r-4 계열 7장 |
+| Contents | [`Card Thumbnail / Long Image`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3610-10202) | `3610:10202` | Android 대응 없음(Figma 설명). Export Preview 안에서 그린다 |
+| Contents | [`Date Chip`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5226-14135) | `5226:14135` | 2026-12-09 추가. 1r-2-A · A2 |
+| Contents | [`Setting Group`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5226-14138) | `5226:14138` | 2026-12-09 추가. 1s-1 · 1s-3. 코드는 `MedicalMateSettingCard` |
+| Contents | [`Surface`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5226-14158) | `5226:14158` | 2026-12-09 추가. 1e-1-X · 1p · 1j-3 계열. 코드는 화면마다 면 · 그림자를 직접 그린다 |
+| Contents | [`When Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5308-15025) | `5308:15025` | 2026-12-10 추가. 1j-3 계열. 코드는 `RecordDetailScreen`이 직접 그린다 |
+| Contents | [`Page Title`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5309-14944) | `5309:14944` | 2026-12-10 추가. 온보딩 · 1b · 1d · 1m-B · 1p 등 14장 |
+| Contents | [`Brief Card`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5313-15350) | `5313:15350` | 2026-12-10 추가. 1e-1 계열 19장. 코드는 `BriefCardBlock` |
+| Calendar | [`Month Head`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5253-14449) | `5253:14449` | 2026-12-09 추가. 1r-1 · 1r-4-D 등 6장 |
+| Voice | [`Mate Card`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3532-5543) | `3532:5543` | Figma 설명은 Android 없음. 코드는 `voice/ui/VoiceCommandPanel.kt`가 그린다 |
+| Media | [`Onboarding Illustration`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3610-10270) | `3610:10270` | 코드는 정적 그림 대신 `profile/ui/OnboardingPreview.kt`(사용자 결정) |
+| Feedback | [`Status Line`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=4792-3649) | `4792:3649` | Figma 설명: 코드에 아직 없음. 와이어프레임에 쓰는 화면이 없다 |
+| Navigation | [`Onboarding Top Bar`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5306-14809) | `5306:14809` | 2026-12-10 추가. V2-00~03. 코드는 `profile/ui` 온보딩 화면이 직접 그린다 |
+| Overlays | [`Sheet Title`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5253-14486) | `5253:14486` | 2026-12-09 추가. 1r-4-S · D · T |
+| Overlays | [`Home Sheet`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=5310-15034) | `5310:15034` | 2026-12-10 추가. 홈 15장. 코드는 `home/ui`가 직접 그린다 |
+| Brand | [`Logo Symbol`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=351-1281) | `351:1281` | 컴포저블이 아니라 `MedicalMateLogo.Mark` 등 drawable |
+| Brand | [`Social Login Button / Kakao Logo`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3004-18434) | `3004:18434` | `R.drawable.ic_kakao_symbol` |
+| Inputs | [`Date Cell`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=335-1188) | `335:1188` | 레거시 · 사용 금지(Figma). 코드에서 지웠다 |
 
-## 대기 중
+## Figma에 마스터가 없는 코드 컴포넌트 (17종)
 
-| Figma 마스터 | 노드 id | 상태 |
+| 코드 | 파일 | 쓰는 곳 |
 | -- | -- | -- |
-| `Body Map` | `387:4164` | `intake/ui/BodyMapCanvas.kt` · `BodyMapCard.kt` |
+| `MedicalMateAddRow` | `core/designsystem/component/AddRow.kt` | 화면 0 · Figma에서 내려감(1r-4가 Select Field로) |
+| `MedicalMateCardPick` | `core/designsystem/component/CardPick.kt` | 1r-4 |
+| `MedicalMateFab` | `core/designsystem/component/Fab.kt` | 1p · 캘린더 |
+| `MedicalMateBottomCtaBar` | `core/designsystem/component/BottomCtaBar.kt` | 화면 0 · 프리뷰만. Figma는 Footer |
+| `MedicalMateDoctorCard` | `core/designsystem/component/DoctorCard.kt` | 화면 0 |
+| `MedicalMateInfoChip` | `core/designsystem/component/ExportPreview.kt` | Export Preview 안 |
+| `MedicalMateLoadingSkeleton` | `core/designsystem/component/Loading.kt` | 화면 0 |
+| `MedicalMateLoadingSpinner` | `core/designsystem/component/Loading.kt` | 8곳 |
+| `MedicalMatePickerField` | `core/designsystem/component/PickerField.kt` | 1r-4. Figma `Select Field`와 대응 확인 필요 |
+| `MedicalMateQuoteBlock` | `core/designsystem/component/QuoteBlock.kt` | 2곳 |
+| `MedicalMateRadio` | `core/designsystem/component/Selection.kt` | 인체도 목록 등 4곳 |
+| `MedicalMateSegmentedControl` | `core/designsystem/component/SegmentedControl.kt` | 2곳 |
+| `MedicalMateSelectBar` | `core/designsystem/component/SelectBar.kt` | 화면 0 |
+| `MedicalMateSettingCard` | `core/designsystem/component/SettingRow.kt` | 1s-1. Figma `Setting Group`과 대응 확인 필요 |
+| `MedicalMateSheetActions` | `core/designsystem/component/BottomSheet.kt` | 화면 0 |
+| `MedicalMateSourceQuote` | `core/designsystem/component/SourceQuote.kt` | 화면 0 |
+| `MedicalMateSeveritySelect` | `core/designsystem/component/SeverityInputs.kt` | 화면 0 |
 
 ## 표를 다시 만드는 방법
 
-컴포넌트를 추가하거나 이름을 바꾸면 이 표도 갱신한다. 각 컴포넌트 파일 KDoc 첫 줄에
-`Figma <노드 id>`를 적어 두었으므로, 코드에서 노드 id와 파일 경로를 긁어 만들 수 있다.
+1. Figma MCP `use_figma`로 디자인 시스템 페이지(`291:636`)의 `COMPONENT_SET` · `COMPONENT`를 읽는다. 위 기준대로 섹션과 이름을 거르고, 설명의 `[코드]` 줄을 함께 뽑는다.
+2. 코드 이름마다 정의 파일을 찾는다.
 
 ```bash
-grep -rn 'Figma \`\?[0-9]\+:[0-9]\+' app/src/main/java/com/mist/medicalmate/core/designsystem
+grep -rlE '^(internal )?fun MedicalMateButton\(' app/src/main/java/com/mist/medicalmate
 ```
+
+3. 이 표와 `COMPONENT_MAP.json`(코드에 있는 컴포넌트만, 컴포저블 하나당 한 줄)을 함께 갱신한다.

@@ -260,8 +260,8 @@ private val BoxSize = 24.dp
 /** 마스터 `Checkbox`(`311:851`)의 `Box` 선 2(D13). */
 private val UncheckedBorderWidth = MedicalMateSize.borderWidth2
 
-/** 마스터 `Box` 안의 `Check` 16. 크기 토큰(18 · 20 · 24)에 없는 값이다. */
-private val CheckSize = 16.dp
+/** 마스터 `Box` 안의 `Check` 16(`size/icon-sm`). */
+private val CheckSize = MedicalMateSize.iconSm
 
 /** 문서의 "선택은 7px ring". */
 private val RadioRingWidth = 7.dp
