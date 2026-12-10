@@ -1,4 +1,4 @@
-package com.mist.medicalmate.profile.ui
+package com.mist.medicalmate.core.designsystem
 
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.runtime.Composable
@@ -13,17 +13,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
 /**
- * 알림 화면의 `설정`으로 들어왔을 때 알림 칸이 보이게 내린다.
+ * 다른 화면이 "이 자리를 보여 달라"며 열었을 때 그 자리가 보이게 내린다.
  *
- * 위의 건강 정보가 읽히면 높이가 바뀌어 알림 칸이 다시 밀려나므로 그때도 한 번 더 내린다. 다른 화면에 다녀오면(1s-2 ·
- * 1s-3) 그 뒤로는 내리지 않는다 — 사람이 옮겨 둔 자리를 되돌리면 안 된다.
+ * 알림 화면의 `설정`이 내 정보의 알림 칸을, 진료 후 기록 알림이 일자 화면의 "이 날 기록"을 이렇게 연다(핸드오프
+ * 가이드의 알림 행 동작). 위쪽 내용이 늦게 읽혀 높이가 바뀌면 그 자리가 다시 밀려나므로 [keys]가 바뀔 때마다 한 번 더
+ * 내린다. 다른 화면에 다녀오면 그 뒤로는 내리지 않는다 — 사람이 옮겨 둔 자리를 되돌리면 안 된다.
  */
 @Composable
-internal fun rememberReminderFocus(focus: Boolean, health: Any?): BringIntoViewRequester {
+internal fun rememberArrivalFocus(focus: Boolean, vararg keys: Any?): BringIntoViewRequester {
     val requester = remember { BringIntoViewRequester() }
     var settled by rememberSaveable { mutableStateOf(!focus) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { settled = true }
-    LaunchedEffect(health, settled) {
+    LaunchedEffect(settled, *keys) {
         if (settled) return@LaunchedEffect
         withFrameNanos { }
         requester.bringIntoView()

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +45,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTodoRow
 import com.mist.medicalmate.core.designsystem.ddayLabel
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
+import com.mist.medicalmate.core.designsystem.rememberArrivalFocus
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 import java.time.format.DateTimeFormatter
@@ -64,7 +67,9 @@ fun CalendarDayScreen(
     callbacks: CalendarDayCallbacks,
     modifier: Modifier = Modifier,
     showSavedToast: Boolean = false,
+    focusRecord: Boolean = false,
 ) {
+    val record = rememberArrivalFocus(focusRecord, state.records, state.card)
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
@@ -95,7 +100,7 @@ fun CalendarDayScreen(
                 ScheduleSection(state = state, callbacks = callbacks)
                 CardSection(state = state, callbacks = callbacks)
                 TodoSection(state = state, callbacks = callbacks)
-                RecordSection(state = state, callbacks = callbacks)
+                RecordSection(state = state, callbacks = callbacks, requester = record)
                 NextEventSection(state = state, callbacks = callbacks)
             }
             if (state.editing) {
@@ -334,35 +339,45 @@ private fun ColumnScope.TodoSection(state: CalendarDayUiState, callbacks: Calend
  * 두는 대신 빈 상태의 안내만 남긴다.
  */
 @Composable
-private fun ColumnScope.RecordSection(state: CalendarDayUiState, callbacks: CalendarDayCallbacks) {
-    MedicalMateSectionHeader(title = stringResource(R.string.calendar_day_record))
-    val records = state.records
-    if (records.isEmpty()) {
-        // 앞날에는 기록하러 가는 버튼을 두지 않는다. 빈 상태의 "진료가 끝나면 … 기록할 수 있어요"가 그 이유다.
-        val card = state.card?.takeIf { state.canRecord }
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            MedicalMateEmptyState(
-                type = MedicalMateEmptyStateType.NO_RECORD,
-                title = stringResource(R.string.calendar_day_record_empty_title),
-                description = stringResource(R.string.calendar_day_record_empty_description),
-                actionLabel = card?.let { stringResource(R.string.calendar_day_record_empty_action) },
-                onActionClick =
-                card?.let {
-                    { callbacks.onRecordAddClick(it.id, it.title, state.schedule?.title, it.clinicAddress) }
-                },
+private fun RecordSection(
+    state: CalendarDayUiState,
+    callbacks: CalendarDayCallbacks,
+    requester: BringIntoViewRequester,
+) {
+    Column(
+        // 진료 후 기록 알림으로 들어오면 이 자리를 보이게 내린다.
+        modifier = Modifier.bringIntoViewRequester(requester),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
+    ) {
+        MedicalMateSectionHeader(title = stringResource(R.string.calendar_day_record))
+        val records = state.records
+        if (records.isEmpty()) {
+            // 앞날에는 기록하러 가는 버튼을 두지 않는다. 빈 상태의 "진료가 끝나면 … 기록할 수 있어요"가 그 이유다.
+            val card = state.card?.takeIf { state.canRecord }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                MedicalMateEmptyState(
+                    type = MedicalMateEmptyStateType.NO_RECORD,
+                    title = stringResource(R.string.calendar_day_record_empty_title),
+                    description = stringResource(R.string.calendar_day_record_empty_description),
+                    actionLabel = card?.let { stringResource(R.string.calendar_day_record_empty_action) },
+                    onActionClick =
+                    card?.let {
+                        { callbacks.onRecordAddClick(it.id, it.title, state.schedule?.title, it.clinicAddress) }
+                    },
+                )
+            }
+            return@Column
+        }
+        records.forEach { record ->
+            MedicalMateListRow(
+                title = record.title,
+                meta = record.meta,
+                onClick = { callbacks.onRecordOpenClick(record.id) },
             )
         }
-        return
-    }
-    records.forEach { record ->
-        MedicalMateListRow(
-            title = record.title,
-            meta = record.meta,
-            onClick = { callbacks.onRecordOpenClick(record.id) },
-        )
     }
 }
 

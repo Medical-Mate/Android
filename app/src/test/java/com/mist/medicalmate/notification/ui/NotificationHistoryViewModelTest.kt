@@ -156,6 +156,17 @@ class NotificationHistoryViewModelTest {
     }
 
     @Test
+    fun `진료 후 기록 알림을 누르면 기록 자리를 보이게 연다`() = runTest {
+        val viewModel =
+            viewModel(history = history(notification("n1", type = VisitNotificationType.AFTER_VISIT_RECORD)))
+        viewModel.load()
+
+        viewModel.onOpen("n1")
+
+        assertEquals(NotificationTarget(VISIT_DATE, 1, focusRecord = true), viewModel.uiState.value.open)
+    }
+
+    @Test
     fun `두 토글이 모두 꺼져 있으면 그렇게 알린다`() {
         val viewModel = viewModel(settings = ReminderSettings(beforeVisit = false, afterVisit = false))
 

@@ -36,12 +36,13 @@ internal data object NotificationDestination
  * 그래프 등록.
  *
  * @param onSettings 상단 `설정`. 내 정보(1s-1)의 알림 칸으로 간다.
- * @param onOpenDay 행을 눌렀다. 그 일정이 지금 있는 날의 일자 화면(1r-2)을 연다.
+ * @param onOpenDay 행을 눌렀다. 그 일정이 지금 있는 날의 일자 화면(1r-2)을 연다. 진료 후 기록 알림이면 마지막 값이 참이고
+ *   일자 화면이 "이 날 기록"을 보이게 연다.
  */
 internal fun NavGraphBuilder.notificationDestination(
     onBack: () -> Unit,
     onSettings: () -> Unit,
-    onOpenDay: (LocalDate, Long) -> Unit,
+    onOpenDay: (LocalDate, Long, Boolean) -> Unit,
 ) {
     composable<NotificationDestination> {
         NotificationRoute(onBack = onBack, onSettings = onSettings, onOpenDay = onOpenDay)
@@ -52,7 +53,7 @@ internal fun NavGraphBuilder.notificationDestination(
 private fun NotificationRoute(
     onBack: () -> Unit,
     onSettings: () -> Unit,
-    onOpenDay: (LocalDate, Long) -> Unit,
+    onOpenDay: (LocalDate, Long, Boolean) -> Unit,
     viewModel: NotificationHistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,7 +69,7 @@ private fun NotificationRoute(
     LaunchedEffect(state.open) {
         val target = state.open ?: return@LaunchedEffect
         viewModel.onOpenHandled()
-        onOpenDay(target.date, target.appointmentId)
+        onOpenDay(target.date, target.appointmentId, target.focusRecord)
     }
     LaunchedEffect(state.gone) {
         if (!state.gone) return@LaunchedEffect

@@ -22,6 +22,8 @@ internal data class VisitReminder(
     val kind: VisitReminderKind = VisitReminderKind.BEFORE_VISIT,
     /** 알림 본문 앞에 적을 병원과 진료과. 없으면 본문이 할 일만 적는다. */
     val clinic: String? = null,
+    /** 이 일정이 가져가는 카드. 진료 후 기록 알림이 뜨기 전에 이 카드로 그 날 기록을 남겼는지 본다. */
+    val cardId: Long? = null,
 )
 
 /** 진료 전 알림과 진료 후 기록 알림(#316). */
@@ -72,6 +74,7 @@ private fun Appointment.reminder(kind: VisitReminderKind, fireAt: LocalDateTime)
     fireAt = fireAt,
     kind = kind,
     clinic = clinic,
+    cardId = cards.firstOrNull()?.id,
 )
 
 /** 시각을 정한 일정의 진료 전 알림. 24시간 전이다. */

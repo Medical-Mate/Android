@@ -160,8 +160,8 @@ internal fun NavGraphBuilder.notificationDestinations(navController: NavHostCont
     notificationDestination(
         onBack = { navController.popBackStack() },
         onSettings = { navController.navigate(MyProfileDestination(focusReminders = true)) },
-        onOpenDay = { date, appointmentId ->
-            navController.navigate(CalendarDayDestination(date.toString(), appointmentId))
+        onOpenDay = { date, appointmentId, focusRecord ->
+            navController.navigate(CalendarDayDestination(date.toString(), appointmentId, focusRecord))
         },
     )
 }

@@ -136,7 +136,9 @@ private fun ExternalLinkSync(
         onboardingCompleted = onboardingCompleted,
         onHandled = onReminderLinkHandled,
     ) { target ->
-        navigate(CalendarDayDestination(target.date.toString(), target.appointmentId)) { launchSingleTop = true }
+        navigate(
+            CalendarDayDestination(target.date.toString(), target.appointmentId, focusRecord = target.focusRecord),
+        ) { launchSingleTop = true }
     }
 
     // 문자 앱에서 예약 문자를 공유받거나 일정 추가를 요청받으면 그 값을 들고 일정 추가(1r-4)를 연다(#270).
