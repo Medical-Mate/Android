@@ -100,7 +100,7 @@ class NotificationHistoryViewModelTest {
     }
 
     @Test
-    fun `한 번 읽은 뒤 다시 읽다 실패하면 목록을 두고 갱신 실패를 알린다`() = runTest {
+    fun `한 번 읽은 뒤 다시 읽다 실패하면 목록을 그대로 두고 알리지 않는다`() = runTest {
         val history = history(notification("n1"))
         val viewModel = viewModel(history = history)
         viewModel.load()
@@ -108,8 +108,7 @@ class NotificationHistoryViewModelTest {
         history.failLoad = true
         viewModel.load()
 
-        assertTrue(viewModel.uiState.value.load is NotificationLoad.Loaded)
-        assertTrue(viewModel.uiState.value.refreshFailed)
+        assertEquals(listOf("n1"), (viewModel.uiState.value.load as NotificationLoad.Loaded).entries.map { it.id })
     }
 
     @Test

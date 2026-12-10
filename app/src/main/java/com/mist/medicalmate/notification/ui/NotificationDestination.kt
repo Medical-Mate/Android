@@ -97,7 +97,6 @@ private fun NotificationRoute(
         notice =
         when {
             state.gone -> HistoryNotice.GONE
-            state.refreshFailed -> HistoryNotice.REFRESH_FAILED
             notificationsBlocked && state.anyEnabled -> HistoryNotice.PERMISSION_OFF
             else -> null
         },

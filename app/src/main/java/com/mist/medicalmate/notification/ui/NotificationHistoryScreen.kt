@@ -47,7 +47,6 @@ internal sealed interface HistoryContent {
 
 internal enum class HistoryNotice {
     PERMISSION_OFF,
-    REFRESH_FAILED,
 
     /** 누른 알림의 일정을 지웠거나 취소했다. 동작 없이 알리기만 한다. */
     GONE,
@@ -123,22 +122,17 @@ internal fun NotificationHistoryScreen(
             }
         }
         if (notice != null) {
-            HistoryToast(notice, onRetry, onDeviceSettings, Modifier.align(Alignment.BottomCenter))
+            HistoryToast(notice, onDeviceSettings, Modifier.align(Alignment.BottomCenter))
         }
     }
 }
 
 /**
- * 권한 꺼짐(Warning · 기기 설정)과 갱신 실패(Danger · 다시 시도) 토스트. 행동이 있어 5초 이상 보인다.
+ * 권한 꺼짐(Warning · 기기 설정) 토스트. 행동이 있어 5초 이상 보인다.
  * 열 수 없는 일정(Info)은 행동 없이 알리기만 한다.
  */
 @Composable
-private fun HistoryToast(
-    notice: HistoryNotice,
-    onRetry: () -> Unit,
-    onDeviceSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun HistoryToast(notice: HistoryNotice, onDeviceSettings: () -> Unit, modifier: Modifier = Modifier) {
     val placed =
         modifier
             .medicalMateBottomInset()
@@ -151,15 +145,6 @@ private fun HistoryToast(
                 tone = MedicalMateToastTone.WARNING,
                 actionLabel = stringResource(R.string.notification_open_settings),
                 onActionClick = onDeviceSettings,
-            )
-
-        HistoryNotice.REFRESH_FAILED ->
-            MedicalMateToast(
-                message = stringResource(R.string.notification_refresh_failed),
-                modifier = placed,
-                tone = MedicalMateToastTone.DANGER,
-                actionLabel = stringResource(R.string.hospital_pick_retry),
-                onActionClick = onRetry,
             )
 
         HistoryNotice.GONE ->
