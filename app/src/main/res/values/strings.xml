@@ -1008,7 +1008,6 @@
     <string name="notification_failed_help">연결 상태를 확인한 뒤 다시 시도해 주세요.</string>
     <string name="notification_permission_off">휴대폰 알림이 꺼져 있어요</string>
     <string name="notification_open_settings">설정 열기</string>
-    <string name="notification_refresh_failed">최신 알림을 불러오지 못했어요</string>
     <!-- 알림 목록의 한 문장 메시지(알림 PRD). %1$s는 "9월 18일 (금) 오전 10:30 서울OO병원 내과"처럼 날짜 · 시각 · 병원을 이은 것이다. -->
     <string name="notification_message_before">%1$s 진료가 있어요.</string>
     <string name="notification_message_after">%1$s 진료에서 들은 말을 남겨 볼까요?</string>

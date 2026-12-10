@@ -40,7 +40,6 @@ internal data class NotificationTarget(
 /**
  * 알림 화면(1n-3)의 상태.
  *
- * @param refreshFailed 목록을 한 번 읽은 뒤 다시 읽다 실패했다. 목록을 그대로 두고 1n-3-TS2 토스트를 띄운다.
  * @param anyEnabled 진료 전 · 진료 후 기록 토글 중 하나라도 켜져 있다. 휴대폰 알림이 꺼져 있을 때 1n-3-TS를 띄우는 조건이다.
  * @param allDisabled 두 토글이 모두 꺼져 있다. 목록이 비었으면 빈 상태 설명이 설정 안내로 바뀐다(1n-3-4).
  * @param gone 누른 알림의 일정을 더 이상 열 수 없다. "이 일정을 더 이상 열 수 없어요." 토스트다.
@@ -48,7 +47,6 @@ internal data class NotificationTarget(
 internal data class NotificationUiState(
     val tab: HistoryTab = HistoryTab.BEFORE_VISIT,
     val load: NotificationLoad = NotificationLoad.Loading,
-    val refreshFailed: Boolean = false,
     val anyEnabled: Boolean = true,
     val allDisabled: Boolean = false,
     val gone: Boolean = false,
@@ -159,18 +157,20 @@ constructor(
     private fun onLoaded(entries: List<VisitNotification>) {
         mutableUiState.update { state ->
             val tab = if (tabChosen) state.tab else initialTab(entries)
-            state.copy(tab = tab, load = NotificationLoad.Loaded(entries), refreshFailed = false)
+            state.copy(tab = tab, load = NotificationLoad.Loaded(entries))
         }
         tabChosen = true
     }
 
+    /**
+     * 읽지 못했다. 처음이면 "알림을 불러오지 못했어요"와 다시 시도다.
+     *
+     * 이미 목록이 있으면 그대로 두고 알리지 않는다. 기기에만 두는 이력이라 다시 읽다 실패하는 일은 저장소가 깨진 경우뿐이고,
+     * 가이드가 기기 저장이면 "최신 알림을 불러오지 못했어요" 토스트를 쓰지 않는다고 적는다(사용자 결정).
+     */
     private fun onFailed() {
         mutableUiState.update { state ->
-            if (state.load is NotificationLoad.Loaded) {
-                state.copy(refreshFailed = true)
-            } else {
-                state.copy(load = NotificationLoad.Failed)
-            }
+            if (state.load is NotificationLoad.Loaded) state else state.copy(load = NotificationLoad.Failed)
         }
     }
 }
