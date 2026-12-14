@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
+import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
@@ -126,6 +127,7 @@ private fun PageBody(shown: OnboardingPage) {
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
                 top = MedicalMateSize.onboardingTop,
+                bottom = MedicalMateSpace.s24,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MedicalMateSize.onboardingGap),

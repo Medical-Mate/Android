@@ -30,7 +30,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinne
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavLeading
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 
@@ -58,14 +57,14 @@ fun HealthEditScreen(state: HealthEditUiState, callbacks: HealthEditCallbacks, m
             title = stringResource(R.string.health_edit_title),
             leading = MedicalMateNavLeading.CLOSE,
             onLeadingClick = callbacks.onCloseClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
         )
         if (state.loading) {
             MedicalMateLoadingSpinner(modifier = Modifier.weight(1f))
         } else {
             EditContent(state = state, callbacks = callbacks)
         }
-        MedicalMateFooter(buttonSpacing = MedicalMateSpace.s12) {
+        // 1s-2의 Footer만 아래가 12다(12-09 정본). 시스템 내비게이션 바가 있으면 그 높이가 우선한다.
+        MedicalMateFooter(buttonSpacing = MedicalMateSpace.s12, bottomPadding = MedicalMateSpace.s12) {
             if (state.saveFailed) {
                 Text(
                     text = stringResource(R.string.profile_setup_save_failed),

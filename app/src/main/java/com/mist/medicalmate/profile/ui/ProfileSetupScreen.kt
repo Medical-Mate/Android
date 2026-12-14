@@ -20,10 +20,10 @@ import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateChip
+import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateProgressIndicator
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTextField
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTooltip
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
@@ -58,7 +58,6 @@ fun ProfileSetupScreen(
         MedicalMateNavBar(
             title = stringResource(R.string.profile_setup_title),
             onLeadingClick = onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
         )
         Column(
             modifier =
@@ -90,7 +89,6 @@ fun ProfileSetupScreen(
                 onValueChange = onNoteChange,
                 label = stringResource(R.string.profile_setup_other_label),
                 placeholder = stringResource(R.string.profile_setup_other_placeholder),
-                helperText = stringResource(R.string.profile_setup_other_helper),
             )
         }
         Footer(state = state, onNextClick = onNextClick)
@@ -160,19 +158,7 @@ private fun Options(step: ProfileSetupStep, chosen: Set<String>, onOptionToggle:
  */
 @Composable
 private fun Footer(state: ProfileSetupUiState, onNextClick: () -> Unit) {
-    Column(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .background(MedicalMateTheme.colors.bgSurface)
-            .padding(
-                start = MedicalMateSize.gutter,
-                end = MedicalMateSize.gutter,
-                top = MedicalMateSpace.s12,
-                bottom = MedicalMateSpace.s8,
-            ),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-    ) {
+    MedicalMateFooter(buttonSpacing = MedicalMateSpace.s12) {
         if (state.saveFailed) {
             Text(
                 text = stringResource(R.string.profile_setup_save_failed),

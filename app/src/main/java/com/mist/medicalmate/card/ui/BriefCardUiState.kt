@@ -97,7 +97,7 @@ enum class BriefCardFooterAction {
     /** Outline "진료 일정 보기". 그 일정의 일자 화면으로 간다. */
     VIEW_SCHEDULE,
 
-    /** Tonal "진료 후 기록하기". 그 일정의 병원 확인(1m-12)부터 간다. */
+    /** Primary "진료 후 기록하기". 그 일정의 병원 확인(1m-12)부터 간다. */
     RECORD_VISIT,
 }
 

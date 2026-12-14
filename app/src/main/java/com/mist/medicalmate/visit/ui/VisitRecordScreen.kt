@@ -30,7 +30,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateTyp
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
@@ -62,7 +61,6 @@ fun VisitRecordScreen(
         MedicalMateNavBar(
             title = stringResource(R.string.visit_record_title),
             onLeadingClick = callbacks.onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
             actionLabel = content?.let { stringResource(navActionLabel(it)) },
             onActionClick = content?.let { { onNavAction(it, callbacks) } },
             actionEnabled = content?.saving != true,

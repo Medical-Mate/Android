@@ -57,7 +57,7 @@ fun LoginScreen(
             .fillMaxSize()
             .padding(horizontal = MedicalMateSize.gutter),
     ) {
-        Spacer(Modifier.height(MedicalMateSpace.s24))
+        Spacer(Modifier.height(MedicalMateSize.contentTop))
         Spacer(Modifier.weight(1f))
         Hero()
         Spacer(Modifier.weight(1f))
@@ -126,7 +126,7 @@ private fun Actions(state: LoginUiState, restoreFailed: Boolean, onKakaoLoginCli
         Text(
             text = stringResource(R.string.login_disclaimer),
             style = MedicalMateTheme.typography.bodyS,
-            color = MedicalMateTheme.colors.fgSubtle,
+            color = MedicalMateTheme.colors.fgTertiary,
         )
     }
 }

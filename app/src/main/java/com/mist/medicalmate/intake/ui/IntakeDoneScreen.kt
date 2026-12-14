@@ -23,7 +23,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateStatusIconBadge
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 
 /**
  * 와이어프레임 1c-5. Figma `1041:3655`.
@@ -57,7 +56,6 @@ fun IntakeDoneScreen(
         MedicalMateNavBar(
             title = stringResource(R.string.intake_title),
             onLeadingClick = onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
         )
         DoneMessage(modifier = Modifier.weight(1f))
         MedicalMateFooter {

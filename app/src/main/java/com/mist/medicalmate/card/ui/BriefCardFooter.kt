@@ -25,7 +25,7 @@ import java.time.LocalDate
  * 개체를 통째로 지우는 것이라 문서가 하단 Danger CTA와 확인 대화상자를 함께 요구한다.
  *
  * 읽는 중에는 그 카드의 일정으로 갈린다([footerAction]). 일정이 없으면 `진료 일정 잡기`, 앞날 일정이면 Outline
- * `진료 일정 보기`, 당일이거나 지났으면 Tonal `진료 후 기록하기`다. 시안 1e-1의 `저장하기`는 걷어냈다(#338) —
+ * `진료 일정 보기`, 당일이거나 지났으면 Primary `진료 후 기록하기`다. 시안 1e-1의 `저장하기`는 걷어냈다(#338) —
  * 카드가 만들 때부터 확정돼 있다(Backend#181).
  *
  * 저장에 실패하면 버튼 위에 왜 안 됐는지를 적는다. 아무 말도 하지 않으면 버튼이 안 먹는 것으로 읽고 계속 누르게
@@ -60,7 +60,7 @@ internal fun BriefCardFooter(state: BriefCardUiState.Content, today: LocalDate, 
                         if (appointment != null) callbacks.onViewScheduleClick(appointment)
                     }
                 BriefCardFooterAction.RECORD_VISIT ->
-                    Triple(R.string.brief_card_record_visit, MedicalMateButtonType.TONAL) {
+                    Triple(R.string.brief_card_record_visit, MedicalMateButtonType.PRIMARY) {
                         if (appointment != null) callbacks.onRecordVisitClick(appointment)
                     }
             }
