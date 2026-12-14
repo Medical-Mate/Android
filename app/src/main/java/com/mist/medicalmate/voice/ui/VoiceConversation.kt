@@ -113,7 +113,7 @@ internal class VoiceConversation(
         val reply = targets.current?.handle(text) ?: VoiceReply.NotMine
         trace.log { "대화: \"$text\" → 화면 ${reply::class.simpleName}" }
         when (reply) {
-            is VoiceReply.Done -> say(VoiceMessage(reply.message, reply.args), false, reply.question)
+            is VoiceReply.Done -> say(VoiceMessage(reply.message, reply.args, reply.answer), false, reply.question)
             is VoiceReply.Confirm -> {
                 pending = reply
                 pendingFrom = targets.current

@@ -29,8 +29,12 @@ fun interface VoiceTarget {
     suspend fun handle(text: String): VoiceReply
 }
 
-/** 막대에 적을 한 줄. 문구는 리소스이고 [args]가 그 안에 들어간다. */
-data class VoiceText(@StringRes val text: Int, val args: List<String> = emptyList())
+/**
+ * 막대에 적을 한 줄. 문구는 리소스이고 [args]가 그 안에 들어간다.
+ *
+ * @param answer 물은 것에 대한 답이다. 막대가 마스터의 `답` 상태(본문 `Body/L` 한 덩이, 아래 줄 없음)로 그린다.
+ */
+data class VoiceText(@StringRes val text: Int, val args: List<String> = emptyList(), val answer: Boolean = false)
 
 /** 화면이 받아쓴 말을 어떻게 처리했는지. 문구는 리소스 id로 돌려주고 막대가 그린다. */
 sealed interface VoiceReply {
@@ -41,6 +45,7 @@ sealed interface VoiceReply {
      * 처리했다. 막대는 닫지 않고 다음 말을 기다린다.
      *
      * @param args 문구에 끼울 값. 날짜·병원처럼 화면이 이미 글로 만든 것이다.
+     * @param answer 물은 것에 대한 답("다음 진료 언제야")이다. 막대가 `답` 상태로 그린다.
      * @param question 이어서 물을 것. 빠진 칸이나 골라야 할 것이 있으면 화면이 되묻는다.
      *   사용자는 막대를 보고 다시 말한다.
      */
@@ -48,6 +53,7 @@ sealed interface VoiceReply {
         @StringRes val message: Int,
         val args: List<String> = emptyList(),
         val question: VoiceText? = null,
+        val answer: Boolean = false,
     ) : VoiceReply
 
     /**

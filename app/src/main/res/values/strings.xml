@@ -842,8 +842,10 @@
     <string name="voice_home_not_ready">홈을 아직 불러오는 중이에요</string>
     <string name="voice_home_resumed">%1$s, 하던 증상 정리를 열었어요</string>
     <string name="voice_home_no_resume">이어서 할 증상 정리가 없어요</string>
-    <string name="voice_home_next_visit">다음 진료는 %1$s예요</string>
-    <string name="voice_home_next_visit_at">다음 진료는 %1$s, %2$s예요</string>
+    <string name="voice_home_next_visit_first">%1$s 초진이에요</string>
+    <string name="voice_home_next_visit_follow_up">%1$s 재진이에요</string>
+    <string name="voice_home_next_visit_at_first">%1$s,\n%2$s 초진이에요</string>
+    <string name="voice_home_next_visit_at_follow_up">%1$s,\n%2$s 재진이에요</string>
     <string name="voice_home_no_visit">잡아 둔 진료 일정이 없어요</string>
     <string name="voice_home_ask_add">잡으려면 "일정 추가해 줘"라고 해 주세요</string>
     <string name="voice_home_tomorrow_card">내일 가져갈 카드를 열었어요</string>
