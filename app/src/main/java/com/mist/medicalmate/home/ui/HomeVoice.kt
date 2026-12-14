@@ -123,17 +123,23 @@ private fun HomeUiState.Content.bannerAnswer(voice: HomeVoice, callbacks: HomeCa
     else -> null
 }
 
-/** "10월 20일 (월) 오후 3:00, 서울OO병원 내과예요". 시각이나 병원이 없으면 그 자리를 뺀다. */
-private fun nextVisitReply(schedule: HomeSchedule): VoiceReply {
+/**
+ * 1n-1-M3의 `Mate Card` `답`: "9월 25일 (금) 오전 10:30,⏎서울OO병원 내과 재진이에요". 가장 가까운 진료다. 시각이나
+ * 병원이 없으면 그 자리를 빼고, 초진 · 재진은 홈의 일정 카드와 같은 값([HomeSchedule.followUp])으로 가른다.
+ */
+internal fun nextVisitReply(schedule: HomeSchedule): VoiceReply.Done {
     val day =
         schedule.date.format(DAY) + " (" + schedule.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN) + ")"
     val time = schedule.time?.let { " " + it.format(TIME) }.orEmpty()
     val clinic = listOfNotNull(schedule.clinic, schedule.department).joinToString(" ")
-    return if (clinic.isEmpty()) {
-        VoiceReply.Done(R.string.voice_home_next_visit, listOf(day + time))
-    } else {
-        VoiceReply.Done(R.string.voice_home_next_visit_at, listOf(day + time, clinic))
-    }
+    val message =
+        when {
+            clinic.isEmpty() && schedule.followUp -> R.string.voice_home_next_visit_follow_up
+            clinic.isEmpty() -> R.string.voice_home_next_visit_first
+            schedule.followUp -> R.string.voice_home_next_visit_at_follow_up
+            else -> R.string.voice_home_next_visit_at_first
+        }
+    return VoiceReply.Done(message, listOfNotNull(day + time, clinic.ifEmpty { null }), answer = true)
 }
 
 private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("M월 d일", Locale.KOREAN)

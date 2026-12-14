@@ -62,13 +62,16 @@ import com.mist.medicalmate.core.voice.rememberVoiceScrollState
  * 하나씩 붙여 패널이 화면 절반을 덮었다. 줄은 세 줄까지 보이고 넘치면 그 안에서 굴린다.
  *
  * 물음은 말하는 동안에도 남긴다(#284) — 목록을 보며 답하는 중에 목록이 사라지면 안 된다. 그래서 말하는 중에
- * 물음이 있으면 "듣고 있어요" 대신 물음을 적는다. 마스터의 `답` 상태(물은 것에 답하는 본문)는 그런 질문을
- * 알아듣는 명령이 아직 없어 쓰는 자리가 없다.
+ * 물음이 있으면 "듣고 있어요" 대신 물음을 적는다.
+ *
+ * **물은 것에 답하면 `답` 상태다**(1n-1-M3) — "다음 진료 언제야"에 가장 가까운 진료를 답한다. 위 목록도 아래 줄도
+ * 없이 파형 · 본문(`Body/L` `fg/default`) · 닫기 한 줄이고 사이가 12다. 다시 말하기 시작하면 말하는 중으로 돌아간다.
  */
 @Composable
 internal fun VoiceCommandPanel(panel: VoicePanel, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val shape = MedicalMateRadius.xl
     val question = panel.question?.resolve()?.sentencePerLine()?.let(::splitChoices)
+    val answer = panel.message.answer && panel.heard.isBlank() && question == null
     Column(
         modifier =
         modifier
@@ -87,6 +90,8 @@ internal fun VoiceCommandPanel(panel: VoicePanel, onDismiss: () -> Unit, modifie
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
     ) {
         when {
+            answer -> Unit
+
             question != null && question.items.isNotEmpty() -> {
                 ChoiceGuide(question)
                 MedicalMateDivider()
@@ -97,7 +102,7 @@ internal fun VoiceCommandPanel(panel: VoicePanel, onDismiss: () -> Unit, modifie
                 MedicalMateDivider()
             }
         }
-        Main(panel = panel, question = question?.rest, onDismiss = onDismiss)
+        Main(panel = panel, question = question?.rest, answer = answer, onDismiss = onDismiss)
     }
 }
 
@@ -210,31 +215,37 @@ private fun ChoiceRow(number: Int, choice: VoiceChoice) {
     }
 }
 
-/** 아랫줄. 파형 · 지금 할 말과 그 아래 한 줄 · 닫기다. [question]은 고를 것을 떼어 낸 물음이다. */
+/**
+ * 아랫줄. 파형 · 지금 할 말과 그 아래 한 줄 · 닫기다. [question]은 고를 것을 떼어 낸 물음이다.
+ *
+ * [answer]면 마스터의 `State=Answer`다 — 사이 12에 본문(`Body/L` `fg/default`) 한 덩이이고 아래 줄이 없다.
+ */
 @Composable
-private fun Main(panel: VoicePanel, question: String?, onDismiss: () -> Unit) {
+private fun Main(panel: VoicePanel, question: String?, answer: Boolean, onDismiss: () -> Unit) {
     val colors = MedicalMateTheme.colors
     val speaking = panel.heard.isNotBlank()
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s14),
+        horizontalArrangement = Arrangement.spacedBy(if (answer) MedicalMateSpace.s12 else MedicalMateSpace.s14),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Wave(heard = panel.heard)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4)) {
             Text(
                 text = if (speaking) panel.heard else panel.message.resolve().sentencePerLine(),
-                style = MedicalMateTheme.typography.headingS,
+                style = if (answer) MedicalMateTheme.typography.bodyL else MedicalMateTheme.typography.headingS,
                 color = colors.fgDefault,
                 maxLines = if (speaking) HEARD_MAX_LINES else Int.MAX_VALUE,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             // 화면이 되묻는 것. 고를 것을 한 줄에 하나씩 적을 수 있어(#284) 자르지 않는다.
-            Text(
-                text = question ?: stringResource(panel.voice.titleRes),
-                style = MedicalMateTheme.typography.bodyS,
-                color = if (question != null) colors.fgPrimary else colors.fgSubtle,
-            )
+            if (!answer) {
+                Text(
+                    text = question ?: stringResource(panel.voice.titleRes),
+                    style = MedicalMateTheme.typography.bodyS,
+                    color = if (question != null) colors.fgPrimary else colors.fgSubtle,
+                )
+            }
         }
         MedicalMateIconButton(
             onClick = onDismiss,
@@ -324,18 +335,34 @@ private val GuideRowMinHeight = 36.dp
 
 private val GuideIconCircle = 28.dp
 
+/** 위는 듣는 중 · 가이드, 아래는 `답`(1n-1-M3)이다. */
 @Preview
 @Composable
 private fun VoiceCommandPanelPreview() {
     MedicalMateTheme {
-        VoiceCommandPanel(
-            panel =
-            VoicePanel(
-                voice = MedicalMateVoiceState.LISTENING,
-                message = VoiceMessage(R.string.voice_command_hint),
-                suggestions = GLOBAL_SUGGESTIONS,
-            ),
-            onDismiss = {},
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s16)) {
+            VoiceCommandPanel(
+                panel =
+                VoicePanel(
+                    voice = MedicalMateVoiceState.LISTENING,
+                    message = VoiceMessage(R.string.voice_command_hint),
+                    suggestions = GLOBAL_SUGGESTIONS,
+                ),
+                onDismiss = {},
+            )
+            VoiceCommandPanel(
+                panel =
+                VoicePanel(
+                    voice = MedicalMateVoiceState.LISTENING,
+                    message =
+                    VoiceMessage(
+                        R.string.voice_home_next_visit_at_follow_up,
+                        listOf("9월 25일 (금) 오전 10:30", "서울OO병원 내과"),
+                        answer = true,
+                    ),
+                ),
+                onDismiss = {},
+            )
+        }
     }
 }
