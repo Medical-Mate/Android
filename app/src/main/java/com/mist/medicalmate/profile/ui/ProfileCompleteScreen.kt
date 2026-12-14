@@ -68,8 +68,13 @@ fun ProfileCompleteScreen(onFinished: () -> Unit, modifier: Modifier = Modifier)
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20, Alignment.CenterVertically),
+                .padding(
+                    start = MedicalMateSize.gutter,
+                    top = MedicalMateSize.contentTop,
+                    end = MedicalMateSize.gutter,
+                    bottom = MedicalMateSize.contentBottom,
+                ),
+            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             ProfileCompleteMotion()

@@ -37,7 +37,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateHospitalCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.model.MAX_BRIEF_CARD_QUESTIONS
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -94,7 +93,6 @@ fun BriefCardScreen(
         MedicalMateNavBar(
             title = stringResource(R.string.brief_card_title),
             onLeadingClick = callbacks.onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
             actionLabel = content?.let { stringResource(navActionLabel(it)) },
             onActionClick = content?.let { { onNavAction(it, callbacks) } },
         )

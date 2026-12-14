@@ -31,7 +31,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingGroup
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingNavigationRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingToggleRow
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
@@ -70,7 +69,6 @@ fun MyProfileScreen(
             MedicalMateNavBar(
                 title = stringResource(R.string.my_profile_title),
                 onLeadingClick = callbacks.onBackClick,
-                surface = MedicalMateSurfaceStyle.GLASS,
             )
             Column(
                 modifier =

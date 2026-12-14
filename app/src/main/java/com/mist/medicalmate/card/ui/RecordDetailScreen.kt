@@ -32,7 +32,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateWhenRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateWhenRowState
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
@@ -66,7 +65,6 @@ fun RecordDetailScreen(
         MedicalMateNavBar(
             title = stringResource(R.string.record_detail_title),
             onLeadingClick = onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
         )
         when (state) {
             RecordDetailUiState.Loading ->

@@ -23,7 +23,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateOptionRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 import java.time.LocalDate
@@ -62,7 +61,6 @@ fun ClinicConfirmScreen(
         MedicalMateNavBar(
             title = stringResource(R.string.visit_note_title),
             onLeadingClick = onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
         )
         ConfirmContent(
             clinic = clinic,

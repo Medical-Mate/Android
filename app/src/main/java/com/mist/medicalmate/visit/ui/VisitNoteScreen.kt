@@ -41,7 +41,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
 import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitleType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurface
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTextArea
 import com.mist.medicalmate.core.designsystem.component.MedicalMateVoiceInputMate
@@ -75,7 +74,6 @@ fun VisitNoteScreen(state: VisitNoteUiState, callbacks: VisitNoteCallbacks, modi
         MedicalMateNavBar(
             title = stringResource(R.string.visit_note_title),
             onLeadingClick = callbacks.onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
         )
         Box(modifier = Modifier.weight(1f)) {
             NoteContent(state = state, callbacks = callbacks)

@@ -24,7 +24,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingGroup
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingValueRow
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTimeWheel
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -51,7 +50,6 @@ fun ReminderTimeScreen(
         MedicalMateNavBar(
             title = stringResource(R.string.reminder_time_title),
             onLeadingClick = onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
         )
         Column(
             modifier =

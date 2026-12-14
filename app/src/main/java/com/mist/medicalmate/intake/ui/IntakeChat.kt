@@ -335,7 +335,7 @@ private const val SPEAKING_KEY = "speaking"
 
 private const val TYPING_DOTS = 3
 
-private val TypingDotSize = 8.dp
+private val TypingDotSize = 7.dp
 
 /** 점이 떠오르는 높이와 쉬고 있을 때의 흐릿함. */
 private val TypingDotLift = 4.dp

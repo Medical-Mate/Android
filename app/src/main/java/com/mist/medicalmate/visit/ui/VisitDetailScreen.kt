@@ -20,7 +20,6 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
-import com.mist.medicalmate.core.designsystem.component.MedicalMateSurfaceStyle
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
 
@@ -47,7 +46,6 @@ fun VisitDetailScreen(
         MedicalMateNavBar(
             title = stringResource(R.string.visit_record_title),
             onLeadingClick = onBackClick,
-            surface = MedicalMateSurfaceStyle.GLASS,
         )
         when (state) {
             VisitRecordUiState.Loading -> MedicalMateLoadingSpinner(modifier = Modifier.weight(1f))
