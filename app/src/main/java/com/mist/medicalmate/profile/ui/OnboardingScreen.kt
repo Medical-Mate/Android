@@ -39,7 +39,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitleType
  * 로그인 뒤 한 번 지나간다. 상단 바에 Nav Bar를 두지 않는다. 뒤로 갈 곳이 로그인이라
  * 돌아가면 로그아웃처럼 읽힌다. 앞으로 가는 길과 건너뛰는 길만 둔다. 시안도 그렇다.
  *
- * **장은 프로토타입대로 겹쳐 바뀐다**(#318). 12월 정본의 온보딩 프로토타입의 다음 버튼이 `DISSOLVE` 350ms
+ * **장은 프로토타입대로 겹쳐 바뀐다**(#318). 12월 정본의 온보딩 프로토타입의 다음 버튼이 `DISSOLVE` 280ms
  * `EASE_IN_AND_OUT`으로 다음 장을 연다. 전에는 #227에서 정한 대로 옆으로 밀렸는데 시안에 맞춰 바꿨다. 되짚을
  * 때도 같은 전환이다.
  *
@@ -143,7 +143,7 @@ private fun PageBody(shown: OnboardingPage) {
 }
 
 /** 프로토타입의 `DISSOLVE` 길이다. */
-private const val PAGE_DURATION = 350
+private const val PAGE_DURATION = 280
 
 /** Figma의 `EASE_IN_AND_OUT`. */
 private val FigmaEaseInAndOut = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
