@@ -22,7 +22,8 @@ CLAUDE.md 8절에 "사용자 결정"으로 적힌 것이 모두 여기에 든다
 - 크기가 같아 헷갈리는 글자: `Body/L` · `Heading/S` · `Body/L Strong`(17), `Label/M` · `Body/S Strong`(13).
 - 글자색: `fg/subtle`과 `fg/tertiary`, `fg/primary`와 `fg/link`.
 - 사용 중지 아이콘: `Hospital`(건물+십자) · `heart-pulse` · `Pill`.
-- 변형 이름과 그림이 달랐던 곳: 1r-4 상단 바(`Leading=Close`인데 ‹), 1j-1 편집(`Leading=Back`인데 아이콘 없음).
+- 상단 바: 1r-4는 닫기(X), 1j-1 편집은 왼쪽이 비고 오른쪽이 "취소"다(2026-12-15 디자인 답변으로 Figma도 고침). 1r-4-C는 Figma가 ‹인데 앱은 같은 화면이라 X다.
+- 카드의 축 이름은 시안의 예시가 아니라 AI 저장소 `docs/api-previsit.md`의 표를 본다.
 - Text Area는 Text Field와 면이 다르다. 그림자가 없고 선으로 세우며, 비었을 때만 `bg/subtle`이다.
 - `Badge`에 최소 폭 52가 있다. 짧은 글자를 넣은 자리의 폭을 본다.
 - `KV Row`의 강조는 미리보기가 아니라 실제 데이터(`CardMapping` · `RecordDetailViewModel`)에서 켜지는지 본다.
@@ -30,6 +31,9 @@ CLAUDE.md 8절에 "사용자 결정"으로 적힌 것이 모두 여기에 든다
 - `strings.xml`의 `"`는 `\"`로 적는다. 그냥 적으면 화면에서 사라진다.
 - M3 `Switch`는 손잡이 내용의 폭이 0이면 꺼짐 손잡이를 작게 그린다. 빈 람다로는 안 되고 크기 있는 `Spacer`를 둔다.
 - `ModalBottomSheet`의 `modifier`에 그림자를 걸면 시트를 따라 움직이지 않는다.
+- `ModalBottomSheet`의 열고 닫는 길이는 material3 1.4.0에서 바꿀 수 없다(`MotionScheme`이 `internal`). 버전을 올릴 때 시안의 0.3초 `EASE_OUT`을 넣는다.
+- 모션은 프레임의 `reactions`를 모두 뽑아 대조한다. 전환이 없는 이동은 값이 빠진 것이 아니라 바로 바뀌는 것이다. 뒤로 가기(`BACK`)는 온 길의 전환을 되감는다.
+- `AnimatedContent`에 `fillMaxSize`를 주면 안의 내용도 그 크기로 늘어난다. 가운데 둘 것은 안에서 `Box`로 감싼다.
 - 폭을 고정한 글자 자리는 글꼴 배율 1.15에서도 본다.
 
 ## 수정과 PR
