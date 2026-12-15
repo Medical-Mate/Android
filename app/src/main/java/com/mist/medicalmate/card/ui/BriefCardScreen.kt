@@ -240,7 +240,8 @@ private fun ColumnScope.CardContent(
                 } else {
                     Modifier
                 },
-                items = state.items,
+                items = state.rows,
+                removedItems = state.removedRows,
                 editing = state.editing,
                 onItemValueChange = callbacks.edit::onItemValueChange,
                 onItemDeleteClick = if (state.editing) callbacks.edit::onItemDeleteClick else null,

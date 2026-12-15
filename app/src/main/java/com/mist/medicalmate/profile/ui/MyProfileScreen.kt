@@ -311,7 +311,7 @@ private fun HealthCard(health: HealthSummary) {
         MedicalMateKvRow(
             key = stringResource(R.string.my_profile_health_allergies),
             value = summaryText(health.allergies),
-            type = MedicalMateKvRowType.LINK,
+            type = MedicalMateKvRowType.EMPHASIS,
         )
     }
 }

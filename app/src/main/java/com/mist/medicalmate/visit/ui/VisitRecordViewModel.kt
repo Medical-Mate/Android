@@ -133,7 +133,7 @@ internal constructor(
         val content = mutableUiState.value as? VisitRecordUiState.Content
         val draft = content?.draft
         if (content == null || draft == null || content.saving) return
-        mutableUiState.value = content.copy(record = content.record.copy(items = draft.items), draft = null)
+        mutableUiState.value = content.copy(record = content.record.copy(items = draft.keptItems), draft = null)
         onSaveClick(cardId, onFailed, onSaved)
     }
 

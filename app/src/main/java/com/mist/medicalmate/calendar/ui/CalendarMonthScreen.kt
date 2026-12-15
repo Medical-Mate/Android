@@ -140,8 +140,8 @@ fun CalendarMonthScreen(
  * 일정이 없고 카드만 쓴 날을 눌렀을 때 뜬다. 갈 화면이 없는 날이라 그 자리에서 무엇이
  * 있는지 보여주고, 일정을 만들면 그때부터 일자 화면이 열린다.
  *
- * 날짜와 섹션 머리와 줄을 한 `Column`으로 묶는다. 시트가 자식 사이에 12를 두는데 시안은
- * 이 셋을 붙여 두고 `Section Header`의 안쪽 여백으로만 띄운다.
+ * 날짜와 안내와 섹션 머리와 줄을 한 `Column`으로 묶는다. 시트가 자식 사이에 14를 두는데 시안은
+ * 이들을 붙여 두고 `Section Header`의 안쪽 여백으로만 띄운다.
  *
  * 일정 만들기는 캘린더의 + 버튼과 같은 곳으로 간다. 그 화면(1r-4)이 아직 없어서 둘 다
  * 목적지가 비어 있다.
@@ -158,34 +158,40 @@ private fun CardSheet(
     onScheduleClick: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    MedicalMateBottomSheet(onDismissRequest = onDismissRequest) {
-        Column {
+    MedicalMateBottomSheet(
+        onDismissRequest = onDismissRequest,
+        grabberColor = MedicalMateTheme.colors.borderSubtle,
+    ) {
+        // 버튼과의 사이는 시트의 14에 이 12를 더한 26이다.
+        Column(modifier = Modifier.padding(bottom = MedicalMateSpace.s12)) {
             Text(
                 text = date.format(dayFormat),
-                style = MedicalMateTheme.typography.headingS,
+                style = MedicalMateTheme.typography.headingM,
                 color = MedicalMateTheme.colors.fgDefault,
+            )
+            Text(
+                text =
+                stringResource(
+                    if (card.scheduledOn == null) {
+                        R.string.calendar_card_sheet_hint
+                    } else {
+                        R.string.calendar_card_sheet_hint_scheduled
+                    },
+                ),
+                style = MedicalMateTheme.typography.bodyS,
+                color = MedicalMateTheme.colors.fgSubtle,
+                modifier = Modifier.padding(top = MedicalMateSpace.s4),
             )
             MedicalMateSectionHeader(title = stringResource(R.string.calendar_card_sheet_section))
             MedicalMateListRow(
                 title = card.title,
                 meta = dayCardMeta(card),
                 badge = dayCardStatus(card),
+                badgeTone = dayCardTone(card),
                 type = MedicalMateListRowType.BADGE,
                 onClick = { onCardOpenClick(card.id) },
             )
         }
-        Text(
-            text =
-            stringResource(
-                if (card.scheduledOn == null) {
-                    R.string.calendar_card_sheet_hint
-                } else {
-                    R.string.calendar_card_sheet_hint_scheduled
-                },
-            ),
-            style = MedicalMateTheme.typography.bodyS,
-            color = MedicalMateTheme.colors.fgSubtle,
-        )
         MedicalMateButton(
             label =
             stringResource(

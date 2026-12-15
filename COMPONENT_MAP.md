@@ -36,7 +36,7 @@ Figma Dev Mode에 이 대응을 띄우는 Code Connect는 Organization · Enterp
 | Contents | [`List Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=335-1114) | `335:1114` | `MedicalMateListRow` | `core/designsystem/component/Rows.kt` |  |
 | Contents | [`Severity Readout`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=333-1126) | `333:1126` | `MedicalMateSeverityReadout` | `core/designsystem/component/SeverityReadout.kt` |  |
 | Contents | [`Export Preview / Long Image`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3610-10245) | `3610:10245` | `MedicalMateExportPreview` | `core/designsystem/component/ExportPreview.kt` |  |
-| Contents | [`KV Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=333-1100) | `333:1100` | `MedicalMateKvRow` · `MedicalMateEditingKvRow` | `core/designsystem/component/Rows.kt` | `Size=S`는 `MedicalMateKvRowSize.S` |
+| Contents | [`KV Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=333-1100) | `333:1100` | `MedicalMateKvRow` · `MedicalMateEditingKvRow` · `MedicalMateRemovedKvRow` | `core/designsystem/component/KvRow.kt` | `Size=S`는 `MedicalMateKvRowSize.S` |
 | Contents | [`Setting Row`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=3645-2327) | `3645:2327` | `MedicalMateSettingToggleRow` · `MedicalMateSettingNavigationRow` · `MedicalMateSettingValueRow` | `core/designsystem/component/SettingRow.kt` |  |
 | Contents | [`Bubble`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=313-999) | `313:999` | `MedicalMateBubble` | `core/designsystem/component/Bubble.kt` |  |
 | Contents | [`Callout`](https://www.figma.com/design/OWKWtDt8lLQLmltq0ztT5O?node-id=293-657) | `293:657` | `MedicalMateCallout` | `core/designsystem/component/Callout.kt` |  |

@@ -140,13 +140,19 @@
   {
     "nodeId": "333:1100",
     "componentName": "MedicalMateKvRow",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/KvRow.kt",
     "label": "Compose"
   },
   {
     "nodeId": "333:1100",
     "componentName": "MedicalMateEditingKvRow",
-    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/Rows.kt",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/KvRow.kt",
+    "label": "Compose"
+  },
+  {
+    "nodeId": "333:1100",
+    "componentName": "MedicalMateRemovedKvRow",
+    "source": "app/src/main/java/com/mist/medicalmate/core/designsystem/component/KvRow.kt",
     "label": "Compose"
   },
   {

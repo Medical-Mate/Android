@@ -116,7 +116,7 @@ private fun ColumnScope.EditContent(state: HealthEditUiState, callbacks: HealthE
                 top = MedicalMateSize.contentTop,
                 bottom = MedicalMateSize.contentBottom,
             ),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s24),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s16),
     ) {
         MedicalMateNotice(
             title = stringResource(R.string.health_edit_notice_title),

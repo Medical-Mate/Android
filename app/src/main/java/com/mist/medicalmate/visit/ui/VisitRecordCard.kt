@@ -21,6 +21,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateEditingKvRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRowType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateQuoteBlock
+import com.mist.medicalmate.core.designsystem.component.MedicalMateRemovedKvRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateRowDelete
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTooltip
 
@@ -47,8 +48,10 @@ internal fun VisitRecordCard(state: VisitRecordUiState.Content, callbacks: Visit
         MedicalMateDivider()
         // 하나도 못 나눴으면 줄이 없다. 그때는 머리 아래가 바로 원문이라 구분선이 겹치지
         // 않게 줄과 함께 뒤쪽 구분선도 빠진다.
-        state.items.forEachIndexed { index, item ->
-            if (state.editing) {
+        state.rows.forEachIndexed { index, item ->
+            if (index in state.removedRows) {
+                MedicalMateRemovedKvRow(key = item.key, message = stringResource(R.string.visit_record_item_removed))
+            } else if (state.editing) {
                 MedicalMateEditingKvRow(
                     key = item.key,
                     value = item.value,
@@ -70,7 +73,7 @@ internal fun VisitRecordCard(state: VisitRecordUiState.Content, callbacks: Visit
         // 저장한 기록을 다시 볼 때 원문이 없을 수 있다(#256). 빈 인용을 세우면 적지 않은 말이
         // 있는 것으로 읽힌다.
         if (state.record.memo.isNotBlank()) {
-            if (state.items.isNotEmpty()) MedicalMateDivider()
+            if (state.rows.isNotEmpty()) MedicalMateDivider()
             Memo(memo = state.record.memo)
         }
         state.record.classifiedCount?.takeIf { !state.editing }?.let { Caption(it) }
@@ -118,10 +121,10 @@ private fun Caption(count: Int) {
     }
 }
 
-/** 수정 중에는 모든 행이 입력이 된다. 재방문만 브랜드색으로 세운다. */
+/** 수정 중에는 모든 행이 입력이 된다. 재방문만 강조로 세운다. */
 private fun rowType(item: VisitRecordItem, editing: Boolean): MedicalMateKvRowType = when {
     editing -> MedicalMateKvRowType.EDITING
-    item.tone == VisitRecordItem.Tone.LINK -> MedicalMateKvRowType.LINK
+    item.tone == VisitRecordItem.Tone.LINK -> MedicalMateKvRowType.EMPHASIS
     else -> MedicalMateKvRowType.DEFAULT
 }
 

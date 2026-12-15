@@ -267,6 +267,19 @@ class VisitRecordViewModelTest {
     }
 
     @Test
+    fun `지운 항목은 확인할 때까지 줄로 남는다`() {
+        val viewModel = editing()
+        val before = content(viewModel).record.items
+
+        viewModel.editActions.onItemDeleteClick(1)
+
+        val content = content(viewModel)
+        assertEquals(before.map { it.key }, content.rows.map { it.key })
+        assertEquals(setOf(1), content.removedRows)
+        assertTrue(content.changed)
+    }
+
+    @Test
     fun `지운 뒤 확인하면 원본에서도 빠진다`() {
         val viewModel = editing()
         val before = content(viewModel).record.items

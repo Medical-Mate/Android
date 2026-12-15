@@ -122,6 +122,7 @@
     <string name="visit_record_save">저장하기</string>
     <string name="visit_record_cancel">취소</string>
     <string name="visit_record_item_delete">%1$s 항목 삭제</string>
+    <string name="visit_record_item_removed">기록에 표시되지 않아요</string>
     <string name="visit_record_delete">진료 후 기록 삭제</string>
     <string name="visit_record_delete_title">이 진료 후 기록을 삭제할까요?</string>
     <string name="visit_record_delete_body">원문 메모까지 사라지고 되돌릴 수 없어요.</string>
@@ -291,6 +292,7 @@
     <!-- 진료받을 병원을 아직 안 정한 카드. 1m-B에 건너뛰기가 있어 정상 상태다. -->
     <string name="brief_card_hospital_unset">병원 미정</string>
     <string name="brief_card_item_delete">%1$s 항목 삭제</string>
+    <string name="brief_card_item_removed">카드에 표시되지 않아요</string>
     <string name="brief_card_question_add">질문 추가</string>
     <string name="brief_card_question_delete">%1$d번 질문 삭제</string>
     <string name="brief_card_question_placeholder">질문을 적어주세요</string>
@@ -386,7 +388,7 @@
     <string name="profile_setup_other_placeholder">목록에 없으면 여기에 적어주세요</string>
 
     <string name="profile_setup_medications_question">지금 드시는 약이 있나요?</string>
-    <string name="profile_setup_medications_description">처방약, 영양제, 한약 모두 포함해요. 여러 개 골라도 돼요.</string>
+    <string name="profile_setup_medications_description">처방약, 영양제, 한약 모두 포함하여 알려주세요.</string>
     <string name="profile_setup_medications_label">복용 중인 약</string>
     <string name="profile_setup_conditions_label">기저질환</string>
     <string name="profile_setup_allergies_label">알러지</string>
