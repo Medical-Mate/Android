@@ -2,6 +2,11 @@ package com.mist.medicalmate.navigation
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
@@ -18,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,6 +43,7 @@ import com.mist.medicalmate.calendar.ui.CalendarDestination
 import com.mist.medicalmate.calendar.ui.ScheduleAddDestination
 import com.mist.medicalmate.card.ui.BriefCardListDestination
 import com.mist.medicalmate.card.ui.RecordDestination
+import com.mist.medicalmate.core.designsystem.FigmaEaseInAndOut
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
@@ -107,10 +114,6 @@ internal fun VoiceCommandHost(
     // 막대는 화면 위에 겹쳐 뜬다. 화면을 줄이지 않고 그 높이만 내려 주어 스크롤 끝에 빈자리를 붙인다(#284).
     // Mate Card는 탭 바 또는 화면의 아래 안전 여백 위 16dp에 뜬다.
     val gap = MedicalMateSpace.s16
-    val density = LocalDensity.current
-    val bottomInset = with(density) { WindowInsets.safeDrawing.getBottom(density).toDp() }
-    val extraBottom = (MedicalMateSize.safeBottom - bottomInset).coerceAtLeast(0.dp)
-    val tabHeight = MedicalMateSize.tabBarHeight - MedicalMateSize.safeBottom + extraBottom
     var panelHeight by remember { mutableIntStateOf(0) }
     val inset = with(LocalDensity.current) { if (state.panel != null) panelHeight.toDp() + gap else 0.dp }
     Box(modifier = modifier) {
@@ -119,7 +122,15 @@ internal fun VoiceCommandHost(
             LocalVoicePanelInset provides inset,
             content = content,
         )
-        state.panel?.let { panel ->
+        // 카드는 아래에서 올라온다(문서의 모션 규칙, 프로토타입 0.3초). 닫히는 움직임은 시안에 없어 바로 걷는다. 여백을
+        // 안쪽에 두어야 옅은 동안 그림자가 카드 테두리에서 잘리지 않는다.
+        AnimatedVisibility(
+            visible = state.panel != null,
+            modifier = Modifier.align(Alignment.BottomStart),
+            enter = PanelRise,
+            exit = ExitTransition.None,
+        ) {
+            val panel = state.panel ?: return@AnimatedVisibility
             // 막대도 말로 굴릴 것을 등록한다(#336). 고를 목록이 넘칠 때 "아래로"가 그 목록을 굴린다.
             CompositionLocalProvider(LocalVoiceTargets provides viewModel.targets) {
                 VoiceCommandPanel(
@@ -127,11 +138,11 @@ internal fun VoiceCommandHost(
                     onDismiss = viewModel::dismiss,
                     modifier =
                     Modifier
-                        .align(Alignment.BottomStart)
                         .padding(
                             start = MedicalMateSize.gutter,
+                            top = gap,
                             end = MedicalMateSize.gutter,
-                            bottom = (if (entry.onTabRoot()) tabHeight else extraBottom) + gap,
+                            bottom = entry.bottomClearance() + gap,
                         )
                         .onSizeChanged { panelHeight = it.height },
                 )
@@ -250,3 +261,19 @@ private fun NavBackStackEntry?.onTabRoot(): Boolean {
         destination.hasRoute<CalendarDestination>() ||
         destination.hasRoute<RecordDestination>()
 }
+
+/** 카드 아래에 비워 둘 높이. 탭 첫 화면이면 탭 바, 아니면 시스템 바가 덜 채운 아래 안전 여백이다. */
+@Composable
+private fun NavBackStackEntry?.bottomClearance(): Dp {
+    val density = LocalDensity.current
+    val bottomInset = with(density) { WindowInsets.safeDrawing.getBottom(density).toDp() }
+    val extraBottom = (MedicalMateSize.safeBottom - bottomInset).coerceAtLeast(0.dp)
+    return if (onTabRoot()) MedicalMateSize.tabBarHeight - MedicalMateSize.safeBottom + extraBottom else extraBottom
+}
+
+/** 메이트 카드가 올라오는 길이. 프로토타입 1n-1-B5 → 1n-1-M이다. */
+private const val PANEL_RISE_MILLIS = 300
+
+private val PanelRise =
+    slideInVertically(tween(PANEL_RISE_MILLIS, easing = FigmaEaseInAndOut)) { it } +
+        fadeIn(tween(PANEL_RISE_MILLIS, easing = FigmaEaseInAndOut))
