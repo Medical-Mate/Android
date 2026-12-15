@@ -6,6 +6,7 @@ import com.mist.medicalmate.R
 import com.mist.medicalmate.calendar.data.Appointment
 import com.mist.medicalmate.card.data.CardListItem
 import com.mist.medicalmate.card.ui.BriefCard
+import com.mist.medicalmate.core.designsystem.component.MedicalMateBadgeTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateDateMarker
 import com.mist.medicalmate.core.network.ApiResult
 import java.time.LocalDate
@@ -255,6 +256,10 @@ internal fun dayCardMeta(card: DayCard): String? {
 internal fun dayCardStatus(card: DayCard): String = stringResource(
     if (card.visited) R.string.brief_card_status_confirmed else R.string.brief_card_status_before_visit,
 )
+
+/** 진료 전은 Brand, 진료 완료는 Success다. `Badge` 마스터의 변이 이름과 같다. */
+internal fun dayCardTone(card: DayCard): MedicalMateBadgeTone =
+    if (card.visited) MedicalMateBadgeTone.SUCCESS else MedicalMateBadgeTone.BRAND
 
 /** 카드 줄의 날짜. 홈의 카드 줄과 같은 형식이다. */
 private val DayCardDate: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")

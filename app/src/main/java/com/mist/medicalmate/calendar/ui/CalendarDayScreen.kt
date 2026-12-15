@@ -25,7 +25,6 @@ import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
-import com.mist.medicalmate.core.designsystem.component.MedicalMateBadgeTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButton
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonSize
 import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
@@ -277,9 +276,10 @@ private fun ColumnScope.CardSection(state: CalendarDayUiState, callbacks: Calend
     MedicalMateListRow(
         title = card.title,
         meta = dayCardMeta(card),
-        badge = dayCardStatus(card),
-        badgeTone = MedicalMateBadgeTone.NEUTRAL,
-        type = MedicalMateListRowType.BADGE,
+        // 진료를 마친 날은 화면이 이미 그 사실을 말해 배지를 달지 않는다(1r-2-A).
+        badge = if (state.visited) null else dayCardStatus(card),
+        badgeTone = dayCardTone(card),
+        type = if (state.visited) MedicalMateListRowType.DEFAULT else MedicalMateListRowType.BADGE,
         onClick = { callbacks.onCardOpenClick(card.id) },
     )
 }
@@ -312,21 +312,24 @@ private fun ColumnScope.TodoSection(state: CalendarDayUiState, callbacks: Calend
     if (todos.isEmpty()) return
 
     MedicalMateSectionHeader(title = stringResource(R.string.calendar_day_todo))
-    todos.forEach { todo ->
-        MedicalMateTodoRow(
-            checked = todo.done,
-            onCheckedChange = { callbacks.onTodoToggle(todo.id, it) },
-            label = todo.label,
-            delete =
-            if (state.editing) {
-                MedicalMateRowDelete(
-                    contentDescription = stringResource(R.string.calendar_day_todo_delete, todo.label),
-                    onClick = { callbacks.onTodoDeleteClick(todo.id) },
-                )
-            } else {
-                null
-            },
-        )
+    // 줄끼리는 붙는다. 바깥 간격 14가 줄 사이에 끼지 않게 한 묶음으로 둔다.
+    Column {
+        todos.forEach { todo ->
+            MedicalMateTodoRow(
+                checked = todo.done,
+                onCheckedChange = { callbacks.onTodoToggle(todo.id, it) },
+                label = todo.label,
+                delete =
+                if (state.editing) {
+                    MedicalMateRowDelete(
+                        contentDescription = stringResource(R.string.calendar_day_todo_delete, todo.label),
+                        onClick = { callbacks.onTodoDeleteClick(todo.id) },
+                    )
+                } else {
+                    null
+                },
+            )
+        }
     }
 }
 
@@ -402,7 +405,7 @@ private fun ColumnScope.NextEventSection(state: CalendarDayUiState, callbacks: C
             .fillMaxWidth()
             .background(color = MedicalMateTheme.colors.bgPrimary, shape = MedicalMateRadius.lg)
             .padding(MedicalMateSpace.s16),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
     ) {
         MedicalMateDateChip(label = next.chip)
         Text(
@@ -412,14 +415,11 @@ private fun ColumnScope.NextEventSection(state: CalendarDayUiState, callbacks: C
         )
         if (next.at == null) {
             Text(
-                text = stringResource(R.string.calendar_day_next_auto),
+                text =
+                stringResource(R.string.calendar_day_next_auto) + "\n" +
+                    stringResource(R.string.calendar_day_next_hint),
                 style = MedicalMateTheme.typography.bodyS,
-                color = MedicalMateTheme.colors.fgOnPrimary,
-            )
-            Text(
-                text = stringResource(R.string.calendar_day_next_hint),
-                style = MedicalMateTheme.typography.bodyS,
-                color = MedicalMateTheme.colors.fgOnPrimary,
+                color = MedicalMateTheme.colors.fgOnPrimary.copy(alpha = NEXT_HINT_ALPHA),
             )
             MedicalMateButton(
                 label = stringResource(R.string.calendar_day_next_confirm),
@@ -430,17 +430,20 @@ private fun ColumnScope.NextEventSection(state: CalendarDayUiState, callbacks: C
                 leadingIcon = MedicalMateIcons.Clock,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = MedicalMateSpace.s8),
+                    .padding(top = MedicalMateSpace.s10),
             )
         } else {
             Text(
                 text = next.at,
-                style = MedicalMateTheme.typography.bodyM,
+                style = MedicalMateTheme.typography.bodyS,
                 color = MedicalMateTheme.colors.fgOnPrimary,
             )
         }
     }
 }
+
+/** 다음 일정 카드의 안내 글 불투명도 80%. */
+private const val NEXT_HINT_ALPHA = 0.8f
 
 /** "9월 12일 (금)" 형식. 컴포저블 밖에 둬서 기기 로케일을 직접 읽지 않는다. */
 private val dayFormat = DateTimeFormatter.ofPattern("M월 d일 (E)")

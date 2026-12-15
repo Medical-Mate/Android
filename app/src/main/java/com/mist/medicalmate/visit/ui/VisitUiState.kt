@@ -201,15 +201,21 @@ sealed interface VisitRecordUiState {
     ) : VisitRecordUiState {
         val editing: Boolean get() = draft != null
 
-        /** 화면에 그릴 항목. 편집 중이면 사본, 아니면 원본이다. */
-        val items: List<VisitRecordItem> get() = draft?.items ?: record.items
+        /** 기록에 남는 항목. 편집 중이면 지운 것을 뺀 사본, 아니면 원본이다. */
+        val items: List<VisitRecordItem> get() = draft?.keptItems ?: record.items
+
+        /** 화면에 그릴 줄. 편집 중에 지운 줄([removedRows])도 들어 있다. */
+        val rows: List<VisitRecordItem> get() = draft?.items ?: record.items
+
+        /** [rows]에서 지운 줄의 자리. */
+        val removedRows: Set<Int> get() = draft?.removedItems.orEmpty()
 
         /**
          * 편집 중에 무엇이든 바뀌었는지. Nav 우측이 `취소`에서 `확인`으로 바뀌는 기준이다.
          *
          * 아무것도 안 건드렸는데 `확인`이 떠 있으면 뭘 확인하라는 건지 알 수 없다.
          */
-        val changed: Boolean get() = draft != null && draft.items != record.items
+        val changed: Boolean get() = draft != null && draft.keptItems != record.items
     }
 }
 
@@ -219,7 +225,14 @@ sealed interface VisitRecordUiState {
  * 원문 메모는 담지 않는다. 문서가 지울 수 없는 것 목록에 그 메모를 넣었다. AI 정리는 고치되
  * 환자가 적은 말은 남는다는 P2다. 그래서 편집 모드에서도 메모 블록은 ×도 입력도 없다.
  */
-data class VisitRecordDraft(val items: List<VisitRecordItem>) {
+data class VisitRecordDraft(
+    val items: List<VisitRecordItem>,
+    /** 이번 편집에서 지운 항목의 자리. 줄은 [items]에 남겨 "기록에 표시되지 않아요"로 보이고(1q-1-E2) 저장할 때 뺀다. */
+    val removedItems: Set<Int> = emptySet(),
+) {
+    /** 지운 줄을 뺀 항목. 확인하면 기록에 이것만 남는다. */
+    val keptItems: List<VisitRecordItem> get() = items.filterIndexed { at, _ -> at !in removedItems }
+
     internal companion object {
         fun of(record: VisitRecord) = VisitRecordDraft(items = record.items)
     }
@@ -259,7 +272,7 @@ data class VisitRecord(
  * 목록이 아니기 때문이다(#178) — AI가 축을 늘리면 이름을 모르는 줄이 생기고, 그때 표시는
  * 축 id로 하더라도 저장은 그 축으로 나가야 한다.
  *
- * [tone]이 값의 색을 정한다. 재방문 날짜는 브랜드색으로 세운다.
+ * [tone]이 값의 색을 정한다. 재방문 날짜는 `KV Row`의 `Emphasis`(Strong · `fg/primary`)로 세운다.
  */
 data class VisitRecordItem(val key: String, val value: String, val tone: Tone = Tone.DEFAULT, val axis: String = "") {
     enum class Tone { DEFAULT, LINK }

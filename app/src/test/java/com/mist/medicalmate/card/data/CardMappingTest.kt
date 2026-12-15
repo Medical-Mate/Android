@@ -2,6 +2,7 @@ package com.mist.medicalmate.card.data
 
 import com.mist.medicalmate.core.designsystem.MedicalMateSeverity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -62,6 +63,27 @@ class CardMappingTest {
             ).toBriefCard()
 
         assertEquals(listOf("부위", "시작"), card.items.map { it.key })
+    }
+
+    @Test
+    fun `언제 시작했는지 한 줄만 강조한다`() {
+        val card =
+            response(
+                axes = mapOf(
+                    "site" to axis("FILLED", "왼쪽 무릎"),
+                    "onset" to axis("FILLED", "3주 전"),
+                    "time_course" to axis("FILLED", "점점 심해져요"),
+                ),
+            ).toBriefCard()
+
+        assertEquals(listOf("시작"), card.items.filter { it.emphasized }.map { it.key })
+    }
+
+    @Test
+    fun `모르는 시작은 강조하지 않는다`() {
+        val card = response(axes = mapOf("onset" to axis("UNKNOWN"))).toBriefCard()
+
+        assertFalse(card.items.single().emphasized)
     }
 
     @Test

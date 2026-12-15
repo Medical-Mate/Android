@@ -7,6 +7,7 @@ import com.mist.medicalmate.calendar.data.AppointmentRepository
 import com.mist.medicalmate.calendar.data.AppointmentStatus
 import com.mist.medicalmate.card.data.CardRepository
 import com.mist.medicalmate.core.network.ApiResult
+import com.mist.medicalmate.visit.data.AXIS_FOLLOW_UP
 import com.mist.medicalmate.visit.data.Visit
 import com.mist.medicalmate.visit.data.VisitFollowUp
 import com.mist.medicalmate.visit.data.VisitListItem
@@ -229,7 +230,9 @@ private fun Visit.toRecordStep(kind: String?) = RecordStep.Block(
     // 블록 제목은 시점 줄과 같은 말이다. 시안이 그렇고, 다른 이름을 붙이면 같은 것을 두 이름으로
     // 부르게 된다.
     title = "진료 후 기록",
-    items = items.map { RecordDetailItem(key = it.label, value = it.value) },
+    // 시안 1j-3이 재방문 한 줄을 강조한다.
+    items =
+    items.map { RecordDetailItem(key = it.label, value = it.value, emphasized = it.axis == AXIS_FOLLOW_UP) },
 )
 
 /**
@@ -275,7 +278,7 @@ private fun BriefCard.toStep() = RecordStep.Block(
     // 작성일이 없을 때만 이름을 적는다.
     at = writtenOn?.format(VISITED_ON)?.let { "$it 작성" } ?: "브리핑 카드",
     title = "브리핑 카드",
-    items = (items + health).map { RecordDetailItem(key = it.key, value = it.value) },
+    items = (items + health).map { RecordDetailItem(key = it.key, value = it.value, emphasized = it.emphasized) },
     card =
     RecordStepCard(
         collapsedItemCount = COLLAPSED_ITEMS,

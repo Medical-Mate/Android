@@ -154,7 +154,7 @@ internal constructor(private val repository: CardRepository) : ViewModel() {
             when (val result = repository.patch(cardId, state.changedAxes(), draft.questions)) {
                 is ApiResult.Success -> {
                     mutableUiState.value = BriefCardUiState.Content(
-                        card = result.value.copy(items = draft.items, hospital = state.card.hospital),
+                        card = result.value.copy(items = draft.keptItems, hospital = state.card.hospital),
                     )
                     onSaved()
                 }

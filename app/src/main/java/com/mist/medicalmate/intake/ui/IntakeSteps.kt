@@ -45,6 +45,7 @@ internal fun StepContent(
     modifier: Modifier = Modifier,
     scrollKey: Any? = Unit,
     spacing: Dp = MedicalMateSpace.s14,
+    topPadding: Dp = MedicalMateSpace.s12,
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -55,7 +56,7 @@ internal fun StepContent(
             .padding(
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
-                top = MedicalMateSpace.s12,
+                top = topPadding,
                 bottom = MedicalMateSpace.s16,
             ),
         verticalArrangement = Arrangement.spacedBy(spacing),
@@ -83,7 +84,13 @@ internal fun SeverityStep(
     modifier: Modifier = Modifier,
 ) {
     val focus = rememberVoiceFocus(state.voiceFocus)
-    StepContent(step = state.step, modifier = modifier, spacing = MedicalMateSpace.s20) {
+    StepContent(
+        step = state.step,
+        modifier = modifier,
+        spacing = MedicalMateSpace.s20,
+        // 인체도는 판 높이가 빠듯해 12로 두고, 여기는 시안대로 20이다.
+        topPadding = MedicalMateSize.contentTop,
+    ) {
         // figma: 5309:14944 Page Title · Type=Question
         MedicalMatePageTitle(
             title = stringResource(R.string.intake_severity_question, state.bodyPartSubject),

@@ -106,7 +106,13 @@ private fun Map<String, AxisResponse>.toItems(): List<BriefCardItem> = AXIS_ORDE
             STATUS_AMBIGUOUS -> field.value?.let { "$it $AMBIGUOUS_SUFFIX" } ?: UNKNOWN_LABEL
             else -> return@mapNotNull null
         }
-    BriefCardItem(key = axisLabel(axis), value = value, axis = axis)
+    BriefCardItem(
+        key = axisLabel(axis),
+        value = value,
+        // 시안이 "기간"(3주 전 시작 · 최근 악화) 한 줄을 세운다. 언제 시작했는지가 그 자리다. 모르는 값은 세우지 않는다.
+        emphasized = axis == AXIS_ONSET && value != UNKNOWN_LABEL,
+        axis = axis,
+    )
 }
 
 /**
@@ -117,7 +123,7 @@ private fun Map<String, AxisResponse>.toItems(): List<BriefCardItem> = AXIS_ORDE
  */
 private fun axisLabel(axis: String): String = when (axis) {
     "site" -> "부위"
-    "onset" -> "시작"
+    AXIS_ONSET -> "시작"
     "character" -> "양상"
     "radiation" -> "뻗치는 곳"
     "associated" -> "동반증상"
@@ -131,13 +137,16 @@ private fun axisLabel(axis: String): String = when (axis) {
 private val AXIS_ORDER =
     listOf(
         "site",
-        "onset",
+        AXIS_ONSET,
         "character",
         "radiation",
         "associated",
         "time_course",
         "exacerbating_relieving",
     )
+
+/** 언제 시작했는지. 카드에서 강조하는 한 줄이다. */
+private const val AXIS_ONSET = "onset"
 
 /** 강도 축. KV 줄이 아니라 눈금으로 그려서 [AXIS_ORDER]에 없다. */
 private const val AXIS_SEVERITY = "severity"

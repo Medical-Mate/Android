@@ -31,13 +31,15 @@ class VisitRecordEditActions(private val update: ((VisitRecordDraft) -> VisitRec
      *
      * 개체가 아니라 안의 항목이고, 편집 모드를 벗어나기 전이면 `취소`가 실행 취소를 대신한다.
      * AI가 잘못 나눈 항목을 지우는 자리라 되돌릴 일이 잦다.
+     *
+     * 줄은 남기고 지웠다는 표시만 한다([VisitRecordDraft.removedItems]).
      */
     fun onItemDeleteClick(index: Int) {
         update { draft ->
             if (index !in draft.items.indices) {
                 draft
             } else {
-                draft.copy(items = draft.items.filterIndexed { at, _ -> at != index })
+                draft.copy(removedItems = draft.removedItems + index)
             }
         }
     }

@@ -27,6 +27,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateKvRowType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotice
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNoticeTone
+import com.mist.medicalmate.core.designsystem.component.MedicalMateRemovedKvRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateRowDelete
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSeverityReadout
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTooltip
@@ -43,6 +44,8 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateTooltip
  * [items]를 따로 받는다. 편집 중에는 카드가 아니라 사본의 항목을 그려야 하고, 사본에서는
  * 항목이 지워질 수 있어 [card]의 목록과 길이가 다르다.
  *
+ * [removedItems]는 [items]에서 이번 편집에 지운 줄의 자리다. 값 대신 표시되지 않는다는 말을 적는다(1e-1-E2).
+ *
  * [onItemDeleteClick]을 주면 항목마다 ×가 붙는다. 편집 모드의 1e-1-E다. 문서가 항목 안의
  * ×를 S 크기(32 상자 · 18 아이콘)로 못박았다. 화면 단위 액션과 크기로 구분된다.
  */
@@ -54,6 +57,7 @@ internal fun BriefCardBlock(
     editing: Boolean = false,
     onItemValueChange: (Int, String) -> Unit = { _, _ -> },
     onItemDeleteClick: ((Int) -> Unit)? = null,
+    removedItems: Set<Int> = emptySet(),
     showAiCaption: Boolean = true,
     maskPatient: Boolean = false,
     export: BriefCardHeadExport? = null,
@@ -69,6 +73,10 @@ internal fun BriefCardBlock(
     ) {
         MedicalMateDivider()
         items.forEachIndexed { index, item ->
+            if (index in removedItems) {
+                MedicalMateRemovedKvRow(key = item.key, message = stringResource(R.string.brief_card_item_removed))
+                return@forEachIndexed
+            }
             KvLine(
                 item = item,
                 editing = editing,

@@ -115,7 +115,7 @@ fun BriefCard.footerAction(today: LocalDate): BriefCardFooterAction {
  * 카드의 항목 한 줄. Figma `KV Row`.
  *
  * [emphasized]는 그 진료에서 가장 중요한 한 항목이다. 문서의 컴포넌트 규격이 카드마다 하나를 넘기지
- * 말라고 한다. 전부 강조하면 아무것도 강조되지 않는다. 어느 항목을 세울지는 AI가 정한다.
+ * 말라고 한다. 전부 강조하면 아무것도 강조되지 않는다. 지금은 시작(`onset`) 한 줄을 세운다(`CardMapping`).
  */
 data class BriefCardItem(
     val key: String,
@@ -150,7 +150,15 @@ data class BriefCardDraft(
      * 새 질문이다. 시안 1e-1-A · A2가 그 줄을 `New Question`(테두리 · 회색 번호)으로 그린다.
      */
     val addedQuestions: Int = 0,
+    /**
+     * 이번 편집에서 지운 항목의 자리. 줄은 [items]에 남겨 "카드에 표시되지 않아요"로 보이고(1e-1-E2) 저장할 때
+     * 뺀다. 줄을 바로 걷지 않으므로 자리가 밀리지 않는다.
+     */
+    val removedItems: Set<Int> = emptySet(),
 ) {
+    /** 지운 줄을 뺀 항목. 확인하면 카드에 이것만 남는다. */
+    val keptItems: List<BriefCardItem> get() = items.filterIndexed { at, _ -> at !in removedItems }
+
     internal companion object {
         fun of(card: BriefCard) = BriefCardDraft(items = card.items, questions = card.questions)
     }
@@ -190,8 +198,14 @@ sealed interface BriefCardUiState {
     ) : BriefCardUiState {
         val editing: Boolean get() = draft != null
 
-        /** 화면에 그릴 항목. 편집 중이면 사본, 아니면 원본이다. */
-        val items: List<BriefCardItem> get() = draft?.items ?: card.items
+        /** 카드에 남는 항목. 편집 중이면 지운 것을 뺀 사본, 아니면 원본이다. */
+        val items: List<BriefCardItem> get() = draft?.keptItems ?: card.items
+
+        /** 화면에 그릴 줄. 편집 중에 지운 줄([removedRows])도 들어 있다. */
+        val rows: List<BriefCardItem> get() = draft?.items ?: card.items
+
+        /** [rows]에서 지운 줄의 자리. */
+        val removedRows: Set<Int> get() = draft?.removedItems.orEmpty()
 
         val questions: List<String> get() = draft?.questions ?: card.questions
 
@@ -214,7 +228,7 @@ sealed interface BriefCardUiState {
          */
         fun changedAxes(): List<AxisEdit> {
             val before = card.items.mapNotNull { item -> item.axis?.let { it to item.value } }.toMap()
-            return draft?.items.orEmpty()
+            return draft?.keptItems.orEmpty()
                 .mapNotNull { item ->
                     val axis = item.axis ?: return@mapNotNull null
                     AxisEdit(axis = axis, value = item.value).takeIf { before[axis] != item.value }

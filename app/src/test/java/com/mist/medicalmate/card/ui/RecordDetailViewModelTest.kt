@@ -189,6 +189,19 @@ class RecordDetailViewModelTest {
     }
 
     @Test
+    fun `재방문 줄과 카드에서 세운 줄을 강조한다`() {
+        val followUp = VisitItem(axis = "follow_up", label = "재방문", value = "2주 뒤")
+        val onset = BriefCardItem(key = "시작", value = "3주 전", emphasized = true)
+        val blocks =
+            content(
+                FULL.copy(items = FULL.items + followUp),
+                card = CARD.copy(items = CARD.items + onset),
+            ).detail.steps.filterIsInstance<RecordStep.Block>()
+
+        assertEquals(listOf("재방문", "시작"), blocks.flatMap { it.items }.filter { it.emphasized }.map { it.key })
+    }
+
+    @Test
     fun `원문이 없으면 인용을 넣지 않는다`() {
         val step = content(FULL.copy(rawNote = null)).detail.steps.single() as RecordStep.Block
 

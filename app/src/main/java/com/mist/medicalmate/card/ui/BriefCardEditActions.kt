@@ -30,10 +30,14 @@ class BriefCardEditActions(private val update: ((BriefCardDraft) -> BriefCardDra
         }
     }
 
-    /** 항목 줄의 ×. 확인을 붙이지 않는다. 개체가 아니라 안의 항목이고 취소가 되돌린다. */
+    /**
+     * 항목 줄의 ×. 확인을 붙이지 않는다. 개체가 아니라 안의 항목이고 취소가 되돌린다.
+     *
+     * 줄은 남기고 지웠다는 표시만 한다([BriefCardDraft.removedItems]).
+     */
     fun onItemDeleteClick(index: Int) {
         update { draft ->
-            if (index !in draft.items.indices) draft else draft.copy(items = draft.items.withoutAt(index))
+            if (index !in draft.items.indices) draft else draft.copy(removedItems = draft.removedItems + index)
         }
     }
 

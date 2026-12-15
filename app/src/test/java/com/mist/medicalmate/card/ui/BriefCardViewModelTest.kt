@@ -46,8 +46,8 @@ class BriefCardViewModelTest {
 
     @Test
     fun `강조한 항목은 많아야 하나다`() {
-        // 서버가 어느 항목을 세울지 주지 않아 지금은 아무 데도 붙지 않는다. 문서의 컴포넌트
-        // 규격이 카드마다 하나를 넘기지 말라고 해서, 값이 생겨도 이 선은 지켜야 한다.
+        // 앱이 시작(onset) 한 줄만 세운다. 문서의 컴포넌트 규격이 카드마다 하나를 넘기지
+        // 말라고 한다.
         val card = loadedContent().card
 
         assertTrue(card.items.count { it.emphasized } <= 1)
@@ -113,6 +113,21 @@ class BriefCardViewModelTest {
         assertEquals(before.size - 1, content.items.size)
         assertEquals(before.size, content.card.items.size)
         assertFalse(content.items.any { it.key == before[1].key })
+    }
+
+    @Test
+    fun `지운 항목은 확인할 때까지 줄로 남고 다음 줄의 자리가 밀리지 않는다`() {
+        val viewModel = editing()
+        val before = viewModel.content().card.items
+
+        viewModel.editActions.onItemDeleteClick(0)
+        viewModel.editActions.onItemValueChange(1, "고친 값")
+
+        val content = viewModel.content()
+        assertEquals(before.map { it.key }, content.rows.map { it.key })
+        assertEquals(setOf(0), content.removedRows)
+        assertEquals("고친 값", content.items.first().value)
+        assertTrue(content.changed)
     }
 
     @Test
