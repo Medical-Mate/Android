@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -231,7 +232,7 @@ private fun kvRowSpec(
         KvRowSpec(
             keyStyle = typography.bodyS,
             valueStyle = (if (emphasis) typography.bodyMStrong else typography.bodyM).copy(color = valueColor),
-            keyWidth = KeyColumnWidthNarrow,
+            keyWidth = KeyColumnWidthNarrow.withFontScale(),
             gap = MedicalMateSpace.s14,
             verticalPadding = MedicalMateSpace.s4,
         )
@@ -240,7 +241,7 @@ private fun kvRowSpec(
         KvRowSpec(
             keyStyle = typography.bodyM,
             valueStyle = (if (emphasis) typography.bodyLStrong else typography.bodyL).copy(color = valueColor),
-            keyWidth = if (editing) KeyColumnWidthNarrow else KeyColumnWidth,
+            keyWidth = (if (editing) KeyColumnWidthNarrow else KeyColumnWidth).withFontScale(),
             gap = if (editing) MedicalMateSpace.s10 else MedicalMateSpace.s16,
             verticalPadding = MedicalMateSpace.s14,
         )
@@ -300,6 +301,15 @@ private fun Modifier.editingUnderline(color: Color): Modifier = this
     }
 
 private val UnderlineWidth = MedicalMateSize.borderWidth1
+
+/**
+ * 글꼴을 키운 기기에서 key 열도 같은 비율로 넓힌다. 폭을 고정하면 배율 1.15에서 "동반증상"이 두 줄로 꺾인다.
+ * 줄마다 같은 값이라 값 열의 세로 정렬은 그대로다. 배율 1에서는 마스터 값이고, 더 줄이지는 않는다.
+ */
+@Composable
+private fun Dp.withFontScale(): Dp = this * LocalDensity.current.fontScale.coerceIn(1f, MAX_KEY_SCALE)
+
+private const val MAX_KEY_SCALE = 1.5f
 
 /** 마스터 `KV Row` L의 key 열 폭 60. 값 열이 세로로 정렬되게 만든다. */
 private val KeyColumnWidth = 60.dp

@@ -82,7 +82,7 @@ fun MedicalMateTextField(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
     ) {
         label?.let {
             Text(
@@ -160,7 +160,7 @@ fun MedicalMateTextArea(
         contentPadding = TextAreaPadding,
         modifier = modifier,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8)) {
+        Column(verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10)) {
             FieldText(
                 value = value,
                 onValueChange = onValueChange,
@@ -210,7 +210,7 @@ private fun fieldStyle(enabled: Boolean, hasError: Boolean, focused: Boolean): F
     val colors = MedicalMateTheme.colors
     return when {
         !enabled -> FieldStyle(colors.bgSubtle, null, elevated = false)
-        hasError -> FieldStyle(colors.bgSurface, BorderStroke(MedicalMateSize.borderWidth2, colors.fgDanger))
+        hasError -> FieldStyle(colors.bgDanger, BorderStroke(MedicalMateSize.borderWidth2, colors.fgDanger))
         focused -> FieldStyle(colors.bgSurface, BorderStroke(MedicalMateSize.borderWidth2, colors.borderFocus))
         else -> FieldStyle(colors.bgSurface, null)
     }

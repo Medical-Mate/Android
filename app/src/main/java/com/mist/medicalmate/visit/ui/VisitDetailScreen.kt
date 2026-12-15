@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
-import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
@@ -57,7 +56,12 @@ fun VisitDetailScreen(
                         .fillMaxWidth()
                         .weight(1f)
                         .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-                        .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s12),
+                        .padding(
+                            start = MedicalMateSize.gutter,
+                            top = MedicalMateSize.contentTop,
+                            end = MedicalMateSize.gutter,
+                            bottom = MedicalMateSize.contentBottom,
+                        ),
                 ) {
                     // 조작을 하나도 넘기지 않는다. 사본이 없어 편집 줄이 열리지 않고, ×도 붙지 않는다.
                     VisitRecordCard(state = state, callbacks = VisitRecordCallbacks())

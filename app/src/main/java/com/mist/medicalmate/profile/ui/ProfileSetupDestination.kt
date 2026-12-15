@@ -1,5 +1,6 @@
 package com.mist.medicalmate.profile.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +56,9 @@ private fun ProfileSetupRoute(
     LaunchedEffect(state.completed) {
         if (state.completed) onCompleted()
     }
+
+    // 기기 뒤로 가기도 상단 화살표처럼 한 단계씩 돌아간다. 화면을 나가면 적던 답이 모두 사라진다.
+    BackHandler(enabled = state.canGoBack, onBack = viewModel::onBack)
 
     ProfileSetupScreen(
         state = state,

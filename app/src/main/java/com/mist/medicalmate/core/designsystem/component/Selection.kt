@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -236,8 +237,8 @@ fun MedicalMateSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: 
         onCheckedChange = null,
         enabled = enabled,
         modifier = modifier,
-        // 꺼짐 손잡이도 24다. M3는 손잡이 안에 내용이 없으면 꺼졌을 때 16으로 줄인다.
-        thumbContent = {},
+        // 꺼짐 손잡이도 24다. M3는 손잡이 안 내용의 폭이 0이면 꺼졌을 때 16으로 줄인다. 빈 람다로는 안 된다.
+        thumbContent = { Spacer(modifier = Modifier.size(SwitchDefaults.IconSize)) },
         colors =
         SwitchDefaults.colors(
             checkedThumbColor = colors.fgOnPrimary,

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -64,8 +65,8 @@ enum class MedicalMateButtonSize {
  * Figma의 `State=Default/Pressed/Disabled`를 파라미터로 받지 않는다. Compose가 [enabled]와
  * press indication으로 이미 다루고, 상태를 따로 받으면 [enabled]와 중복돼 어긋날 수 있다.
  * 매핑은 이렇다. Default는 기본, Disabled는 `enabled = false`,
- * Pressed는 `interactionSource`가 누름을 알려줄 때다. Primary만 누름에
- * `bg/primary-pressed` 토큰이 있어 색을 바꾸고, 나머지는 ripple로 표현한다.
+ * Pressed는 `interactionSource`가 누름을 알려줄 때다. Primary · Tonal · Outline · Ghost는 마스터(`291:670`)대로
+ * 면을 바꾸고, 면이 그대로인 Text · Danger는 ripple로만 표현한다.
  *
  * 아이콘은 라벨이 의미를 가지므로 `contentDescription`을 주지 않는다. 라벨 없이 아이콘만
  * 쓰는 자리는 [MedicalMateIconButton]이다.
@@ -101,7 +102,7 @@ fun MedicalMateButton(
         contentColor = colors.content,
         border = colors.border?.let { BorderStroke(width = MedicalMateSize.borderWidth1, color = it) },
         interactionSource = interactionSource,
-        modifier = modifier.heightIn(min = height),
+        modifier = modifier.heightIn(min = height).widthIn(min = MinWidth),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = inset),
@@ -123,6 +124,9 @@ private fun ButtonIcon(@DrawableRes icon: Int, size: MedicalMateButtonSize) {
         modifier = Modifier.size(size.iconSize),
     )
 }
+
+/** 마스터의 최소 폭. 종류와 크기에 상관없이 같다. */
+private val MinWidth = 96.dp
 
 private val MedicalMateButtonSize.height: Dp
     get() = when (this) {
@@ -155,9 +159,8 @@ private val MedicalMateButtonSize.labelStyle: TextStyle
 private fun buttonColors(type: MedicalMateButtonType, enabled: Boolean, pressed: Boolean): ButtonColorsSpec {
     val colors = MedicalMateTheme.colors
     if (!enabled) {
-        val filled = type == MedicalMateButtonType.PRIMARY || type == MedicalMateButtonType.TONAL
         return ButtonColorsSpec(
-            container = if (filled) colors.bgSubtle else Color.Transparent,
+            container = if (type == MedicalMateButtonType.TEXT) Color.Transparent else colors.bgSubtle,
             content = colors.fgDisabled,
             border = if (type == MedicalMateButtonType.OUTLINE) colors.borderSubtle else null,
         )
@@ -171,16 +174,16 @@ private fun buttonColors(type: MedicalMateButtonType, enabled: Boolean, pressed:
             )
 
         MedicalMateButtonType.TONAL ->
-            ButtonColorsSpec(colors.bgPrimarySubtle, colors.fgPrimary, null)
+            ButtonColorsSpec(if (pressed) colors.bgPrimaryFaint else colors.bgPrimarySubtle, colors.fgPrimary, null)
 
         MedicalMateButtonType.OUTLINE ->
-            ButtonColorsSpec(colors.bgSurface, colors.fgPrimary, colors.borderStrong)
+            ButtonColorsSpec(if (pressed) colors.bgSubtle else colors.bgSurface, colors.fgPrimary, colors.borderStrong)
 
         // 마스터(`291:670`)의 Ghost는 세 크기 모두 `fg/subtle`이다. 브랜드색으로 두면 링크와
         // 구별되지 않는다 — 문서가 "링크와 버튼은 색이 아니라 면 유무로 갈린다"고 적는데, Ghost는
         // 면이 없어서 색까지 링크와 같으면 둘이 한 가지로 보인다.
         MedicalMateButtonType.GHOST ->
-            ButtonColorsSpec(Color.Transparent, colors.fgSubtle, null)
+            ButtonColorsSpec(if (pressed) colors.bgSubtle else Color.Transparent, colors.fgSubtle, null)
 
         MedicalMateButtonType.TEXT ->
             ButtonColorsSpec(Color.Transparent, colors.fgPrimary, null)

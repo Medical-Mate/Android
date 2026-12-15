@@ -120,6 +120,6 @@ private fun iconButtonColors(style: MedicalMateIconButtonStyle, enabled: Boolean
             ButtonColorsSpec(colors.bgPrimary, colors.fgOnPrimary, null)
 
         MedicalMateIconButtonStyle.OUTLINE ->
-            ButtonColorsSpec(Color.Transparent, colors.fgDefault, colors.borderDefault)
+            ButtonColorsSpec(colors.bgSurface, colors.fgDefault, colors.borderDefault)
     }
 }

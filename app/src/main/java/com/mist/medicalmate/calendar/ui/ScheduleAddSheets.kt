@@ -140,21 +140,28 @@ private fun MonthHead(month: YearMonth, onPreviousClick: () -> Unit, onNextClick
 private fun TimeSheet(initial: LocalTime?, onConfirm: (LocalTime) -> Unit, onDismissRequest: () -> Unit) {
     var time by remember { mutableStateOf(initial ?: DefaultTime) }
 
-    MedicalMateBottomSheet(onDismissRequest = onDismissRequest) {
-        SheetTitle(stringResource(R.string.schedule_add_time_sheet))
-        MedicalMateTimeWheel(
-            time = time,
-            onTimeChange = { time = it },
-            meridiemLabels =
-            listOf(stringResource(R.string.schedule_add_time_am), stringResource(R.string.schedule_add_time_pm)),
-            rows = MedicalMateTimeWheelRows.THREE,
-            modifier = Modifier.nestedScroll(WheelScrollSink),
-        )
-        MedicalMateButton(
-            label = stringResource(R.string.schedule_add_sheet_confirm),
-            onClick = { onConfirm(time) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+    MedicalMateBottomSheet(
+        onDismissRequest = onDismissRequest,
+        grabberColor = MedicalMateTheme.colors.borderSubtle,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            SheetTitle(stringResource(R.string.schedule_add_time_sheet))
+            Spacer(modifier = Modifier.height(MedicalMateSpace.s12))
+            MedicalMateTimeWheel(
+                time = time,
+                onTimeChange = { time = it },
+                meridiemLabels =
+                listOf(stringResource(R.string.schedule_add_time_am), stringResource(R.string.schedule_add_time_pm)),
+                rows = MedicalMateTimeWheelRows.THREE,
+                modifier = Modifier.nestedScroll(WheelScrollSink),
+            )
+            Spacer(modifier = Modifier.height(MedicalMateSpace.s10))
+            MedicalMateButton(
+                label = stringResource(R.string.schedule_add_sheet_confirm),
+                onClick = { onConfirm(time) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

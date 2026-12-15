@@ -27,6 +27,10 @@ CLAUDE.md 8절에 "사용자 결정"으로 적힌 것이 모두 여기에 든다
 - `Badge`에 최소 폭 52가 있다. 짧은 글자를 넣은 자리의 폭을 본다.
 - `KV Row`의 강조는 미리보기가 아니라 실제 데이터(`CardMapping` · `RecordDetailViewModel`)에서 켜지는지 본다.
 - 두 겹 그림자는 `MedicalMateEffects`의 `*Wide` · `*Tight`와 `dropShadow`를 쓴다.
+- `strings.xml`의 `"`는 `\"`로 적는다. 그냥 적으면 화면에서 사라진다.
+- M3 `Switch`는 손잡이 내용의 폭이 0이면 꺼짐 손잡이를 작게 그린다. 빈 람다로는 안 되고 크기 있는 `Spacer`를 둔다.
+- `ModalBottomSheet`의 `modifier`에 그림자를 걸면 시트를 따라 움직이지 않는다.
+- 폭을 고정한 글자 자리는 글꼴 배율 1.15에서도 본다.
 
 ## 수정과 PR
 
