@@ -296,7 +296,10 @@ private fun metaLine(profile: MyProfile): String? = listOfNotNull(
     profile.sex?.let { stringResource(it.labelRes) },
 ).joinToString(" · ").takeIf { it.isNotBlank() }
 
-/** 알러지만 브랜드색으로 세운다. 진료 때 먼저 전해야 하는 값이다. 카드는 위아래 4다(시안 `Health Card`). */
+/**
+ * 알러지만 브랜드색으로 세운다. 진료 때 먼저 전해야 하는 값이다. "잘 모르겠어요"는 전할 값이 없어 세우지 않는다 —
+ * 브리핑 카드의 시작 줄과 같은 규칙이다. 카드는 위아래 4다(시안 `Health Card`).
+ */
 @Composable
 private fun HealthCard(health: HealthSummary) {
     MedicalMateSettingGroup(verticalPadding = MedicalMateSpace.s4) {
@@ -311,7 +314,11 @@ private fun HealthCard(health: HealthSummary) {
         MedicalMateKvRow(
             key = stringResource(R.string.my_profile_health_allergies),
             value = summaryText(health.allergies),
-            type = MedicalMateKvRowType.EMPHASIS,
+            type = if (health.allergies.status == HealthStatus.UNKNOWN) {
+                MedicalMateKvRowType.DEFAULT
+            } else {
+                MedicalMateKvRowType.EMPHASIS
+            },
         )
     }
 }
