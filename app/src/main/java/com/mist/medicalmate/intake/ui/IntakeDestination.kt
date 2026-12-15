@@ -1,5 +1,6 @@
 package com.mist.medicalmate.intake.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -129,6 +130,9 @@ private fun IntakeRoute(
     val askMic = rememberMicPermission(onGranted = viewModel.voice::onMicClick, onDenied = viewModel.voice::onDenied)
     val askVoiceMode =
         rememberMicPermission(onGranted = viewModel.voice::onVoiceMode, onDenied = viewModel.voice::onDenied)
+
+    // 기기 뒤로 가기도 상단 화살표처럼 한 단계씩 돌아간다. 받아쓰는 중이면 안쪽(`IntakeChat`)의 것이 먼저 받아 듣기만 끈다.
+    BackHandler(enabled = state.canGoBack, onBack = viewModel::onBack)
 
     IntakeScreen(
         state = state,
