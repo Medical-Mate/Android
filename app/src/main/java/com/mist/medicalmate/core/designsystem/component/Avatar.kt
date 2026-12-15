@@ -61,11 +61,18 @@ fun MedicalMateAvatar(
             Modifier.semantics { this.contentDescription = contentDescription }
         }
 
+    // 마스터(44)는 `Body/M Strong`이다. 1s-1은 그것을 56으로 키워 글자도 함께 커진다.
+    val textStyle =
+        if (size > DefaultAvatarSize) {
+            MedicalMateTheme.typography.bodyLStrong
+        } else {
+            MedicalMateTheme.typography.bodyMStrong
+        }
     val body: @Composable () -> Unit = {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = initial.take(1),
-                style = MedicalMateTheme.typography.bodyLStrong,
+                style = textStyle,
             )
         }
     }

@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateGlass
@@ -142,7 +141,6 @@ private fun TabItem(tab: MedicalMateTab, selected: Boolean, onClick: () -> Unit,
             text = label,
             style = MedicalMateTheme.typography.labelS,
             color = tint,
-            fontWeight = if (selected) FontWeight.SemiBold else null,
         )
     }
 }

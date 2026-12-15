@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.mist.medicalmate.core.designsystem.MedicalMateEffects
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 
@@ -46,17 +48,22 @@ fun MedicalMateTooltipBubble(
     modifier: Modifier = Modifier,
     arrowOffsetFromEnd: Dp = DefaultArrowOffsetFromEnd,
 ) {
-    Surface(
-        shape =
+    val shape =
         TooltipBubbleShape(
             cornerRadius = BubbleCornerRadius,
             arrowWidth = ArrowWidth,
             arrowHeight = ArrowHeight,
             arrowOffsetFromEnd = arrowOffsetFromEnd,
-        ),
+        )
+    Surface(
+        shape = shape,
         color = MedicalMateTheme.colors.bgInverseSoft,
         contentColor = MedicalMateTheme.colors.fgOnInverse,
-        modifier = modifier.widthIn(max = BubbleMaxWidth),
+        modifier =
+        modifier
+            .dropShadow(shape, MedicalMateEffects.floatWide)
+            .dropShadow(shape, MedicalMateEffects.floatTight)
+            .widthIn(max = BubbleMaxWidth),
     ) {
         Box(
             modifier =

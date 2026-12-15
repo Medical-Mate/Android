@@ -185,8 +185,15 @@ private fun SeverityReadoutCard(severity: MedicalMateSeverity, showNrs: Boolean)
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(MedicalMateSpace.s12),
+            modifier =
+            Modifier.padding(
+                start = MedicalMateSpace.s12,
+                top = MedicalMateSpace.s12,
+                end = MedicalMateSpace.s16,
+                bottom = MedicalMateSpace.s12,
+            ),
             horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             SeverityLevelChip(severity)
             Column(

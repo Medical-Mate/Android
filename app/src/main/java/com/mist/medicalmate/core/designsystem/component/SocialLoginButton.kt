@@ -96,7 +96,7 @@ fun MedicalMateSocialLoginButton(
             .semantics { this.contentDescription = contentDescription },
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = MedicalMateSpace.s16),
+            modifier = Modifier.padding(horizontal = MedicalMateSpace.s20),
             horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s10, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

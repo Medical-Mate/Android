@@ -80,7 +80,7 @@ fun MedicalMateInfoChip(label: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** `Card Thumbnail / Long Image`(`3610:10202`). 흰 면 · `Elevation/Card` · 안쪽 7 · 줄 사이 4. */
+/** `Card Thumbnail / Long Image`(`3610:10202`). 흰 면 · `Elevation/Card` · 안쪽 8 · 줄 사이 4. */
 @Composable
 private fun CardThumbnail(title: String, patientLine: String) {
     val colors = MedicalMateTheme.colors
@@ -93,7 +93,7 @@ private fun CardThumbnail(title: String, patientLine: String) {
             .dropShadow(shape, MedicalMateEffects.cardTight)
             .clip(shape)
             .background(colors.bgSurface)
-            .padding(7.dp),
+            .padding(MedicalMateSpace.s8),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
     ) {
         Text(text = title, style = thumbnailText(9.492.dp, FontWeight.Bold), color = colors.fgDefault, maxLines = 1)

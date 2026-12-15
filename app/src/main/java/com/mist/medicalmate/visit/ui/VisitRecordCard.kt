@@ -39,11 +39,15 @@ internal fun VisitRecordCard(state: VisitRecordUiState.Content, callbacks: Visit
     } else {
         state.record.clinicLine
     }
+    // 마스터의 아래 6은 마지막 줄이 높이 48인 안내 줄일 때의 값이다. 안내 줄 없이 원문으로 끝나면(저장한
+    // 기록을 다시 볼 때) 인용이 카드 바닥에 붙어, 안내 줄이 없는 편집 변이와 같은 16을 둔다.
+    val endsWithMemo = state.record.memo.isNotBlank() && (state.editing || state.record.classifiedCount == null)
     MedicalMateBriefCard(
         title = stringResource(R.string.visit_record_card_title),
         meta = clinicLine,
         type = MedicalMateBriefCardType.RECORD,
         mode = if (state.editing) MedicalMateBriefCardMode.EDIT else MedicalMateBriefCardMode.VIEW,
+        bottomPadding = MedicalMateSpace.insetCard.takeIf { endsWithMemo },
     ) {
         MedicalMateDivider()
         // 하나도 못 나눴으면 줄이 없다. 그때는 머리 아래가 바로 원문이라 구분선이 겹치지

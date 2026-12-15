@@ -152,7 +152,8 @@ private fun RootNavBar(
             .heightIn(min = MedicalMateSize.navBarHeight)
             .background(background)
             .bottomBorder(colors.borderSubtle)
-            .padding(horizontal = MedicalMateSize.gutter),
+            // 오른쪽 액션이 안쪽에 12를 들고 있어 바깥은 8이다. 글자 끝이 거터 20에 온다(1j-1).
+            .padding(start = MedicalMateSize.gutter, end = MedicalMateSpace.s8),
         horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
         verticalAlignment = Alignment.CenterVertically,
     ) {

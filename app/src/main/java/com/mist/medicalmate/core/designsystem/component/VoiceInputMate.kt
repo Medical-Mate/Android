@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.core.designsystem.MedicalMateEffects
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -70,7 +69,7 @@ fun MedicalMateVoiceInputMate(
             .padding(
                 start = MedicalMateSpace.s20,
                 end = MedicalMateSpace.s20,
-                top = TopPadding,
+                top = MedicalMateSpace.s24,
                 bottom = MedicalMateSpace.s24,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -97,5 +96,3 @@ fun MedicalMateVoiceInputMate(
         }
     }
 }
-
-private val TopPadding = 28.dp
