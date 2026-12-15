@@ -63,8 +63,7 @@ fun MedicalMateCheckbox(
                 enabled = enabled,
                 role = Role.Checkbox,
                 onValueChange = onCheckedChange,
-            )
-            .padding(horizontal = MedicalMateSpace.s4),
+            ),
         horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -237,6 +236,8 @@ fun MedicalMateSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: 
         onCheckedChange = null,
         enabled = enabled,
         modifier = modifier,
+        // 꺼짐 손잡이도 24다. M3는 손잡이 안에 내용이 없으면 꺼졌을 때 16으로 줄인다.
+        thumbContent = {},
         colors =
         SwitchDefaults.colors(
             checkedThumbColor = colors.fgOnPrimary,

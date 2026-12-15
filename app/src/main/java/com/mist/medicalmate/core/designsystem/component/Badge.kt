@@ -1,8 +1,8 @@
 package com.mist.medicalmate.core.designsystem.component
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,7 +71,7 @@ fun MedicalMateBadge(
         shape = MedicalMateRadius.xs,
         color = container,
         contentColor = content,
-        modifier = modifier.heightIn(min = BadgeHeight),
+        modifier = modifier.sizeIn(minWidth = BadgeMinWidth, minHeight = BadgeHeight),
     ) {
         Box(
             modifier = Modifier.padding(horizontal = MedicalMateSpace.s8),
@@ -85,3 +85,6 @@ fun MedicalMateBadge(
 
 /** 마스터(`311:834`)의 높이 24(위아래 4 + `Label/S` 16). 큰 글꼴에서는 글자에 맞춰 늘어난다. */
 private val BadgeHeight = 24.dp
+
+/** 마스터의 최소 폭 52. "D-7"처럼 짧은 글자도 다른 뱃지와 폭이 맞는다. */
+private val BadgeMinWidth = 52.dp

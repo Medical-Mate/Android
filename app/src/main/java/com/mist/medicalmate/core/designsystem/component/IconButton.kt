@@ -26,7 +26,7 @@ enum class MedicalMateIconButtonStyle {
     OUTLINE,
 }
 
-/** DESIGN.md의 `Icon Button`의 `Size` variant. 시각 규격 48/40/32, 아이콘 24/20/18이다. */
+/** DESIGN.md의 `Icon Button`의 `Size` variant. 시각 규격 48/40/32, 아이콘 24/20/20이다. */
 enum class MedicalMateIconButtonSize {
     L,
     M,
@@ -96,7 +96,7 @@ private val MedicalMateIconButtonSize.iconSize: Dp
     get() = when (this) {
         MedicalMateIconButtonSize.L -> MedicalMateSize.iconLg
         MedicalMateIconButtonSize.M -> MedicalMateSize.iconMd
-        MedicalMateIconButtonSize.S -> MedicalMateSize.iconSm
+        MedicalMateIconButtonSize.S -> MedicalMateSize.iconMd
     }
 
 @Composable

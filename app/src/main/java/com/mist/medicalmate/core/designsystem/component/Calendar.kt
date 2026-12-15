@@ -196,7 +196,7 @@ fun MedicalMateCalendarGrid(
     }
 }
 
-/** 요일 줄. `Body/S`이고 일요일은 `fg/danger`, 토요일은 `fg/link`, 나머지는 `fg/subtle`이다. 아래 4를 띄운다. */
+/** 요일 줄. `Label/S`이고 일요일은 `fg/danger`, 토요일은 `fg/link`, 나머지는 `fg/subtle`이다. 아래 4를 띄운다. */
 @Composable
 private fun CalendarWeekdays() {
     val colors = MedicalMateTheme.colors
@@ -204,7 +204,7 @@ private fun CalendarWeekdays() {
         stringArrayResource(R.array.calendar_weekdays).forEachIndexed { index, label ->
             Text(
                 text = label,
-                style = MedicalMateTheme.typography.bodyS,
+                style = MedicalMateTheme.typography.labelS,
                 color =
                 when (index) {
                     0 -> colors.fgDanger
@@ -244,7 +244,7 @@ private fun LegendItem(color: Color, label: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(modifier = Modifier.size(LegendDotSize).background(color, MedicalMateRadius.full))
-        Text(text = label, style = MedicalMateTheme.typography.bodyS, color = MedicalMateTheme.colors.fgSubtle)
+        Text(text = label, style = MedicalMateTheme.typography.labelS, color = MedicalMateTheme.colors.fgSubtle)
     }
 }
 

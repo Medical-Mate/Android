@@ -29,8 +29,8 @@ enum class MedicalMateBubbleSender {
  * [MedicalMateBubbleSender.AI]는 위에 발화 주체 라벨을 붙인다. 누가 한 말인지 구분되지
  * 않으면 환자가 AI의 정리를 자기 말로 착각한다.
  *
- * 문서는 환자 버블에 꼬리를 쓴다고 적었지만 Figma 마스터에는 꼬리가 보이지 않는다. 여기서는
- * 마스터를 따라 모서리만 둥근 면으로 두고, 꼬리가 필요하면 디자인 트랙에서 확정한다.
+ * 환자 버블은 마스터를 따라 오른쪽 아래 모서리만 8로 줄인다([PatientBubbleShape]). 그 모서리가 말한 쪽을
+ * 가리키는 꼬리 역할을 한다.
  */
 @Composable
 fun MedicalMateBubble(
@@ -49,14 +49,14 @@ fun MedicalMateBubble(
                 verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s4),
             ) {
                 senderLabel?.let {
-                    Text(text = it, style = typography.bodyS, color = colors.fgTertiary)
+                    Text(text = it, style = typography.labelS, color = colors.fgSubtle)
                 }
                 Text(text = text, style = typography.bodyL, color = colors.fgDefault)
             }
 
         MedicalMateBubbleSender.PATIENT ->
             Surface(
-                shape = MedicalMateRadius.md,
+                shape = PatientBubbleShape,
                 color = colors.bgPrimarySubtle,
                 contentColor = colors.fgDefault,
                 modifier = modifier.widthIn(max = BubbleMaxWidth),
@@ -76,3 +76,6 @@ fun MedicalMateBubble(
 
 /** 문서의 컴포넌트 규격이 지정한 폭. AI 280x72, Patient 280x50이라 최대 폭이 같다. */
 private val BubbleMaxWidth = 280.dp
+
+/** 마스터의 환자 버블 반경. 세 모서리가 `radius/20`, 오른쪽 아래만 `radius/8`이다. */
+private val PatientBubbleShape = MedicalMateRadius.lg.copy(bottomEnd = MedicalMateRadius.xs.bottomEnd)

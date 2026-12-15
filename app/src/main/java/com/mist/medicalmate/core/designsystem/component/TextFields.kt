@@ -152,12 +152,7 @@ fun MedicalMateTextArea(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val style =
-        fieldStyle(
-            enabled = enabled,
-            hasError = false,
-            focused = focused,
-        )
+    val style = textAreaStyle(enabled = enabled, focused = focused, empty = value.isEmpty())
 
     FieldSurface(
         style = style,
@@ -219,6 +214,27 @@ private fun fieldStyle(enabled: Boolean, hasError: Boolean, focused: Boolean): F
         focused -> FieldStyle(colors.bgSurface, BorderStroke(MedicalMateSize.borderWidth2, colors.borderFocus))
         else -> FieldStyle(colors.bgSurface, null)
     }
+}
+
+/**
+ * Text Area의 면과 테두리.
+ *
+ * 마스터(`334:1102`)가 Text Field와 다르다. 그림자가 없고 선으로 칸을 세운다. 비었을 때만 면이 `bg/subtle`이고,
+ * 포커스를 받으면 흰 면에 선 2다 — 비었으면 `border/default`, 적은 글이 있으면 `border/primary`다(1p).
+ */
+@Composable
+private fun textAreaStyle(enabled: Boolean, focused: Boolean, empty: Boolean): FieldStyle {
+    val colors = MedicalMateTheme.colors
+    if (!enabled) return FieldStyle(colors.bgSubtle, null, elevated = false)
+    val container = if (empty && !focused) colors.bgSubtle else colors.bgSurface
+    val line =
+        when {
+            !focused -> colors.borderStrong
+            empty -> colors.borderDefault
+            else -> colors.borderPrimary
+        }
+    val width = if (focused) MedicalMateSize.borderWidth2 else MedicalMateSize.borderWidth1
+    return FieldStyle(container, BorderStroke(width, line), elevated = false)
 }
 
 @Composable
