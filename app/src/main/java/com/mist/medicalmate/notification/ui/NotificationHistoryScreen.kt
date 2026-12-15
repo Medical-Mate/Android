@@ -27,6 +27,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNotificationRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTabs
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.voice.rememberVoiceLazyListState
@@ -121,8 +122,8 @@ internal fun NotificationHistoryScreen(
                 }
             }
         }
-        if (notice != null) {
-            HistoryToast(notice, onDeviceSettings, Modifier.align(Alignment.BottomCenter))
+        MedicalMateToastHost(value = notice, modifier = Modifier.align(Alignment.BottomCenter)) { shown ->
+            HistoryToast(shown, onDeviceSettings)
         }
     }
 }
@@ -132,9 +133,9 @@ internal fun NotificationHistoryScreen(
  * 열 수 없는 일정(Info)은 행동 없이 알리기만 한다.
  */
 @Composable
-private fun HistoryToast(notice: HistoryNotice, onDeviceSettings: () -> Unit, modifier: Modifier = Modifier) {
+private fun HistoryToast(notice: HistoryNotice, onDeviceSettings: () -> Unit) {
     val placed =
-        modifier
+        Modifier
             .medicalMateBottomInset()
             .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16)
     when (notice) {

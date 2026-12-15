@@ -32,6 +32,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingGroup
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingNavigationRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSettingToggleRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.designsystem.rememberArrivalFocus
@@ -114,16 +115,18 @@ fun MyProfileScreen(
                 AppInfoSection(appVersion = callbacks.appVersion)
             }
         }
-        if (savedMessage != null) SavedToast(savedMessage, Modifier.align(Alignment.BottomCenter))
+        MedicalMateToastHost(value = savedMessage, modifier = Modifier.align(Alignment.BottomCenter)) { message ->
+            SavedToast(message)
+        }
     }
 }
 
 /** 1s-2 · 1s-3에서 저장하고 돌아왔을 때의 결과(1s-1-TS · TS2). */
 @Composable
-private fun SavedToast(message: Int, modifier: Modifier) {
+private fun SavedToast(message: Int) {
     MedicalMateToast(
         message = stringResource(message),
-        modifier = modifier
+        modifier = Modifier
             .medicalMateBottomInset()
             .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
         tone = MedicalMateToastTone.SUCCESS,

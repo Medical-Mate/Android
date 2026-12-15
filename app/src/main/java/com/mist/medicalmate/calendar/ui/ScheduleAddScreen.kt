@@ -48,6 +48,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSelectField
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSelectFieldSize
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTodoRow
 import com.mist.medicalmate.core.voice.VoiceFocusFrame
@@ -98,11 +99,10 @@ fun ScheduleAddScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 FormContent(state = state, callbacks = callbacks)
             }
-            if (showSaveFailure) {
+            MedicalMateToastHost(visible = showSaveFailure, modifier = Modifier.align(Alignment.BottomCenter)) {
                 MedicalMateToast(
                     message = stringResource(R.string.toast_schedule_save_failed),
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                        .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                    modifier = Modifier.padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
                     tone = MedicalMateToastTone.DANGER,
                     actionLabel = stringResource(R.string.calendar_retry),
                     onActionClick = callbacks.onSaveClick,

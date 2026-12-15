@@ -41,6 +41,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateRowDelete
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTodoRow
 import com.mist.medicalmate.core.designsystem.ddayLabel
@@ -115,11 +116,10 @@ fun CalendarDayScreen(
             }
         }
 
-        if (showSavedToast) {
+        MedicalMateToastHost(visible = showSavedToast, modifier = Modifier.align(Alignment.BottomCenter)) {
             MedicalMateToast(
                 message = stringResource(R.string.toast_saved),
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .medicalMateBottomInset()
+                modifier = Modifier.medicalMateBottomInset()
                     .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
                 tone = MedicalMateToastTone.SUCCESS,
             )

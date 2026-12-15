@@ -30,6 +30,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateNavType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTabBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 
 /**
@@ -73,11 +74,13 @@ fun RecordScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 RecordContent(state, callbacks, showDeletedToast)
             }
-            if (showDeletedToast && !editing) {
+            MedicalMateToastHost(
+                visible = showDeletedToast && !editing,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
                 MedicalMateToast(
                     message = stringResource(R.string.toast_record_deleted),
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                        .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                    modifier = Modifier.padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
                     tone = MedicalMateToastTone.SUCCESS,
                 )
             }

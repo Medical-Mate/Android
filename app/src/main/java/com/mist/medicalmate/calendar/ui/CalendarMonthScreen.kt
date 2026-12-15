@@ -36,6 +36,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTabBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.ddayLabel
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
@@ -107,8 +108,7 @@ fun CalendarMonthScreen(
                 loadFailed = state.scheduleLoadFailed,
                 deleted = showDeletedToast,
                 onRetry = onRetrySchedules,
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
         MedicalMateTabBar(selected = MedicalMateTab.CALENDAR, onSelect = onTabSelect)
@@ -328,19 +328,22 @@ private fun CalendarMonthScreenPreview() {
 /** 아래 토스트. 일정을 못 읽었으면 다시 읽기를, 일정을 지우고 돌아왔으면 지웠다는 것을 알린다. */
 @Composable
 private fun MonthToast(loadFailed: Boolean, deleted: Boolean, onRetry: () -> Unit, modifier: Modifier) {
-    if (loadFailed) {
-        MedicalMateToast(
-            message = stringResource(R.string.toast_calendar_load_failed),
-            modifier = modifier,
-            tone = MedicalMateToastTone.DANGER,
-            actionLabel = stringResource(R.string.calendar_retry),
-            onActionClick = onRetry,
-        )
-    } else if (deleted) {
-        MedicalMateToast(
-            message = stringResource(R.string.toast_schedule_deleted),
-            modifier = modifier,
-            tone = MedicalMateToastTone.SUCCESS,
-        )
+    val placed = Modifier.padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16)
+    MedicalMateToastHost(value = loadFailed.takeIf { loadFailed || deleted }, modifier = modifier) { failed ->
+        if (failed) {
+            MedicalMateToast(
+                message = stringResource(R.string.toast_calendar_load_failed),
+                modifier = placed,
+                tone = MedicalMateToastTone.DANGER,
+                actionLabel = stringResource(R.string.calendar_retry),
+                onActionClick = onRetry,
+            )
+        } else {
+            MedicalMateToast(
+                message = stringResource(R.string.toast_schedule_deleted),
+                modifier = placed,
+                tone = MedicalMateToastTone.SUCCESS,
+            )
+        }
     }
 }

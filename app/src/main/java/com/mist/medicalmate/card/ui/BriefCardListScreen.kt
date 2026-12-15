@@ -25,6 +25,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 
@@ -78,11 +79,13 @@ fun BriefCardListScreen(
             }
         }
 
-        if (showDeletedToast && !editing) {
+        MedicalMateToastHost(
+            visible = showDeletedToast && !editing,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
             MedicalMateToast(
                 message = stringResource(R.string.toast_card_deleted),
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .medicalMateBottomInset()
+                modifier = Modifier.medicalMateBottomInset()
                     .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
                 tone = MedicalMateToastTone.SUCCESS,
             )

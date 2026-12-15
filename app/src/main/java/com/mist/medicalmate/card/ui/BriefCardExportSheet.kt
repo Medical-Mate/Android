@@ -35,6 +35,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateButtonType
 import com.mist.medicalmate.core.designsystem.component.MedicalMateExportPreview
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSwitch
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -186,15 +187,15 @@ internal fun rememberBriefCardExport(layer: GraphicsLayer): BriefCardExport {
  */
 @Composable
 internal fun BoxScope.BriefCardExportToast(message: String?, onRetry: (() -> Unit)?) {
-    message ?: return
-    MedicalMateToast(
-        message = message,
-        tone = if (onRetry == null) MedicalMateToastTone.SUCCESS else MedicalMateToastTone.DANGER,
-        actionLabel = if (onRetry == null) null else stringResource(R.string.brief_card_retry),
-        onActionClick = onRetry,
-        modifier =
-        Modifier
-            .align(Alignment.BottomCenter)
-            .padding(start = MedicalMateSize.gutter, end = MedicalMateSize.gutter, bottom = MedicalMateSpace.s16),
-    )
+    // 행동까지 함께 들고 있어야 옅어지는 동안 톤이 바뀌지 않는다.
+    val toast = message?.let { it to onRetry }
+    MedicalMateToastHost(value = toast, modifier = Modifier.align(Alignment.BottomCenter)) { (text, retry) ->
+        MedicalMateToast(
+            message = text,
+            tone = if (retry == null) MedicalMateToastTone.SUCCESS else MedicalMateToastTone.DANGER,
+            actionLabel = if (retry == null) null else stringResource(R.string.brief_card_retry),
+            onActionClick = retry,
+            modifier = Modifier.padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+        )
+    }
 }
