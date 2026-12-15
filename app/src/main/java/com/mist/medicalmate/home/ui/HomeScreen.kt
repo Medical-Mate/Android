@@ -31,6 +31,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateSectionHeader
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTabBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.model.IntakeStep
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
@@ -72,11 +73,10 @@ fun HomeScreen(
                         HomeContent(content = state, today = today, callbacks = callbacks, entrance = entrance)
                     }
             }
-            if (showRegistrationToast) {
+            MedicalMateToastHost(visible = showRegistrationToast, modifier = Modifier.align(Alignment.BottomCenter)) {
                 MedicalMateToast(
                     message = stringResource(R.string.toast_registered),
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                        .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                    modifier = Modifier.padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
                     tone = MedicalMateToastTone.SUCCESS,
                 )
             }

@@ -42,6 +42,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateOptionRow
 import com.mist.medicalmate.core.designsystem.component.MedicalMatePageTitle
 import com.mist.medicalmate.core.designsystem.component.MedicalMateSearchField
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
@@ -81,18 +82,17 @@ fun HospitalPickScreen(
             }
             if (state.showSubmit) SubmitFooter(state, hideSkip = showToast, onSkipClick, onSubmitClick)
         }
-        if (showToast) {
-            val clearance = if (state.showSubmit) {
-                MedicalMateSize.controlLg + MedicalMateSpace.s16
-            } else {
-                MedicalMateSpace.s16
-            }
+        val clearance =
+            if (state.showSubmit) MedicalMateSize.controlLg + MedicalMateSpace.s16 else MedicalMateSpace.s16
+        MedicalMateToastHost(
+            value = clearance.takeIf { showToast },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) { bottom ->
             MedicalMateToast(
                 message = stringResource(R.string.hospital_pick_partial),
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
                     .medicalMateBottomInset()
-                    .padding(horizontal = MedicalMateSize.gutter, vertical = clearance),
+                    .padding(horizontal = MedicalMateSize.gutter, vertical = bottom),
                 tone = MedicalMateToastTone.WARNING,
                 actionLabel = stringResource(R.string.hospital_pick_retry),
                 onActionClick = onRetry,

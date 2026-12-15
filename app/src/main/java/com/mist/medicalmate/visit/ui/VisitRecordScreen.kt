@@ -31,6 +31,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateFooter
 import com.mist.medicalmate.core.designsystem.component.MedicalMateLoadingSpinner
 import com.mist.medicalmate.core.designsystem.component.MedicalMateNavBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
+import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -77,11 +78,16 @@ fun VisitRecordScreen(
                     Column(modifier = Modifier.fillMaxSize()) {
                         RecordContent(state = state, callbacks = callbacks, showEditToast = showEditToast)
                     }
-                    if (showEditToast && !state.editing) {
+                    MedicalMateToastHost(
+                        visible = showEditToast && !state.editing,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    ) {
                         MedicalMateToast(
                             message = stringResource(R.string.toast_saved),
-                            modifier = Modifier.align(Alignment.BottomCenter)
-                                .padding(horizontal = MedicalMateSize.gutter, vertical = MedicalMateSpace.s16),
+                            modifier = Modifier.padding(
+                                horizontal = MedicalMateSize.gutter,
+                                vertical = MedicalMateSpace.s16,
+                            ),
                             tone = MedicalMateToastTone.SUCCESS,
                         )
                     }
