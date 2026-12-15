@@ -1,5 +1,10 @@
 package com.mist.medicalmate.profile.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.FigmaEaseInAndOut
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -59,41 +65,66 @@ fun ProfileSetupScreen(
             title = stringResource(R.string.profile_setup_title),
             onLeadingClick = onBackClick,
         )
-        Column(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
-                .padding(
-                    start = MedicalMateSize.gutter,
-                    end = MedicalMateSize.gutter,
-                    top = MedicalMateSize.contentTop,
-                    bottom = MedicalMateSpace.s16,
-                ),
-            verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20),
-        ) {
-            MedicalMateProgressIndicator(
-                current = state.step.number,
-                total = ProfileSetupStep.total,
-                label = stringResource(R.string.profile_setup_title),
-            )
-            Question(step = state.step)
-            Options(
-                step = state.step,
-                chosen = state.answer.chosen,
-                onOptionToggle = onOptionToggle,
-            )
-            MedicalMateTextField(
-                value = state.answer.note,
-                onValueChange = onNoteChange,
-                label = stringResource(R.string.profile_setup_other_label),
-                placeholder = stringResource(R.string.profile_setup_other_placeholder),
+        // 단계가 바뀌면 새 단계가 위에서 나타난다(1b-1 → 1b-2 → 1b-3, 0.28초 `DISSOLVE`). 물러나는 단계는 제 답을 들고
+        // 덮일 때까지 남아 있고, 그동안 누른 것은 새 단계의 답이 되지 않게 버린다.
+        AnimatedContent(
+            targetState = state,
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            transitionSpec = {
+                fadeIn(tween(STEP_MILLIS, easing = FigmaEaseInAndOut)) togetherWith
+                    ExitTransition.KeepUntilTransitionsFinished
+            },
+            contentKey = { it.step },
+            label = "profileSetupStep",
+        ) { shown ->
+            val current = shown.step == state.step
+            StepContent(
+                state = shown,
+                onOptionToggle = { if (current) onOptionToggle(it) },
+                onNoteChange = { if (current) onNoteChange(it) },
             )
         }
         Footer(state = state, onNextClick = onNextClick)
     }
 }
+
+@Composable
+private fun StepContent(state: ProfileSetupUiState, onOptionToggle: (String) -> Unit, onNoteChange: (String) -> Unit) {
+    Column(
+        modifier =
+        Modifier
+            .fillMaxSize()
+            .background(MedicalMateTheme.colors.bgSurface)
+            .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
+            .padding(
+                start = MedicalMateSize.gutter,
+                end = MedicalMateSize.gutter,
+                top = MedicalMateSize.contentTop,
+                bottom = MedicalMateSpace.s16,
+            ),
+        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20),
+    ) {
+        MedicalMateProgressIndicator(
+            current = state.step.number,
+            total = ProfileSetupStep.total,
+            label = stringResource(R.string.profile_setup_title),
+        )
+        Question(step = state.step)
+        Options(
+            step = state.step,
+            chosen = state.answer.chosen,
+            onOptionToggle = onOptionToggle,
+        )
+        MedicalMateTextField(
+            value = state.answer.note,
+            onValueChange = onNoteChange,
+            label = stringResource(R.string.profile_setup_other_label),
+            placeholder = stringResource(R.string.profile_setup_other_placeholder),
+        )
+    }
+}
+
+private const val STEP_MILLIS = 280
 
 /**
  * 질문과 설명. Figma `398:1244`.

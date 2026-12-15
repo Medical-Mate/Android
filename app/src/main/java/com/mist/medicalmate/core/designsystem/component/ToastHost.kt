@@ -1,9 +1,9 @@
 package com.mist.medicalmate.core.designsystem.component
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -13,7 +13,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import com.mist.medicalmate.core.designsystem.FigmaEaseInAndOut
 
 /**
- * [MedicalMateToast]를 띄우고 거두는 자리. 바로 뜨고, 사라질 때는 프로토타입의 `DISSOLVE`대로 0.3초에 걸쳐 옅어진다.
+ * [MedicalMateToast]를 띄우고 거두는 자리. 프로토타입의 `DISSOLVE`대로 0.22초에 걸쳐 나타나고 0.3초에
+ * 걸쳐 옅어진다.
  *
  * [value]가 null이 되면 사라진다. 옅어지는 동안에는 마지막 값으로 그린다 — 호출부의 문구와 톤이 먼저 비면 빈 토스트가
  * 옅어진다. 그동안 행동은 눌리지 않는다. 기기에서 애니메이션을 껐으면 바로 사라진다.
@@ -27,7 +28,7 @@ fun <T : Any> MedicalMateToastHost(value: T?, modifier: Modifier = Modifier, con
     transition.AnimatedVisibility(
         visible = { it != null },
         modifier = modifier,
-        enter = EnterTransition.None,
+        enter = fadeIn(tween(TOAST_APPEAR_MILLIS, easing = FigmaEaseInAndOut)),
         exit = fadeOut(tween(TOAST_FADE_MILLIS, easing = FigmaEaseInAndOut)),
     ) {
         (transition.targetState ?: transition.currentState)?.let { shown ->
@@ -47,5 +48,7 @@ private fun Modifier.blockTouches(): Modifier = pointerInput(Unit) {
         while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
     }
 }
+
+private const val TOAST_APPEAR_MILLIS = 220
 
 private const val TOAST_FADE_MILLIS = 300

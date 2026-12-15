@@ -1,5 +1,12 @@
 package com.mist.medicalmate.notification.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.FigmaEaseInAndOut
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
@@ -86,45 +94,79 @@ internal fun NotificationHistoryScreen(
                 modifier = Modifier.weight(1f).fillMaxWidth().medicalMateBottomInset(),
                 contentAlignment = Alignment.Center,
             ) {
-                when (content) {
-                    is HistoryContent.Rows -> HistoryList(tab, content.entries, notice != null, onOpen)
-
-                    is HistoryContent.Empty ->
-                        MedicalMateEmptyState(
-                            type = MedicalMateEmptyStateType.NO_RECORD,
-                            icon = MedicalMateIcons.Bell,
-                            title = stringResource(R.string.notification_empty),
-                            description = stringResource(
-                                if (content.allDisabled) {
-                                    R.string.notification_disabled
-                                } else {
-                                    R.string.notification_empty_help
-                                },
-                            ),
-                            modifier = Modifier.padding(horizontal = MedicalMateSize.gutter),
-                        )
-
-                    HistoryContent.Loading ->
-                        MedicalMateLoadingSpinner(
-                            message = stringResource(R.string.notification_loading),
-                            indicatorColor = colors.fgDefault,
-                        )
-
-                    HistoryContent.Failed ->
-                        MedicalMateEmptyState(
-                            type = MedicalMateEmptyStateType.OFFLINE,
-                            title = stringResource(R.string.notification_failed),
-                            description = stringResource(R.string.notification_failed_help),
-                            actionLabel = stringResource(R.string.hospital_pick_retry),
-                            onActionClick = onRetry,
-                            modifier = Modifier.padding(horizontal = MedicalMateSize.gutter),
-                        )
+                LoadedContent(content) { shown ->
+                    HistoryBody(tab, shown, notice != null, onOpen, onRetry)
                 }
             }
         }
         MedicalMateToastHost(value = notice, modifier = Modifier.align(Alignment.BottomCenter)) { shown ->
             HistoryToast(shown, onDeviceSettings)
         }
+    }
+}
+
+/** 불러오는 중에서 넘어갈 때만 겹쳐 바뀐다(1n-3-5 → 1n-3, 0.22초). 탭을 바꿀 때는 프로토타입대로 바로 바뀐다. */
+@Composable
+private fun LoadedContent(content: HistoryContent, body: @Composable (HistoryContent) -> Unit) {
+    AnimatedContent(
+        targetState = content,
+        modifier = Modifier.fillMaxSize(),
+        transitionSpec = {
+            if (initialState == HistoryContent.Loading || targetState == HistoryContent.Loading) {
+                val dissolve = tween<Float>(LOADED_MILLIS, easing = FigmaEaseInAndOut)
+                fadeIn(dissolve) togetherWith fadeOut(dissolve)
+            } else {
+                EnterTransition.None togetherWith ExitTransition.None
+            }
+        },
+        contentKey = { it::class },
+        label = "history",
+    ) { shown ->
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { body(shown) }
+    }
+}
+
+@Composable
+private fun HistoryBody(
+    tab: HistoryTab,
+    shown: HistoryContent,
+    noticeShown: Boolean,
+    onOpen: (HistoryRow) -> Unit,
+    onRetry: () -> Unit,
+) {
+    when (shown) {
+        is HistoryContent.Rows -> HistoryList(tab, shown.entries, noticeShown, onOpen)
+
+        is HistoryContent.Empty ->
+            MedicalMateEmptyState(
+                type = MedicalMateEmptyStateType.NO_RECORD,
+                icon = MedicalMateIcons.Bell,
+                title = stringResource(R.string.notification_empty),
+                description = stringResource(
+                    if (shown.allDisabled) {
+                        R.string.notification_disabled
+                    } else {
+                        R.string.notification_empty_help
+                    },
+                ),
+                modifier = Modifier.padding(horizontal = MedicalMateSize.gutter),
+            )
+
+        HistoryContent.Loading ->
+            MedicalMateLoadingSpinner(
+                message = stringResource(R.string.notification_loading),
+                indicatorColor = MedicalMateTheme.colors.fgDefault,
+            )
+
+        HistoryContent.Failed ->
+            MedicalMateEmptyState(
+                type = MedicalMateEmptyStateType.OFFLINE,
+                title = stringResource(R.string.notification_failed),
+                description = stringResource(R.string.notification_failed_help),
+                actionLabel = stringResource(R.string.hospital_pick_retry),
+                onActionClick = onRetry,
+                modifier = Modifier.padding(horizontal = MedicalMateSize.gutter),
+            )
     }
 }
 
@@ -196,3 +238,5 @@ private fun NotificationHistoryScreenPreview() {
         )
     }
 }
+
+private const val LOADED_MILLIS = 220

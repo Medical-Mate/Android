@@ -3,95 +3,58 @@ package com.mist.medicalmate.navigation
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
+import com.mist.medicalmate.auth.ui.LoginDestination
+import com.mist.medicalmate.calendar.ui.CalendarDayDestination
 import com.mist.medicalmate.calendar.ui.CalendarDestination
+import com.mist.medicalmate.card.ui.BriefCardDestination
 import com.mist.medicalmate.card.ui.RecordDestination
+import com.mist.medicalmate.core.designsystem.FigmaEaseInAndOut
 import com.mist.medicalmate.home.ui.HomeDestination
+import com.mist.medicalmate.notification.ui.NotificationDestination
+import com.mist.medicalmate.profile.ui.OnboardingIntroDestination
+import com.mist.medicalmate.profile.ui.ProfileCompleteDestination
+import com.mist.medicalmate.profile.ui.ProfileSetupDestination
+import com.mist.medicalmate.visit.ui.ClinicConfirmDestination
+import com.mist.medicalmate.visit.ui.HospitalPickDestination
+import com.mist.medicalmate.visit.ui.VisitNoteDestination
 
 /**
- * 화면 전환.
+ * 화면 전환. Figma 프로토타입의 `DISSOLVE`다(2026-12-15, 사용자 결정). 전에는 가로로 밀었다(#214).
  *
- * navigation-compose의 기본값은 0.7초 크로스페이드다. 화면이 어느 쪽으로 갔는지가 남지
- * 않아서 되짚는 느낌이 없고, 0.7초는 한 화면 넘기는 데 길다.
+ * 새 화면이 아래 화면 위에서 나타난다. 아래 화면은 다 덮일 때까지 그대로 둔다 — 둘을 함께 옅게 하면 사이로 바탕이
+ * 비쳐 번쩍인다. 돌아갈 때는 뒤집어서, 위 화면이 옅어지며 아래 화면이 드러난다.
  *
- * 가로로 민다. 새 화면이 오른쪽에서 들어오고 물러나는 화면은 반대쪽으로 [PARALLAX]분의 1만
- * 움직인다. 둘이 같은 거리를 움직이면 두 장이 나란히 흐르는 것으로 보이고, 뒤에 있는 것이
- * 덜 움직여야 앞뒤가 읽힌다. 되돌아올 때는 그대로 뒤집는다.
+ * 길이는 0.22초 `EASE_IN_AND_OUT`이고, 프로토타입이 다른 값을 적은 이동만 따로 둔다([dissolve]). 프로토타입에 값이
+ * 없는 이동도 0.22초로 맞춘다 — 이동마다 다르면 고장 난 것으로 보인다.
  *
- * **가장자리를 쓸어 돌아가는 것도 같은 전환을 쓴다.** 돌아가는 길이 하나여야 한다.
+ * **바로 넘기는 이동이 있다**([instant]). 탭끼리, 병원 찾기 → 브리핑 카드(1m-B), 병원 확인 · 찾기 → 메모(1m-12 · 1m →
+ * 1p)다. 프로토타입이 전환을 두지 않았다.
  *
- * **탭끼리 오갈 때는 아무것도 하지 않는다.** 세 탭은 서로의 형제이고 백스택에도 쌓이지
- * 않는다. 미는 전환은 들어가고 나오는 깊이를 말하는 것이라, 같은 층을 옮기는 데 쓰면
- * 캘린더에서 기록으로 가는 것이 한 단계 들어가는 것처럼 보인다.
- *
- * 디자인 문서에 화면 전환 규격이 없다. 시간과 easing은 Material의 표준 전환 값이다.
+ * 가장자리를 쓸어 돌아가는 것도 같은 전환을 쓴다. 쓸어내는 만큼만 진행되고, 놓으면 남은 만큼이 이어서 돈다.
  */
 internal object MedicalMateNavTransitions {
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        if (betweenTabs()) {
-            EnterTransition.None
-        } else {
-            slideInHorizontally(animationSpec = tween(DURATION, easing = FastOutSlowInEasing)) { it } +
-                fadeIn(animationSpec = tween(DURATION, easing = FastOutSlowInEasing))
-        }
+        if (instant()) EnterTransition.None else fadeIn(dissolve())
     }
 
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        if (betweenTabs()) {
-            ExitTransition.None
-        } else {
-            slideOutHorizontally(animationSpec = tween(DURATION, easing = FastOutSlowInEasing)) {
-                -it / PARALLAX
-            } + fadeOut(animationSpec = tween(DURATION, easing = FastOutSlowInEasing))
-        }
+        if (instant()) ExitTransition.None else ExitTransition.KeepUntilTransitionsFinished
     }
 
-    val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        if (betweenTabs()) {
-            EnterTransition.None
-        } else {
-            slideInHorizontally(animationSpec = tween(DURATION, easing = FastOutSlowInEasing)) {
-                -it / PARALLAX
-            } + fadeIn(animationSpec = tween(DURATION, easing = FastOutSlowInEasing))
-        }
-    }
+    val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = { EnterTransition.None }
 
     val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        if (betweenTabs()) {
-            ExitTransition.None
-        } else {
-            slideOutHorizontally(animationSpec = tween(DURATION, easing = FastOutSlowInEasing)) { it } +
-                fadeOut(animationSpec = tween(DURATION, easing = FastOutSlowInEasing))
-        }
+        if (instant()) ExitTransition.None else fadeOut(dissolve())
     }
 
-    /** 떠나는 곳과 닿는 곳이 모두 탭인지. */
-    private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs(): Boolean =
-        initialState.destination.isTab() && targetState.destination.isTab()
-
-    private fun NavDestination.isTab(): Boolean = hasRoute(HomeDestination::class) ||
-        hasRoute(CalendarDestination::class) ||
-        hasRoute(RecordDestination::class)
-
-    /**
-     * 가장자리를 쓸어 돌아갈 때.
-     *
-     * 버튼으로 돌아갈 때와 같은 것을 쓴다. 쓸어내는 동안에는 이 전환이 손가락 위치만큼만
-     * 진행되므로, 화면이 손을 따라 오른쪽으로 밀리고 이전 화면이 왼쪽에서 따라 들어온다.
-     * 놓으면 남은 만큼이 이어서 돈다.
-     *
-     * 돌아가는 길이 하나여야 한다. 쓸어서 돌아간 것과 눌러서 돌아간 것이 다르게 움직이면
-     * 같은 동작이 두 가지로 보인다. 기본값이 그 자리에 축소를 걸어 두는데, 화면이 작아져
-     * 사라지는 것으로 읽혀서 걷어냈다.
-     */
     val predictivePopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition = {
         popEnter()
     }
@@ -100,9 +63,49 @@ internal object MedicalMateNavTransitions {
         popExit()
     }
 
-    /** Material의 표준 전환 시간. 기본값 700은 한 화면 넘기는 데 길다. */
-    private const val DURATION = 320
+    /** 프로토타입이 전환 없이 바로 넘기는 이동인지. 탭끼리와, 병원을 고르고 나가는 길이다. */
+    private fun AnimatedContentTransitionScope<NavBackStackEntry>.instant(): Boolean {
+        val ends = listOf(initialState.destination, targetState.destination)
+        fun has(match: (NavDestination) -> Boolean) = ends.any(match)
+        val note = has { it.hasRoute(VisitNoteDestination::class) }
+        val pick = has { it.hasRoute(HospitalPickDestination::class) }
+        val confirm = has { it.hasRoute(ClinicConfirmDestination::class) }
+        val card = has { it.hasRoute(BriefCardDestination::class) }
+        return ends.all { it.isTab() } || (pick && (card || note || confirm)) || (confirm && note)
+    }
 
-    /** 물러나는 화면이 움직이는 몫. 앞의 화면이 네 배 더 움직인다. */
-    private const val PARALLAX = 4
+    private fun NavDestination.isTab(): Boolean = hasRoute(HomeDestination::class) ||
+        hasRoute(CalendarDestination::class) ||
+        hasRoute(RecordDestination::class)
+
+    /** 두 화면 사이의 전환 길이와 곡선. 돌아올 때도 갈 때와 같다(프로토타입의 `BACK`은 온 길을 되감는다). */
+    private fun AnimatedContentTransitionScope<NavBackStackEntry>.dissolve(): FiniteAnimationSpec<Float> {
+        val ends = listOf(initialState.destination, targetState.destination)
+        fun has(match: (NavDestination) -> Boolean) = ends.any(match)
+        val onboarding = has { it.hasRoute(OnboardingIntroDestination::class) }
+        val complete = has { it.hasRoute(ProfileCompleteDestination::class) }
+        return when {
+            onboarding &&
+                has {
+                    it.hasRoute(LoginDestination::class)
+                } -> tween(ENTRY_MILLIS, easing = FigmaEaseInAndOut)
+            complete && has { it.hasRoute(HomeDestination::class) } -> tween(ENTRY_MILLIS, easing = FigmaEaseInAndOut)
+            has { it.hasRoute(ProfileSetupDestination::class) } && (onboarding || complete) ->
+                tween(SETUP_MILLIS, easing = FigmaEaseInAndOut)
+            has { it.hasRoute(NotificationDestination::class) } && has { it.hasRoute(CalendarDayDestination::class) } ->
+                tween(NOTIFICATION_MILLIS, easing = EaseOut)
+            else -> tween(DEFAULT_MILLIS, easing = FigmaEaseInAndOut)
+        }
+    }
+
+    private const val DEFAULT_MILLIS = 220
+
+    /** 로그인 → 온보딩, 신상정보 완료 → 홈. */
+    private const val ENTRY_MILLIS = 350
+
+    /** 온보딩 → 신상정보 → 완료. 신상정보 단계끼리도 같은 길이다. */
+    private const val SETUP_MILLIS = 280
+
+    /** 알림 → 일자 화면. */
+    private const val NOTIFICATION_MILLIS = 200
 }

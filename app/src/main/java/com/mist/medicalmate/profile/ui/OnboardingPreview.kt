@@ -1,12 +1,13 @@
 package com.mist.medicalmate.profile.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -16,7 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,14 +26,18 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toRect
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.FigmaEaseInAndOut
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.rememberMedicalMateMotionEnabled
 import kotlinx.coroutines.delay
@@ -49,6 +54,8 @@ import kotlinx.coroutines.delay
  *   커지며 사라진다.
  * - 3 · 4는 결과 장면에서 한 번 더 아래로 굴러간다(3은 브리핑 카드 끝까지, 4는 진료 후 기록 끝까지와 스크롤 막대).
  * - 마지막 상태에서 시작으로 돌아와 되풀이한다.
+ * - 손으로도 넘긴다. 누를 자리를 누르면 다음 상태로, 4의 결과를 끌면 기록 끝과 처음 사이를 오간다. 그 뒤로는 그
+ *   상태부터 다시 저절로 돈다.
  *
  * 그림은 축소 그림(`App Excerpt`)이라 Figma에서 레이어마다 3배로 내보낸 래스터다. 글자 스타일 · 간격 토큰은
  * 문서가 예외로 둔 자리다. 화면 면만 `bg/surface`이고 터치 표시도 Figma가 `bg/surface`에 묶었다.
@@ -60,22 +67,46 @@ import kotlinx.coroutines.delay
 internal fun OnboardingPreview(page: OnboardingPage, modifier: Modifier = Modifier) {
     val spec = page.preview
     val motion = rememberMedicalMateMotionEnabled()
-    var index by remember(page, motion) { mutableIntStateOf(if (motion) 0 else spec.steps.lastIndex) }
+    // 지금 상태와 그 상태로 들어온 길이. 저절로 넘어갈 때와 손으로 넘길 때의 길이가 다르다.
+    var shown by remember(page, motion) {
+        val first = if (motion) 0 else spec.steps.lastIndex
+        mutableStateOf(PreviewMove(first, spec.steps[first].enterMs, waitFirst = false))
+    }
     if (motion) {
-        LaunchedEffect(page) {
-            // 상태가 보인 뒤 `AFTER_TIMEOUT`만큼 기다리고, 다음 상태로 넘어가는 전환이 끝나면 다시 센다.
-            while (true) {
-                delay(spec.steps[index].holdMs.toLong())
-                index = (index + 1) % spec.steps.size
-                delay(spec.steps[index].enterMs.toLong())
-            }
+        LaunchedEffect(page, shown) {
+            // 전환이 끝난 뒤 `AFTER_TIMEOUT`만큼 기다렸다가 다음 상태로 넘어간다. 손으로 넘기면 여기서부터 다시 센다.
+            if (shown.waitFirst) delay(shown.enterMs.toLong())
+            delay(spec.steps[shown.index].holdMs.toLong())
+            val next = (shown.index + 1) % spec.steps.size
+            shown = PreviewMove(next, spec.steps[next].enterMs)
         }
     }
-    val step = spec.steps[index]
-    val phase = step.phase
+    val phase = spec.steps[shown.index].phase
+    fun moveTo(phase: PreviewPhase, millis: Int) {
+        shown = PreviewMove(spec.steps.indexOfFirst { it.phase == phase }, millis)
+    }
+    val touch =
+        if (motion) {
+            Modifier
+                .previewTap(spec.tapArea, phase) {
+                    if (phase == PreviewPhase.START) {
+                        moveTo(PreviewPhase.TAP, TAP_MILLIS)
+                    } else {
+                        moveTo(PreviewPhase.RESULT, TAP_RESULT_MILLIS)
+                    }
+                }
+                .previewDrag(enabled = spec.draggable, phase) { moveTo(it, DRAG_MILLIS) }
+        } else {
+            Modifier
+        }
+    PreviewLayers(spec, phase, enterMs = if (motion) shown.enterMs else 0, modifier = modifier.then(touch))
+}
 
+/** 틀 안의 두 장면과 터치 표시. [enterMs]에 걸쳐 [phase]의 모양으로 옮겨 간다. */
+@Composable
+private fun PreviewLayers(spec: OnboardingPreviewSpec, phase: PreviewPhase, enterMs: Int, modifier: Modifier) {
     // 다음 상태로 들어가는 전환 하나가 모든 레이어에 같은 길이와 곡선으로 걸린다(스마트 애니메이트).
-    fun <T> move() = tween<T>(if (motion) step.enterMs else 0, easing = FigmaEaseInAndOut)
+    fun <T> move() = tween<T>(enterMs, easing = FigmaEaseInAndOut)
 
     val startAlpha by animateFloatAsState(if (phase.showsResult) 0f else 1f, move(), label = "startAlpha")
     val startX by animateDpAsState(if (phase.showsResult) -SceneShift else 0.dp, move(), label = "startX")
@@ -113,6 +144,41 @@ internal fun OnboardingPreview(page: OnboardingPage, modifier: Modifier = Modifi
         )
     }
 }
+
+/** 한 상태로 넘어온 일. [waitFirst]가 아니면 처음 상태라 들어오는 전환이 없다. */
+private data class PreviewMove(val index: Int, val enterMs: Int, val waitFirst: Boolean = true)
+
+/** 프로토타입의 `탭 영역`. 시작에서 누르면 누름으로, 누름에서 누르면 결과로 바로 간다. */
+private fun Modifier.previewTap(area: DpRect, phase: PreviewPhase, onTap: () -> Unit): Modifier =
+    if (phase.showsResult) {
+        this
+    } else {
+        pointerInput(area, phase) {
+            detectTapGestures { if (area.toRect().contains(it)) onTap() }
+        }
+    }
+
+/** 4의 `진료 후 기록 스크롤`. 올리면 기록 끝으로, 내리면 처음으로 굴러간다. */
+private fun Modifier.previewDrag(enabled: Boolean, phase: PreviewPhase, onDrag: (PreviewPhase) -> Unit): Modifier =
+    if (!enabled || !phase.showsResult) {
+        this
+    } else {
+        pointerInput(phase) {
+            var dragged = 0f
+            detectVerticalDragGestures(
+                onDragStart = { dragged = 0f },
+                onDragEnd = {
+                    when {
+                        dragged < 0 && phase == PreviewPhase.RESULT -> onDrag(PreviewPhase.END)
+                        dragged > 0 && phase == PreviewPhase.END -> onDrag(PreviewPhase.RESULT)
+                    }
+                },
+            ) { change, amount ->
+                change.consume()
+                dragged += amount
+            }
+        }
+    }
 
 @Composable
 private fun Scene(x: Dp, alpha: Float, content: @Composable () -> Unit) {
@@ -213,7 +279,11 @@ internal data class OnboardingPreviewSpec(
     val result: PreviewResult,
     val touchX: Dp,
     val touchY: Dp,
+    /** 프로토타입의 `탭 영역`. 틀 왼쪽 위에서 잰다. */
+    val tapArea: DpRect,
     val steps: List<OnboardingPreviewStep>,
+    /** 결과를 손으로 굴릴 수 있는지. 4에만 있다. */
+    val draggable: Boolean = false,
 )
 
 /** 1 · 2의 세 상태. 마지막 380은 결과에서 시작으로 돌아가는 전환이다. */
@@ -230,6 +300,7 @@ internal val OnboardingPage.preview: OnboardingPreviewSpec
             result = PreviewResult.Still(R.drawable.img_onboarding_preview_body_point),
             touchX = 206.5.dp,
             touchY = 256.5.dp,
+            tapArea = DpRect(19.4.dp, 225.8.dp, 234.5.dp, 286.3.dp),
             steps = SwapSteps,
         )
 
@@ -238,6 +309,7 @@ internal val OnboardingPage.preview: OnboardingPreviewSpec
             result = PreviewResult.Still(R.drawable.img_onboarding_preview_pain_level),
             touchX = 126.5.dp,
             touchY = 268.5.dp,
+            tapArea = DpRect(106.dp, 247.8.dp, 148.dp, 289.8.dp),
             steps = SwapSteps,
         )
 
@@ -251,6 +323,7 @@ internal val OnboardingPage.preview: OnboardingPreviewSpec
             ),
             touchX = 127.5.dp,
             touchY = 297.5.dp,
+            tapArea = DpRect(19.4.dp, 278.3.dp, 234.5.dp, 315.9.dp),
             steps = listOf(
                 OnboardingPreviewStep(PreviewPhase.START, enterMs = 420, holdMs = 1220),
                 OnboardingPreviewStep(PreviewPhase.TAP, enterMs = 160, holdMs = 190),
@@ -270,6 +343,8 @@ internal val OnboardingPage.preview: OnboardingPreviewSpec
             ),
             touchX = 127.5.dp,
             touchY = 347.5.dp,
+            draggable = true,
+            tapArea = DpRect(19.4.dp, 328.6.dp, 234.5.dp, 366.2.dp),
             steps = listOf(
                 OnboardingPreviewStep(PreviewPhase.START, enterMs = 380, holdMs = 1220),
                 OnboardingPreviewStep(PreviewPhase.TAP, enterMs = 160, holdMs = 190),
@@ -279,8 +354,12 @@ internal val OnboardingPage.preview: OnboardingPreviewSpec
         )
     }
 
-/** Figma의 `EASE_IN_AND_OUT`. */
-private val FigmaEaseInAndOut = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+/** 손으로 누르고 끌 때의 전환 길이. */
+private const val TAP_MILLIS = 150
+
+private const val TAP_RESULT_MILLIS = 380
+
+private const val DRAG_MILLIS = 960
 
 private val PreviewWidth = 254.dp
 private val PreviewHeight = 401.dp
