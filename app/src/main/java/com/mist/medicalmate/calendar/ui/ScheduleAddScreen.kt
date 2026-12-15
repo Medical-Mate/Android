@@ -74,8 +74,8 @@ import java.time.format.DateTimeFormatter
  * 병원·날짜·시간은 [MedicalMateSelectField]다. 적는 것이 아니라 골라 채우는 값이라
  * 키보드를 띄우지 않는다. 병원은 검색 화면(1m-B)으로, 날짜와 시간은 시트로 간다.
  *
- * 상단 왼쪽은 ‹다. 10-15 시안 1r-4 · 1r-4-B · 1r-4-S가 모두 ‹로 그린다(DESIGN.md의 Nav Bar 조합 표는
- * Close로 적는데, 문서보다 Figma가 우선이다).
+ * 상단 왼쪽은 닫기(X)다(디자인 답변 2026-12-15). 시안은 할 일을 적는 1r-4-C를 하위 단계로 보고 ‹로 그리지만, 앱에서는
+ * 같은 화면을 아래로 굴린 자리라 함께 닫기다.
  */
 @Composable
 fun ScheduleAddScreen(
@@ -92,7 +92,7 @@ fun ScheduleAddScreen(
     ) {
         MedicalMateNavBar(
             title = stringResource(R.string.schedule_add_title),
-            leading = MedicalMateNavLeading.BACK,
+            leading = MedicalMateNavLeading.CLOSE,
             onLeadingClick = callbacks.onCloseClick,
         )
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {

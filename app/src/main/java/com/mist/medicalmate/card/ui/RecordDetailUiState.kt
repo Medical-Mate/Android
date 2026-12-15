@@ -84,7 +84,7 @@ sealed interface RecordStep {
 /**
  * 단계 안의 한 줄.
  *
- * [emphasized]면 `KV Row`의 `Emphasis`(`Body/M Strong` · `fg/primary`)로 선다. 시안 1j-3-R의 기간 · 재방문
+ * [emphasized]면 `KV Row`의 `Emphasis`(`Body/M Strong` · `fg/primary`)로 선다. 시안 1j-3-R의 시작 · 재방문
  * 날짜가 그렇다. 어느 값을 세울지는 화면이 아니라 데이터가 정한다.
  */
 data class RecordDetailItem(val key: String, val value: String, val emphasized: Boolean = false)
@@ -99,7 +99,7 @@ data class RecordQuote(val label: String, val text: String)
  * 보는 것으로 바꿨다. 기록을 훑다가 카드를 확인하는 일이라 화면을 옮기면 돌아와서 보던
  * 자리를 다시 찾아야 한다.
  *
- * [collapsedItemCount]는 접혀 있을 때 보이는 줄 수다. 시안이 부위·기간·양상 셋을 남긴다.
+ * [collapsedItemCount]는 접혀 있을 때 보이는 줄 수다. 시안이 부위·시작·느낌 셋을 남긴다.
  * 어느 줄을 남길지가 아니라 몇 줄을 남길지로 받는 이유는, 카드의 줄 순서를 데이터가
  * 정하고 앞쪽이 늘 더 중요한 값이기 때문이다.
  */

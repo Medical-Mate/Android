@@ -636,6 +636,16 @@ class VoiceCommandViewModelTest {
     }
 
     @Test
+    fun `말이 들리기 시작하면 추천 말을 걷는다`() = runTest {
+        val speech = FakeSpeechToText(usable = true, chunks = listOf(SpeechChunk.Partial("캘린")), keepOpen = true)
+        val viewModel = viewModel(speech = speech).ready()
+
+        detector.wake()
+
+        assertEquals(emptyList<VoiceSuggestion>(), viewModel.uiState.value.panel?.suggestions)
+    }
+
+    @Test
     fun `추천 말은 세 줄까지만 띄운다`() = runTest {
         val viewModel = viewModel(speech = FakeSpeechToText(usable = true, keepOpen = true)).ready()
         val many =

@@ -323,8 +323,14 @@ internal constructor(
                 }
 
                 is SpeechChunk.Partial -> {
+                    val text = withoutWakeEcho(chunk.text)
                     updatePanel {
-                        it.copy(voice = MedicalMateVoiceState.LISTENING, heard = withoutWakeEcho(chunk.text))
+                        it.copy(
+                            voice = MedicalMateVoiceState.LISTENING,
+                            heard = text,
+                            // 말이 들리면 추천 말을 걷는다(마스터의 `State=Speaking`). 못 알아들으면 다시 세운다.
+                            suggestions = if (text.isBlank()) it.suggestions else emptyList(),
+                        )
                     }
                     true
                 }

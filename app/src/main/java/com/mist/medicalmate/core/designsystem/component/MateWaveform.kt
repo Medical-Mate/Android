@@ -4,6 +4,7 @@ import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -11,8 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -23,7 +26,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.mist.medicalmate.core.designsystem.FigmaEaseInAndOut
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.rememberMedicalMateMotionEnabled
+import kotlinx.coroutines.delay
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
@@ -40,12 +46,7 @@ class MateWaveformShape private constructor(
     internal val barWidth: Float,
     internal val barHeights: FloatArray,
     val defaultSize: Dp,
-    /** 말소리가 없을 때 멈춰 서는 모양. 없으면 [barHeights] 그대로 불투명하게 멈춘다. */
-    internal val quiet: QuietBars? = null,
 ) {
-    /** 말소리가 없을 때의 막대 높이([heights])와 불투명도([alpha]). */
-    class QuietBars(internal val heights: FloatArray, internal val alpha: Float)
-
     companion object {
         /**
          * Figma `302:719` Icon/waveform (= `R.drawable.ic_waveform`). 24 격자, 획 1.75,
@@ -70,19 +71,6 @@ class MateWaveformShape private constructor(
             barWidth = 8f,
             barHeights = floatArrayOf(26f, 46f, 62f, 42f, 26f),
             defaultSize = 72.dp,
-        )
-
-        /**
-         * `Mate Card`(`3532:5543`)의 `Wave`. 40×48 안에 3 폭 막대 다섯을 3 간격으로 세운다. 말하는 중 높이
-         * 10·18·24·16·10, 그 밖에는 8·12·16·12·8에 불투명 85%다(#320). 헤이 메이트 막대용.
-         */
-        val Panel = MateWaveformShape(
-            grid = Size(40f, 48f),
-            barCenterX = floatArrayOf(8f, 14f, 20f, 26f, 32f),
-            barWidth = 3f,
-            barHeights = floatArrayOf(10f, 18f, 24f, 16f, 10f),
-            defaultSize = 48.dp,
-            quiet = QuietBars(heights = floatArrayOf(8f, 12f, 16f, 12f, 8f), alpha = 0.85f),
         )
     }
 }
@@ -146,11 +134,9 @@ fun MateWaveform(
         val barW = shape.barWidth * unit
         val t = elapsed.floatValue
         val lv = if (animate) smoothed.floatValue else 0f
-        val quietAlpha = shape.quiet?.alpha ?: 1f
-        val alpha = quietAlpha + (1f - quietAlpha) * lv
         for (i in shape.barCenterX.indices) {
             // 멈춘 높이에서 말하는 움직임으로 [lv]만큼 옮겨 간다.
-            val quiet = shape.quiet?.heights?.get(i) ?: shape.barHeights[i]
+            val quiet = shape.barHeights[i]
             val speak = shape.barHeights[i] * (SPEAK_MIN + (1f - SPEAK_MIN) * pulse(t, SPEAK_PERIOD_SEC, PHASE[i]))
             val height = quiet + (speak - quiet) * lv
             // 둥근 끝(반지름 barW/2)이 위아래로 붙으므로 선 길이는 전체 높이에서 막대 폭을 뺀 값
@@ -162,11 +148,64 @@ fun MateWaveform(
                 end = Offset(x, cy + half),
                 strokeWidth = barW,
                 cap = StrokeCap.Round,
-                alpha = alpha,
             )
         }
     }
 }
+
+/**
+ * `Mate Card`(`3532:5543`)의 `Wave`. `Waveform`의 `Size=S`(32×48, 막대 폭 3)다.
+ *
+ * 듣고 있을 때는 `Idle` 모양에 85% 불투명으로 멈춰 있고, 말하는 동안([speaking])은 `Speaking` 세 모양을 0.28초
+ * `EASE_IN_AND_OUT`으로 쉬지 않고 돈다. 기기에서 애니메이션을 껐으면 `Speaking` 첫 모양으로 멈춘다.
+ */
+@Composable
+fun MateCardWave(speaking: Boolean, modifier: Modifier = Modifier) {
+    val motion = rememberMedicalMateMotionEnabled()
+    var frame by remember { mutableIntStateOf(0) }
+    LaunchedEffect(speaking, motion) {
+        frame = if (speaking) 1 else 0
+        while (speaking && motion) {
+            delay(CARD_WAVE_MILLIS + CARD_WAVE_HOLD_MILLIS)
+            frame = frame % (CardWaveFrames.lastIndex) + 1
+        }
+    }
+    val spec = tween<Float>(CARD_WAVE_MILLIS.toInt(), easing = FigmaEaseInAndOut)
+    val heights = CardWaveFrames[frame].map { animateFloatAsState(it, spec, label = "bar") }
+    val alpha = animateFloatAsState(if (frame == 0) CARD_WAVE_IDLE_ALPHA else 1f, spec, label = "waveAlpha")
+    val color = MedicalMateTheme.colors.bgPrimary
+    Canvas(modifier.size(32.dp, 48.dp)) {
+        val width = 3.dp.toPx()
+        heights.forEachIndexed { index, height ->
+            val x = (2.dp + 7.dp * index).toPx()
+            val half = (height.value.dp.toPx() - width) / 2f
+            drawLine(
+                color = color,
+                start = Offset(x, center.y - half),
+                end = Offset(x, center.y + half),
+                strokeWidth = width,
+                cap = StrokeCap.Round,
+                alpha = alpha.value,
+            )
+        }
+    }
+}
+
+/** 막대 다섯의 높이. 첫 줄이 `Idle`이고 나머지가 `Speaking` · `Speaking 2` · `Speaking 3`이다. */
+private val CardWaveFrames =
+    listOf(
+        listOf(8f, 12f, 16f, 12f, 8f),
+        listOf(10f, 18f, 24f, 16f, 10f),
+        listOf(16f, 24f, 14f, 22f, 12f),
+        listOf(12f, 14f, 22f, 18f, 16f),
+    )
+
+private const val CARD_WAVE_MILLIS = 280L
+
+/** 프로토타입이 다음 모양으로 넘어가기 전에 기다리는 0.01초. */
+private const val CARD_WAVE_HOLD_MILLIS = 10L
+
+private const val CARD_WAVE_IDLE_ALPHA = 0.85f
 
 /**
  * 음량을 받을 수 없을 때 쓰는 말소리 신호.

@@ -353,8 +353,8 @@ internal val previewBriefCard =
         items =
         listOf(
             BriefCardItem(key = "부위", value = "복부 (명치 아래 · 배꼽 위)"),
-            BriefCardItem(key = "기간", value = "3주 전 시작 · 최근 악화", emphasized = true),
-            BriefCardItem(key = "양상", value = "식후 30분 뒤 쓰림 · 밤에 심해짐"),
+            BriefCardItem(key = "시작", value = "3주 전 · 최근 악화", emphasized = true),
+            BriefCardItem(key = "느낌", value = "식후 30분 뒤 쓰림 · 밤에 심해짐"),
             BriefCardItem(key = "복용약", value = "혈압약 · 진통제(증상 시)"),
             BriefCardItem(key = "기저질환", value = "고혈압"),
         ),

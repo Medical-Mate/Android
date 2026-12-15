@@ -303,7 +303,7 @@ private fun Modifier.editingUnderline(color: Color): Modifier = this
 private val UnderlineWidth = MedicalMateSize.borderWidth1
 
 /**
- * 글꼴을 키운 기기에서 key 열도 같은 비율로 넓힌다. 폭을 고정하면 배율 1.15에서 "동반증상"이 두 줄로 꺾인다.
+ * 글꼴을 키운 기기에서 key 열도 같은 비율로 넓힌다. 폭을 고정하면 배율 1.15에서 "동반 증상"이 두 줄로 꺾인다.
  * 줄마다 같은 값이라 값 열의 세로 정렬은 그대로다. 배율 1에서는 마스터 값이고, 더 줄이지는 않는다.
  */
 @Composable

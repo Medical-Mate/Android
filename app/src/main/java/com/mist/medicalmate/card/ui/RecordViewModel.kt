@@ -139,7 +139,7 @@ private val VISITED_ON: DateTimeFormatter = DateTimeFormatter.ofPattern("MM.dd",
 /**
  * Figma 1j-1(406:2569)의 목록. Preview가 쓴다.
  *
- * 서버 응답으로는 진료를 다녀온 건만 와서 상태가 하나다. 작성 중·진료 전까지 섞인 목록을
+ * 서버 응답으로는 진료를 다녀온 건만 와서 상태가 하나다. 문답 중인 건은 여기 없고 1j-4에만 선다. 진료 전이 섞인 목록을
  * 볼 수 있는 자리가 Preview뿐이라 남긴다.
  */
 internal val previewRecordGroups =
@@ -148,13 +148,6 @@ internal val previewRecordGroups =
             monthLabel = "2026년 9월",
             items =
             listOf(
-                RecordItem(
-                    id = "card-3",
-                    title = "무릎 통증",
-                    status = RecordItem.Status.IN_PROGRESS,
-                    meta = "오늘 · 증상 문답 4단계 중 2단계",
-                    resumeLabel = "이어서 정리하기",
-                ),
                 RecordItem(
                     id = "card-2",
                     title = "두통 · 잦은 어지러움",

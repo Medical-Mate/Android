@@ -266,7 +266,7 @@ private fun VisitFollowUp.toPending() = RecordStep.Pending(
  * 브리핑 카드를 타임라인 단계로.
  *
  * 접으면 앞 세 줄, 펴면 나머지 줄과 강도 · 알러지 · 질문까지 나온다(1j-3-X). 세 줄인 이유는
- * 시안이 부위 · 기간 · 양상을 접힌 상태로 보여주기 때문이다.
+ * 시안이 부위 · 시작 · 느낌을 접힌 상태로 보여주기 때문이다.
  *
  * **건강 정보가 카드에서 온다**(#181). 전에는 카드 응답에 없어 비어 있었다. 브리핑 카드
  * 화면이 프로필에서 읽어 얹고 있었는데, 여기는 지난 진료를 다시 읽는 자리라 오늘의 프로필을
@@ -288,7 +288,7 @@ private fun BriefCard.toStep() = RecordStep.Block(
     ),
 )
 
-/** 접힌 카드에 보이는 줄 수. 시안이 부위 · 기간 · 양상 셋을 보여준다. */
+/** 접힌 카드에 보이는 줄 수. 시안이 부위 · 시작 · 느낌 셋을 보여준다. */
 private const val COLLAPSED_ITEMS = 3
 
 private val PENDING_AT: DateTimeFormatter = DateTimeFormatter.ofPattern("MM.dd 예정", Locale.KOREAN)
