@@ -1,0 +1,135 @@
+{
+  "figma": {
+    "fileKey": "OWKWtDt8lLQLmltq0ztT5O",
+    "tokens": "design-qa/figma",
+    "maxAgeDays": 14,
+    "ignoreNames": [
+      "^[._]"
+    ],
+    "ignoreCollections": [
+      "^Variable collection$"
+    ],
+    "screens": [
+      {
+        "name": "와이어프레임 A~K",
+        "node": "3596:11376"
+      }
+    ],
+    "components": [
+      {
+        "name": "디자인 시스템",
+        "node": "291:636"
+      }
+    ],
+    "fontFamily": "Pretendard"
+  },
+  "code": {
+    "tokenFiles": [
+      "app/src/main/java/com/mist/medicalmate/core/designsystem/BrandColor.kt",
+      "app/src/main/java/com/mist/medicalmate/core/designsystem/Dimens.kt",
+      "app/src/main/java/com/mist/medicalmate/core/designsystem/Elevation.kt",
+      "app/src/main/java/com/mist/medicalmate/core/designsystem/MedicalMateColors.kt",
+      "app/src/main/java/com/mist/medicalmate/core/designsystem/MedicalMateRadius.kt",
+      "app/src/main/java/com/mist/medicalmate/core/designsystem/Palette.kt",
+      "app/src/main/java/com/mist/medicalmate/core/designsystem/Type.kt"
+    ],
+    "stripPrefixes": [
+      "MedicalMate"
+    ],
+    "calls": {
+      "mmTextStyle": {
+        "kind": "type",
+        "args": [
+          "weight",
+          "size",
+          "lineHeight",
+          "letterSpacingPercent"
+        ]
+      },
+      "ShadowSpec": {
+        "kind": "shadow",
+        "args": [
+          "color",
+          "y",
+          "blur"
+        ]
+      }
+    }
+  },
+  "modes": [],
+  "mapping": {
+    "groups": {
+      "layout": "MedicalMateSize"
+    },
+    "names": {
+      "radius/8": "MedicalMateRadius.xs",
+      "radius/10": "MedicalMateRadius.r10",
+      "radius/12": "MedicalMateRadius.sm",
+      "radius/14": "MedicalMateRadius.buttonM",
+      "radius/16": "MedicalMateRadius.md",
+      "radius/20": "MedicalMateRadius.lg",
+      "radius/24": "MedicalMateRadius.xl",
+      "radius/28": "MedicalMateRadius.xxl",
+      "layout/screen-w": "MedicalMateSize.screenWidth",
+      "layout/screen-h": "MedicalMateSize.screenHeight",
+      "layout/content-w": "MedicalMateSize.contentWidth",
+      "layout/nav-h": "MedicalMateSize.navBarHeight",
+      "layout/tabbar-h": "MedicalMateSize.tabBarHeight",
+      "layout/footer-h": "MedicalMateSize.footerHeight",
+      "kakao/bg": "KakaoContainer",
+      "kakao/logo": "KakaoSymbol",
+      "kakao/text": "KakaoLabel",
+      "naver/bg": "NaverContainer",
+      "naver/text": "NaverLabel",
+      "apple/bg": "AppleContainer",
+      "apple/text": "AppleLabel",
+      "google/bg": "GoogleContainer",
+      "google/text": "GoogleLabel",
+      "google/border": "GoogleOutline",
+      "Elevation/Card": [
+        "MedicalMateEffects.cardWide",
+        "MedicalMateEffects.cardTight"
+      ],
+      "Elevation/Float": [
+        "MedicalMateEffects.floatWide",
+        "MedicalMateEffects.floatTight"
+      ],
+      "Elevation/Sheet": [
+        "MedicalMateEffects.sheetWide",
+        "MedicalMateEffects.sheetTight"
+      ],
+      "Shadow/On Image · Text": [
+        "MedicalMateEffects.onImageTextWide",
+        "MedicalMateEffects.onImageTextTight"
+      ]
+    },
+    "rules": [
+      {
+        "match": "^space/(\\d+)$",
+        "to": "MedicalMateSpace.s$1"
+      },
+      {
+        "match": "^radius/role/(\\w+)$",
+        "to": "MedicalMateRadius.$1"
+      }
+    ]
+  },
+  "exceptions": {
+    "bg/scrim": {
+      "figma": "#131722",
+      "reason": "옛 이름. 정본에서 bg/dim으로 바뀌었고 코드는 bgDim을 쓴다. 디자인 트랙에 변수 삭제를 요청한다."
+    }
+  },
+  "lint": {
+    "include": [
+      "app/src/main/**"
+    ],
+    "exclude": [
+      "**/*Preview*.kt"
+    ]
+  },
+  "verify": [
+    "./gradlew --continue :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug"
+  ],
+  "reportDir": "design-qa/reports"
+}
