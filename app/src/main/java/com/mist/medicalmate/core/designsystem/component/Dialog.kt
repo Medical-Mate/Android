@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.mist.medicalmate.core.designsystem.MedicalMateEffects
 import com.mist.medicalmate.core.designsystem.MedicalMateIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
@@ -87,7 +89,12 @@ fun MedicalMateDialog(
                     shape = MedicalMateRadius.xl,
                     color = colors.bgSurface,
                     contentColor = colors.fgDefault,
-                    modifier = modifier.widthIn(max = MedicalMateSize.contentWidth).fillMaxWidth(),
+                    modifier =
+                    modifier
+                        .widthIn(max = MedicalMateSize.contentWidth)
+                        .fillMaxWidth()
+                        .dropShadow(MedicalMateRadius.xl, MedicalMateEffects.sheetWide)
+                        .dropShadow(MedicalMateRadius.xl, MedicalMateEffects.sheetTight),
                 ) {
                     Column(
                         modifier =
@@ -104,29 +111,43 @@ fun MedicalMateDialog(
                     ) {
                         IconBadge(tone = tone)
                         DialogCopy(title = title, message = message)
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = MedicalMateSpace.s4),
-                            horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
-                        ) {
-                            MedicalMateButton(
-                                onClick = onDismissRequest,
-                                label = dismissLabel,
-                                type = MedicalMateButtonType.TONAL,
-                                size = MedicalMateButtonSize.M,
-                                modifier = Modifier.weight(1f),
-                            )
-                            MedicalMateButton(
-                                onClick = onConfirm,
-                                label = confirmLabel,
-                                type = MedicalMateButtonType.DANGER,
-                                size = MedicalMateButtonSize.M,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                        DialogActions(
+                            confirmLabel = confirmLabel,
+                            onConfirm = onConfirm,
+                            dismissLabel = dismissLabel,
+                            onDismiss = onDismissRequest,
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+/** 버튼 줄 위 여백. 마스터에서 글과 버튼 사이 간격 10에 이만큼 더 벌어진다. */
+private val DialogActionsTop = MedicalMateSpace.s14
+
+/** 취소와 실행. 같은 폭으로 나눠 가진다. */
+@Composable
+private fun DialogActions(confirmLabel: String, onConfirm: () -> Unit, dismissLabel: String, onDismiss: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = DialogActionsTop),
+        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
+    ) {
+        MedicalMateButton(
+            onClick = onDismiss,
+            label = dismissLabel,
+            type = MedicalMateButtonType.TONAL,
+            size = MedicalMateButtonSize.M,
+            modifier = Modifier.weight(1f),
+        )
+        MedicalMateButton(
+            onClick = onConfirm,
+            label = confirmLabel,
+            type = MedicalMateButtonType.DANGER,
+            size = MedicalMateButtonSize.M,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

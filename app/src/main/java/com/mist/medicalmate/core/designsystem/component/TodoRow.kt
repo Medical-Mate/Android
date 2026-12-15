@@ -52,7 +52,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  * [onLabelChange]를 주면 라벨이 그 자리에서 받는 입력이 된다. 시안
  * `1092:3935`~`1185:12839`가 할 일 추가를 빈 행 → 적는 중 → 완료된 행으로 그린다. 새 입력
  * 필드를 띄우는 대신 목록에 빈 항목이 하나 생기는 것이 문서의 추가 방식이고,
- * [MedicalMateAddRow]의 설명과 같은 규칙이다. 값 아래 `border/strong` 밑줄은
+ * [MedicalMateAddRow]의 설명과 같은 규칙이다. 값 아래 `border/subtle` 밑줄은
  * `KV Row`의 편집 상태와 같은 표시다.
  *
  * 적기로 들어가면 커서를 그 줄에 놓고 키보드를 띄운다. 목록에 빈 줄만 생기고 다시 눌러야
@@ -71,7 +71,11 @@ fun MedicalMateTodoRow(
     onEditDone: (() -> Unit)? = null,
     labelPlaceholder: String = "",
 ) {
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         if (onLabelChange == null) {
             MedicalMateCheckbox(
                 checked = checked,
@@ -190,7 +194,7 @@ private fun UnderlinedField(
             .drawBehind {
                 val y = size.height - UnderlineWidth.toPx() / 2
                 drawLine(
-                    color = colors.borderStrong,
+                    color = colors.borderSubtle,
                     start = Offset(0f, y),
                     end = Offset(size.width, y),
                     strokeWidth = UnderlineWidth.toPx(),

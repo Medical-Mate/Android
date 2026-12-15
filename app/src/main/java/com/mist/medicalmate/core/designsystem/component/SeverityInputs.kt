@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.MedicalMateEffects
 import com.mist.medicalmate.core.designsystem.MedicalMateRadius
 import com.mist.medicalmate.core.designsystem.MedicalMateSeverity
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
@@ -135,7 +137,7 @@ fun MedicalMateSeveritySlider(
 private fun SeverityTrack(fraction: Float, fill: Color) {
     val base = MedicalMateTheme.colors.bgSubtle
     val passed = MedicalMateTheme.colors.bgSurface
-    val ahead = MedicalMateTheme.colors.borderDefault
+    val ahead = MedicalMateTheme.colors.borderStrong
     val stops = MedicalMateSeverity.entries.size
 
     Canvas(modifier = Modifier.fillMaxWidth().height(TrackHeight)) {
@@ -159,13 +161,15 @@ private fun SeverityTrack(fraction: Float, fill: Color) {
     }
 }
 
-/** 흰 원에 브랜드 링. 채움 트랙 색이 단계마다 바뀌어도 손잡이 위치가 또렷하다. */
+/** 흰 원에 브랜드 링과 `Elevation/Float`. 채움 트랙 색이 단계마다 바뀌어도 손잡이 위치가 또렷하다. */
 @Composable
 private fun SliderThumb() {
     Box(
         modifier =
         Modifier
             .size(ThumbSize)
+            .dropShadow(MedicalMateRadius.full, MedicalMateEffects.floatWide)
+            .dropShadow(MedicalMateRadius.full, MedicalMateEffects.floatTight)
             .background(MedicalMateTheme.colors.bgSurface, MedicalMateRadius.full)
             .border(ThumbBorderWidth, MedicalMateTheme.colors.borderPrimary, MedicalMateRadius.full),
     )
@@ -191,7 +195,7 @@ private fun SeverityReadoutCard(severity: MedicalMateSeverity, showNrs: Boolean)
             ) {
                 Text(
                     text = stringResource(severity.labelRes),
-                    style = MedicalMateTheme.typography.bodyLStrong,
+                    style = MedicalMateTheme.typography.headingS,
                 )
                 Text(
                     text = stringResource(severity.descriptionRes),
@@ -219,13 +223,13 @@ private fun SeverityReadoutCard(severity: MedicalMateSeverity, showNrs: Boolean)
 @Composable
 internal fun SeverityLevelChip(severity: MedicalMateSeverity) {
     Surface(
-        shape = MedicalMateRadius.xs,
+        shape = MedicalMateRadius.sm,
         color = severity.base,
         contentColor = MedicalMateTheme.colors.fgDefault,
         modifier = Modifier.size(LevelChipSize),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text = severity.level.toString(), style = MedicalMateTheme.typography.labelM)
+            Text(text = severity.level.toString(), style = MedicalMateTheme.typography.bodyLStrong)
         }
     }
 }
@@ -297,7 +301,8 @@ private val TrackHeight = 10.dp
 
 private val StopSize = 6.dp
 
-private val LevelChipSize = 28.dp
+/** 마스터의 단계 칩 34. */
+private val LevelChipSize = 34.dp
 
 /** Chip과 Source Quote의 선택 경계와 같은 두께 2다(D13). */
 private val SelectedWidth = MedicalMateSize.borderWidth2

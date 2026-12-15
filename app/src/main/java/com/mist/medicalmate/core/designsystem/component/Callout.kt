@@ -79,14 +79,14 @@ fun MedicalMateCallout(
             verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s6),
+                horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     painter = painterResource(MedicalMateIcons.Chat),
                     contentDescription = null,
                     tint = MedicalMateTheme.colors.fgPrimary,
-                    modifier = Modifier.size(MedicalMateSize.iconSm),
+                    modifier = Modifier.size(MedicalMateSize.iconMd),
                 )
                 // 마스터가 "헤더 라벨은 Label/S + fg/primary로 가라앉히고 질문 본문을
                 // fg/default로 세운다"고 적는다. 주인공은 질문이다.

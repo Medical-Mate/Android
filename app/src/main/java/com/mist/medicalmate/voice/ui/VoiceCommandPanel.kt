@@ -140,7 +140,7 @@ private fun Suggestions(suggestions: List<VoiceSuggestion>) {
                         painter = painterResource(suggestion.icon),
                         contentDescription = null,
                         tint = colors.fgSubtle,
-                        modifier = Modifier.size(MedicalMateSize.iconSm),
+                        modifier = Modifier.size(MedicalMateSize.iconMd),
                     )
                 }
                 Text(
@@ -226,7 +226,7 @@ private fun Main(panel: VoicePanel, question: String?, answer: Boolean, onDismis
     val speaking = panel.heard.isNotBlank()
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(if (answer) MedicalMateSpace.s12 else MedicalMateSpace.s14),
+        horizontalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Wave(heard = panel.heard)

@@ -71,7 +71,7 @@ fun MedicalMateSeverityReadout(severity: MedicalMateSeverity, modifier: Modifier
 @Composable
 private fun LevelChip(severity: MedicalMateSeverity) {
     Surface(
-        shape = MedicalMateRadius.xs,
+        shape = MedicalMateRadius.r10,
         color = severity.base,
         contentColor = MedicalMateTheme.colors.fgDefault,
         modifier = Modifier.size(LevelChipSize),
@@ -90,4 +90,5 @@ private fun LevelChip(severity: MedicalMateSeverity) {
 /** 문서의 컴포넌트 규격이 지정한 높이. */
 private val ReadoutHeight = 32.dp
 
-private val LevelChipSize = 28.dp
+/** 마스터의 단계 칩 32. */
+private val LevelChipSize = 32.dp
