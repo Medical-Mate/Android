@@ -66,6 +66,27 @@ class CardMappingTest {
     }
 
     @Test
+    fun `축 이름은 AI 계약 표와 같다`() {
+        // AI 저장소 docs/api-previsit.md의 "카드 화면의 축 이름"이다. 강도는 줄이 아니라 눈금이라 없다.
+        val axes =
+            listOf(
+                "site",
+                "onset",
+                "character",
+                "radiation",
+                "associated",
+                "time_course",
+                "exacerbating_relieving",
+            )
+        val card = response(axes = axes.associateWith { axis("FILLED", "값") }).toBriefCard()
+
+        assertEquals(
+            listOf("부위", "시작", "느낌", "퍼짐", "동반 증상", "경과", "악화·완화"),
+            card.items.map { it.key },
+        )
+    }
+
+    @Test
     fun `언제 시작했는지 한 줄만 강조한다`() {
         val card =
             response(

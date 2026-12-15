@@ -29,7 +29,7 @@ class RecordDetailFixturesTest {
 
         assertEquals(5, card.items.size)
         assertEquals(3, card.card?.collapsedItemCount)
-        assertEquals(listOf("부위", "기간", "양상"), card.items.take(3).map { it.key })
+        assertEquals(listOf("부위", "시작", "느낌"), card.items.take(3).map { it.key })
     }
 
     @Test

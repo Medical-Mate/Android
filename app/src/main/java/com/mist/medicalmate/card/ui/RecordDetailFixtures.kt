@@ -11,7 +11,7 @@ import com.mist.medicalmate.core.designsystem.MedicalMateSeverity
  * 카드 위에 같은 값을 한 번 더 보여주는 자리가 된다.
  */
 /**
- * 접혀 있을 때 보이는 줄 수. 시안이 부위·기간·양상 셋을 남긴다.
+ * 접혀 있을 때 보이는 줄 수. 시안이 부위·시작·느낌 셋을 남긴다.
  */
 private const val COLLAPSED_CARD_ITEMS = 3
 
@@ -19,8 +19,8 @@ private const val COLLAPSED_CARD_ITEMS = 3
 private val abdomenCardItems =
     listOf(
         RecordDetailItem(key = "부위", value = "복부 (명치 아래 · 배꼽 위)"),
-        RecordDetailItem(key = "기간", value = "3주 전 시작 · 최근 악화", emphasized = true),
-        RecordDetailItem(key = "양상", value = "식후 30분 뒤 쓰림 · 밤에 심해짐"),
+        RecordDetailItem(key = "시작", value = "3주 전 · 최근 악화", emphasized = true),
+        RecordDetailItem(key = "느낌", value = "식후 30분 뒤 쓰림 · 밤에 심해짐"),
         RecordDetailItem(key = "복용약", value = "혈압약 · 진통제(증상 시)"),
         RecordDetailItem(key = "기저질환", value = "고혈압"),
     )
@@ -91,8 +91,8 @@ private val beforeVisitRecordDetail =
                 items =
                 listOf(
                     RecordDetailItem(key = "부위", value = "머리 (관자놀이 양쪽)"),
-                    RecordDetailItem(key = "기간", value = "2주 전 시작 · 잦아짐"),
-                    RecordDetailItem(key = "양상", value = "일어설 때 핑 돌고 욱신거림"),
+                    RecordDetailItem(key = "시작", value = "2주 전 · 잦아짐"),
+                    RecordDetailItem(key = "느낌", value = "일어설 때 핑 돌고 욱신거림"),
                     RecordDetailItem(key = "복용약", value = "혈압약"),
                     RecordDetailItem(key = "기저질환", value = "고혈압"),
                 ),
@@ -123,7 +123,7 @@ private val draftRecordDetail =
         id = "card-3",
         title = "무릎 통증",
         status = RecordItem.Status.IN_PROGRESS,
-        clinicLine = "오늘 작성 중 · 4단계 중 2단계",
+        clinicLine = "오늘 작성 중 · 3단계 중 2단계",
         steps =
         listOf(
             RecordStep.Pending(at = "카드 예정", message = "증상 정리를 마치면 브리핑 카드가 만들어져요"),
@@ -208,8 +208,8 @@ private val closedRecordDetail =
                 items =
                 listOf(
                     RecordDetailItem(key = "부위", value = "목 (삼킬 때 안쪽)"),
-                    RecordDetailItem(key = "기간", value = "3일 전 시작"),
-                    RecordDetailItem(key = "양상", value = "삼킬 때 찌르듯 아픔"),
+                    RecordDetailItem(key = "시작", value = "3일 전"),
+                    RecordDetailItem(key = "느낌", value = "삼킬 때 찌르듯 아픔"),
                     RecordDetailItem(key = "복용약", value = "없음"),
                     RecordDetailItem(key = "기저질환", value = "고혈압"),
                 ),

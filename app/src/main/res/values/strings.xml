@@ -769,7 +769,7 @@
     <string name="voice_suggest_chat_back">뒤로</string>
     <string name="voice_suggest_chat_back_do">아픈 정도 다시 고르기</string>
     <string name="voice_suggest_severity_word">많이 아파요</string>
-    <string name="voice_suggest_severity_word_do">강도 고르기</string>
+    <string name="voice_suggest_severity_word_do">아픈 정도 고르기</string>
     <string name="voice_suggest_severity_score">7점</string>
     <string name="voice_suggest_severity_score_do">점수로 고르기</string>
     <string name="voice_suggest_severity_next">다음</string>

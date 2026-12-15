@@ -34,12 +34,14 @@ import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
  * **진행 표시를 넣지 않았다.** Figma에 없다. 복구는 보통 한 프레임 안에 끝나고, 그때
  * 스피너는 깜빡임으로만 남는다.
  *
- * 복구가 빨리 끝나면 이 화면도 잠깐 스쳤다 사라진다. 최소 노출 시간을 두는 문제는
- * 디자인 트랙에 물어야 해서 지금은 인위적인 지연을 넣지 않았다(#63).
+ * 복구가 빨리 끝나도 1초는 보이고(`SessionViewModel.MIN_SPLASH_MILLIS`), 0.4초에 걸쳐 옅어지며 다음 화면으로 넘어간다.
+ *
+ * @param leaving 옅어지는 중인지. 그때부터 상태 바 아이콘은 다음 화면이 정한다. 다 사라질 때까지 들고 있으면, 사진
+ * 위에 흰 아이콘을 쓰는 홈이 이미 정한 색을 이 화면이 나가면서 되돌린다.
  */
 @Composable
-fun SplashScreen(modifier: Modifier = Modifier) {
-    MedicalMateStatusBarIcons(light = true)
+fun SplashScreen(modifier: Modifier = Modifier, leaving: Boolean = false) {
+    if (!leaving) MedicalMateStatusBarIcons(light = true)
     Column(
         modifier =
         modifier

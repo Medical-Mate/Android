@@ -5,6 +5,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,41 +112,53 @@ private fun MedicalMateApp(
     val accountAction by sessionViewModel.accountAction.collectAsStateWithLifecycle()
     val onboardingCompleted by onboardingGateViewModel.completed.collectAsStateWithLifecycle()
 
-    if (session == SessionUiState.Checking || onboardingCompleted == null) {
-        SplashScreen(modifier = Modifier.fillMaxSize())
-        return
-    }
-
-    // 인셋을 한 곳에서 합친다. safeDrawing이 시스템 바와 키보드, 컷아웃을 합집합으로
-    // 계산해 준다. imePadding과 화면별 safe-area 여백을 각각 두면 키보드 위에 여백이
-    // 두 겹으로 남는다.
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets.safeDrawing,
-    ) { innerPadding ->
-        MedicalMateNavHost(
-            session = session,
-            onboardingCompleted = onboardingCompleted == true,
-            reminderLink = reminderLink,
-            onReminderLinkHandled = onReminderLinkHandled,
-            sharedText = sharedText,
-            onSharedTextHandled = onSharedTextHandled,
-            onAuthenticated = sessionViewModel::onSignedIn,
-            onOnboardingCompleted = {
-                sessionViewModel.onOnboardingCompleted()
-                onboardingGateViewModel.markCompleted()
-            },
-            accountActions =
-            AccountActionCallbacks(
-                enabled = accountAction != AccountActionState.InProgress,
-                onLogoutClick = sessionViewModel::logout,
-                onWithdrawClick = sessionViewModel::withdraw,
-            ),
-            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
-        )
+    val ready = session != SessionUiState.Checking && onboardingCompleted != null
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (ready) {
+            // 인셋을 한 곳에서 합친다. safeDrawing이 시스템 바와 키보드, 컷아웃을 합집합으로
+            // 계산해 준다. imePadding과 화면별 safe-area 여백을 각각 두면 키보드 위에 여백이
+            // 두 겹으로 남는다.
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                contentWindowInsets = WindowInsets.safeDrawing,
+            ) { innerPadding ->
+                MedicalMateNavHost(
+                    session = session,
+                    onboardingCompleted = onboardingCompleted == true,
+                    reminderLink = reminderLink,
+                    onReminderLinkHandled = onReminderLinkHandled,
+                    sharedText = sharedText,
+                    onSharedTextHandled = onSharedTextHandled,
+                    onAuthenticated = sessionViewModel::onSignedIn,
+                    onOnboardingCompleted = {
+                        sessionViewModel.onOnboardingCompleted()
+                        onboardingGateViewModel.markCompleted()
+                    },
+                    accountActions =
+                    AccountActionCallbacks(
+                        enabled = accountAction != AccountActionState.InProgress,
+                        onLogoutClick = sessionViewModel::logout,
+                        onWithdrawClick = sessionViewModel::withdraw,
+                    ),
+                    modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+                )
+            }
+        }
+        // 다음 화면 위에서 옅어진다(Figma `DISSOLVE` 0.4초 · `EASE_OUT`). 다시 만들어진 Activity처럼 처음부터
+        // 준비돼 있으면 그리지 않는다.
+        AnimatedVisibility(
+            visible = !ready,
+            enter = EnterTransition.None,
+            exit = fadeOut(tween(SPLASH_FADE_MILLIS, easing = EaseOut)),
+        ) {
+            SplashScreen(modifier = Modifier.fillMaxSize(), leaving = ready)
+        }
     }
 
     if (accountAction == AccountActionState.WithdrawFailed) {
         WithdrawFailedDialog(onDismiss = sessionViewModel::onAccountActionFailureAcknowledged)
     }
 }
+
+/** 스플래시가 다음 화면으로 겹쳐 바뀌는 길이. */
+private const val SPLASH_FADE_MILLIS = 400

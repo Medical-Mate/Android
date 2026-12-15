@@ -185,7 +185,7 @@ constructor(
 /**
  * 서버가 들고 있는 문답 하나.
  *
- * [answered]와 [total]을 그대로 둔다. 화면이 "4단계 중 2단계"를 만들고, 이어서 할 때
+ * [answered]와 [total]을 그대로 둔다. 화면이 "3단계 중 2단계"를 만들고, 이어서 할 때
  * 어느 단계로 돌아갈지도 이 숫자가 정한다.
  */
 data class IntakeSession(

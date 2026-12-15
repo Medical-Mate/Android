@@ -109,14 +109,14 @@ private fun Map<String, AxisResponse>.toItems(): List<BriefCardItem> = AXIS_ORDE
     BriefCardItem(
         key = axisLabel(axis),
         value = value,
-        // 시안이 "기간"(3주 전 시작 · 최근 악화) 한 줄을 세운다. 언제 시작했는지가 그 자리다. 모르는 값은 세우지 않는다.
+        // 시안이 "시작"(3주 전 · 최근 악화) 한 줄을 세운다. 모르는 값은 세우지 않는다.
         emphasized = axis == AXIS_ONSET && value != UNKNOWN_LABEL,
         axis = axis,
     )
 }
 
 /**
- * 축 이름.
+ * 축 이름. AI 저장소 `docs/api-previsit.md`의 "카드 화면의 축 이름" 표와 같은 말을 쓴다.
  *
  * 문자열 리소스가 아니라 여기 둔다. `data` 계층이라 `Context`가 없고, 축 이름은 서버 계약에
  * 묶인 값이라 화면 카피와 성격이 다르다. 번역이 필요해지면 화면으로 올린다.
@@ -124,12 +124,12 @@ private fun Map<String, AxisResponse>.toItems(): List<BriefCardItem> = AXIS_ORDE
 private fun axisLabel(axis: String): String = when (axis) {
     "site" -> "부위"
     AXIS_ONSET -> "시작"
-    "character" -> "양상"
-    "radiation" -> "뻗치는 곳"
-    "associated" -> "동반증상"
+    "character" -> "느낌"
+    "radiation" -> "퍼짐"
+    "associated" -> "동반 증상"
     "time_course" -> "경과"
-    "exacerbating_relieving" -> "심해질 때"
-    "severity" -> "강도"
+    "exacerbating_relieving" -> "악화·완화"
+    "severity" -> "아픈 정도"
     else -> axis
 }
 

@@ -164,7 +164,7 @@ private fun visitedLabel(visited: Boolean): String = stringResource(
 )
 
 private fun visitedTone(visited: Boolean): MedicalMateBadgeTone =
-    if (visited) MedicalMateBadgeTone.SUCCESS else MedicalMateBadgeTone.NEUTRAL
+    if (visited) MedicalMateBadgeTone.SUCCESS else MedicalMateBadgeTone.BRAND
 
 /**
  * 카드 맨 아래 한 줄. Figma `605:6276`.

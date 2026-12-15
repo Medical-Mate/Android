@@ -55,7 +55,7 @@ private fun CalloutPreview() {
 @Composable
 private fun KvRowPreview() {
     ContentPreviewSurface {
-        MedicalMateKvRow(key = "기간", value = "3주 전 시작")
+        MedicalMateKvRow(key = "시작", value = "3주 전")
         MedicalMateKvRow(
             key = "가장 아픈 곳",
             value = "오른쪽 손가락 관절",
@@ -142,16 +142,16 @@ private fun BubblePreview() {
 private fun SourceQuotePreview() {
     ContentPreviewSurface {
         MedicalMateSourceQuote(
-            fieldLabel = "기간",
-            summary = "3주 전 시작 · 최근 악화",
+            fieldLabel = "시작",
+            summary = "3주 전 · 최근 악화",
             quoteLabel = "내가 말한 것",
             originalQuote = "\"한 3주쯤 됐나... 요즘 더 아파요\"",
             onEditClick = {},
             editContentDescription = "기간 수정",
         )
         MedicalMateSourceQuote(
-            fieldLabel = "기간",
-            summary = "3주 전 시작 · 최근 악화",
+            fieldLabel = "시작",
+            summary = "3주 전 · 최근 악화",
             quoteLabel = "내가 말한 것",
             originalQuote = "\"한 3주쯤 됐나... 요즘 더 아파요\"",
             onEditClick = {},
