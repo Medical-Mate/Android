@@ -12,8 +12,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.screenDestination
 import com.mist.medicalmate.core.voice.LocalVoiceTargets
 import com.mist.medicalmate.core.voice.VoicePrompt
 import com.mist.medicalmate.core.voice.VoiceReply
@@ -40,7 +40,7 @@ internal fun NavGraphBuilder.briefCardListDestination(
     onStartIntakeClick: () -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<BriefCardListDestination> { entry ->
+    screenDestination<BriefCardListDestination> { entry ->
         BriefCardListRoute(
             entry = entry,
             onCardClick = onCardClick,

@@ -7,8 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.mist.medicalmate.core.designsystem.screenDestination
 import kotlinx.serialization.Serializable
 
 /**
@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
 internal data class VisitDetailDestination(val visitId: String)
 
 internal fun NavGraphBuilder.visitDetailDestination(onExit: () -> Unit) {
-    composable<VisitDetailDestination> { entry ->
+    screenDestination<VisitDetailDestination> { entry ->
         VisitDetailRoute(visitId = entry.toRoute<VisitDetailDestination>().visitId, onExit = onExit)
     }
 }

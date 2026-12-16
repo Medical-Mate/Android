@@ -63,7 +63,7 @@ internal fun MedicalMateStatusBarIcons(light: Boolean) {
 /** 지금 상태 바 아이콘 색을 정한 화면. 마지막에 열린 화면이다. */
 private var statusBarOwner: Any? = null
 
-/** `Scaffold`가 위에 민 높이. 상태바(와 위쪽 컷아웃)다. */
+/** [ScreenSurface]가 위에 민 높이. 상태바(와 위쪽 컷아웃)다. */
 @Composable
 internal fun statusBarTop(): Dp = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
 
@@ -89,7 +89,7 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-/** 화면 전체를 한 색으로 채운다. `Scaffold`가 민 위아래 여백까지 칠해 상태바와 내비게이션 바 뒤에도 이어진다. */
+/** 화면 전체를 한 색으로 채운다. [ScreenSurface]가 민 위아래 여백까지 칠해 상태바와 내비게이션 바 뒤에도 이어진다. */
 @Composable
 internal fun Modifier.backgroundBehindSystemBars(color: Color): Modifier {
     val insets = WindowInsets.safeDrawing.asPaddingValues()

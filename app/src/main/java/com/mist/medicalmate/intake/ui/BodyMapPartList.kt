@@ -212,7 +212,7 @@ private fun AnchorRow(entry: BodyMapSelection, selection: BodyMapSelection?, onC
     val picked = selection?.takeIf { it.belongsTo(entry.anchorId, entry.side) }
     MedicalMateListRow(
         title = entry.title(),
-        meta = picked?.let { stringResource(R.string.body_map_list_picked, it.label()) },
+        meta = picked?.let { stringResource(R.string.body_map_list_picked, it.title()) },
         onClick = { onClick(entry) },
     )
 }

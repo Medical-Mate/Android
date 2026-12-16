@@ -11,12 +11,8 @@ import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,9 +91,8 @@ class MainActivity : ComponentActivity() {
  * 세션 상태와 온보딩 기록에서 한다. 기록을 읽는 동안에도 스플래시를 유지한다. 기본값을
  * 정해 두고 시작하면 이미 마친 사람에게 온보딩이 한 프레임 스친다.
  *
- * 스플래시(1a-1)는 `Scaffold` 밖에서 그린다. 브랜드 면이 화면 끝까지 닿아야 하는데
- * `innerPadding`을 받으면 상태바 자리에 흰 띠가 남는다. 나머지 화면은 시스템 바를 피해야
- * 해서 `Scaffold`를 유지한다.
+ * 스플래시(1a-1)는 그래프 밖에서 그린다. 나머지 화면은 시스템 바 뒤까지 흰 면을 깔고 내용만 안전 영역 안에
+ * 둔다(`screenDestination`).
  */
 @Composable
 private fun MedicalMateApp(
@@ -115,13 +110,10 @@ private fun MedicalMateApp(
     val ready = session != SessionUiState.Checking && onboardingCompleted != null
     Box(modifier = Modifier.fillMaxSize()) {
         if (ready) {
-            // 인셋을 한 곳에서 합친다. safeDrawing이 시스템 바와 키보드, 컷아웃을 합집합으로
-            // 계산해 준다. imePadding과 화면별 safe-area 여백을 각각 두면 키보드 위에 여백이
-            // 두 겹으로 남는다.
-            Scaffold(
-                modifier = Modifier.fillMaxSize(),
-                contentWindowInsets = WindowInsets.safeDrawing,
-            ) { innerPadding ->
+            // 안전 영역은 화면마다 `ScreenSurface` 한 곳에서 민다. safeDrawing이 시스템 바와 키보드, 컷아웃을
+            // 합집합으로 계산해 준다. imePadding과 화면별 safe-area 여백을 각각 두면 키보드 위에 여백이 두 겹으로
+            // 남는다.
+            Surface(modifier = Modifier.fillMaxSize(), color = MedicalMateTheme.colors.bgSurface) {
                 MedicalMateNavHost(
                     session = session,
                     onboardingCompleted = onboardingCompleted == true,
@@ -140,7 +132,6 @@ private fun MedicalMateApp(
                         onLogoutClick = sessionViewModel::logout,
                         onWithdrawClick = sessionViewModel::withdraw,
                     ),
-                    modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
                 )
             }
         }

@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import com.mist.medicalmate.core.designsystem.screenDestination
 import kotlinx.serialization.Serializable
 
 /** 와이어프레임 1b-1~1b-3. 세 단계가 한 목적지 안에서 넘어간다. */
@@ -26,14 +26,14 @@ internal data object ProfileCompleteDestination
  * 때다. 어디로 가는지는 그래프가 정한다.
  */
 internal fun NavGraphBuilder.profileSetupDestination(onCompleted: () -> Unit, onExit: () -> Unit) {
-    composable<ProfileSetupDestination> {
+    screenDestination<ProfileSetupDestination> {
         ProfileSetupRoute(onCompleted = onCompleted, onExit = onExit)
     }
 }
 
 /** 신상정보 완료 등록. [onFinished]는 화면이 제 몫을 다한 뒤다. */
 internal fun NavGraphBuilder.profileCompleteDestination(onFinished: () -> Unit) {
-    composable<ProfileCompleteDestination> {
+    screenDestination<ProfileCompleteDestination> {
         ProfileCompleteScreen(onFinished = onFinished)
     }
 }

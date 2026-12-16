@@ -14,10 +14,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.mist.medicalmate.BuildConfig
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.screenDestination
 import com.mist.medicalmate.core.notification.rememberNotificationPermission
 import com.mist.medicalmate.core.speech.rememberMicPermission
 import com.mist.medicalmate.core.voice.LocalVoiceTargets
@@ -50,7 +50,7 @@ internal fun NavGraphBuilder.myProfileDestination(
     onReminderTime: () -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<MyProfileDestination> { entry ->
+    screenDestination<MyProfileDestination> { entry ->
         val focusReminders = entry.toRoute<MyProfileDestination>().focusReminders
         var savedMessage by remember { mutableStateOf<Int?>(null) }
         entry.ConsumeResult(NavResult.PROFILE_SAVED) { result ->
@@ -78,7 +78,7 @@ internal fun NavGraphBuilder.myProfileDestination(
 }
 
 internal fun NavGraphBuilder.reminderTimeDestination(onSaved: () -> Unit, onExit: () -> Unit) {
-    composable<ReminderTimeDestination> {
+    screenDestination<ReminderTimeDestination> {
         ReminderTimeRoute(onSaved = onSaved, onExit = onExit)
     }
 }
@@ -102,7 +102,7 @@ private fun ReminderTimeRoute(
 }
 
 internal fun NavGraphBuilder.healthEditDestination(onSaved: () -> Unit, onExit: () -> Unit) {
-    composable<HealthEditDestination> {
+    screenDestination<HealthEditDestination> {
         HealthEditRoute(onSaved = onSaved, onExit = onExit)
     }
 }

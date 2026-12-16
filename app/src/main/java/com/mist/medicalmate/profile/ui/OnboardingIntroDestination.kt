@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import com.mist.medicalmate.core.designsystem.screenDestination
 import kotlinx.serialization.Serializable
 
 /** 와이어프레임 온보딩 v2. 로그인 뒤 온보딩이 필요할 때의 목적지다. */
@@ -25,7 +25,7 @@ internal data object OnboardingIntroDestination
  * 소개 네 장이지 그다음 신상정보가 아니다.
  */
 internal fun NavGraphBuilder.onboardingIntroDestination(onDoneClick: () -> Unit) {
-    composable<OnboardingIntroDestination> {
+    screenDestination<OnboardingIntroDestination> {
         OnboardingRoute(onDoneClick = onDoneClick)
     }
 }

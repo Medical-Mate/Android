@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -125,7 +126,8 @@ internal fun VoiceCommandHost(
         // 안쪽에 두어야 옅은 동안 그림자가 카드 테두리에서 잘리지 않는다.
         AnimatedVisibility(
             visible = state.panel != null,
-            modifier = Modifier.align(Alignment.BottomStart),
+            // 화면은 시스템 바 뒤까지 닿으므로 카드는 안전 영역을 스스로 비운다.
+            modifier = Modifier.align(Alignment.BottomStart).windowInsetsPadding(WindowInsets.safeDrawing),
             enter = PanelRise,
             exit = ExitTransition.None,
         ) {

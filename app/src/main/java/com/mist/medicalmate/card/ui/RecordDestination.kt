@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
+import com.mist.medicalmate.core.designsystem.screenDestination
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
@@ -24,7 +24,7 @@ internal fun NavGraphBuilder.recordDestination(
     onStartIntakeClick: () -> Unit,
     onTabSelect: (MedicalMateTab) -> Unit,
 ) {
-    composable<RecordDestination> {
+    screenDestination<RecordDestination> {
         RecordRoute(
             onItemClick = onItemClick,
             onStartIntakeClick = onStartIntakeClick,

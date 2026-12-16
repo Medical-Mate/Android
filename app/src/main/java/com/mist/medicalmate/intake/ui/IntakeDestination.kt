@@ -11,10 +11,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateSeverity
+import com.mist.medicalmate.core.designsystem.screenDestination
 import com.mist.medicalmate.core.model.IntakeStep
 import com.mist.medicalmate.core.speech.rememberMicPermission
 import com.mist.medicalmate.core.voice.VoicePrompt
@@ -53,7 +53,7 @@ internal data class IntakeDoneDestination(val sessionId: Long? = null)
  * 뒤로 갈 때다.
  */
 internal fun NavGraphBuilder.intakeDestination(onCompleted: (Long?) -> Unit, onExit: () -> Unit) {
-    composable<IntakeDestination> { entry ->
+    screenDestination<IntakeDestination> { entry ->
         val route = entry.toRoute<IntakeDestination>()
         IntakeRoute(
             sessionId = route.sessionId,
@@ -74,10 +74,10 @@ internal fun NavGraphBuilder.intakeDoneDestination(
     onHospitalClick: (sessionId: Long) -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<IntakeDoneDestination> { entry ->
+    screenDestination<IntakeDoneDestination> { entry ->
         // 문답 없이 이 화면에 올 길이 없다. 세션이 없으면 만들 카드도 고를 병원도 없어서
         // 두 버튼이 아무 일도 하지 않는다.
-        val sessionId = entry.toRoute<IntakeDoneDestination>().sessionId ?: return@composable
+        val sessionId = entry.toRoute<IntakeDoneDestination>().sessionId ?: return@screenDestination
         IntakeDoneVoice(onCard = { onCardRequested(sessionId) }, onHospital = { onHospitalClick(sessionId) })
         IntakeDoneScreen(
             onCardClick = { onCardRequested(sessionId) },
