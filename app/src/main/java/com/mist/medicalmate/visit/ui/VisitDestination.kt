@@ -12,9 +12,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.screenDestination
 import com.mist.medicalmate.core.speech.rememberMicPermission
 import com.mist.medicalmate.core.voice.LocalVoiceTargets
 import com.mist.medicalmate.core.voice.VoiceNavigation
@@ -141,7 +141,7 @@ internal fun NavGraphBuilder.clinicConfirmDestination(
     onOther: (cardId: String, cardTitle: String, visitedOn: String) -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<ClinicConfirmDestination> { entry ->
+    screenDestination<ClinicConfirmDestination> { entry ->
         val route = entry.toRoute<ClinicConfirmDestination>()
         val confirm = { onConfirmed(route.clinic, route.cardId, route.cardTitle, route.visitedOn) }
         val other = { onOther(route.cardId, route.cardTitle, route.visitedOn) }
@@ -182,7 +182,7 @@ internal fun NavGraphBuilder.hospitalPickDestination(
     onScheduleRequested: (Hospital?) -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<HospitalPickDestination> { entry ->
+    screenDestination<HospitalPickDestination> { entry ->
         val route = entry.toRoute<HospitalPickDestination>()
         HospitalPickRoute(
             purpose = route.purpose,
@@ -204,7 +204,7 @@ internal fun NavGraphBuilder.visitNoteDestination(
     onSaved: (clinic: String?, cardId: String?, note: String, visitedOn: String?) -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<VisitNoteDestination> { entry ->
+    screenDestination<VisitNoteDestination> { entry ->
         val route = entry.toRoute<VisitNoteDestination>()
         VisitNoteRoute(
             clinic = route.clinic,
@@ -217,7 +217,7 @@ internal fun NavGraphBuilder.visitNoteDestination(
 }
 
 internal fun NavGraphBuilder.visitRecordDestination(onSaved: () -> Unit, onDeleted: () -> Unit, onExit: () -> Unit) {
-    composable<VisitRecordDestination> { entry ->
+    screenDestination<VisitRecordDestination> { entry ->
         VisitRecordRoute(
             route = entry.toRoute<VisitRecordDestination>(),
             onSaved = onSaved,

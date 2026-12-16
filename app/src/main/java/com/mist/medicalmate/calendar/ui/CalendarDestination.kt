@@ -11,10 +11,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.component.MedicalMateTab
+import com.mist.medicalmate.core.designsystem.screenDestination
 import com.mist.medicalmate.core.voice.LocalVoiceTargets
 import com.mist.medicalmate.core.voice.VoiceDate
 import com.mist.medicalmate.core.voice.VoiceReply
@@ -61,7 +61,7 @@ internal fun NavGraphBuilder.calendarDestination(
     onAddClick: (date: LocalDate?, cardId: String?) -> Unit,
     onTabSelect: (MedicalMateTab) -> Unit,
 ) {
-    composable<CalendarDestination> { entry ->
+    screenDestination<CalendarDestination> { entry ->
         CalendarMonthRoute(
             entry = entry,
             onDayOpen = onDayOpen,
@@ -86,7 +86,7 @@ internal fun NavGraphBuilder.calendarDayDestination(
     /** 화면을 떠난다. 일정을 지우고 떠나면 [deleted]가 참이다 — 캘린더가 지웠다는 토스트를 띄운다. */
     onExit: (deleted: Boolean) -> Unit,
 ) {
-    composable<CalendarDayDestination> { entry ->
+    screenDestination<CalendarDayDestination> { entry ->
         val route = entry.toRoute<CalendarDayDestination>()
         val date = LocalDate.parse(route.date)
         CalendarDayRoute(

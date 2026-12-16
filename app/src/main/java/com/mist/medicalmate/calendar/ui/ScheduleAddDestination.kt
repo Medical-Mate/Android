@@ -12,9 +12,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.screenDestination
 import com.mist.medicalmate.core.notification.rememberNotificationPermission
 import com.mist.medicalmate.core.voice.VoicePrompt
 import com.mist.medicalmate.core.voice.VoiceReply
@@ -97,7 +97,7 @@ internal fun NavGraphBuilder.scheduleAddDestination(
     onSaved: () -> Unit,
     onExit: () -> Unit,
 ) {
-    composable<ScheduleAddDestination> { entry ->
+    screenDestination<ScheduleAddDestination> { entry ->
         val route = entry.toRoute<ScheduleAddDestination>()
         ScheduleAddRoute(
             entry = entry,

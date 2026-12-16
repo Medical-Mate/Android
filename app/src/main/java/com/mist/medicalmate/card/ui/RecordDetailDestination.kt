@@ -7,8 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.mist.medicalmate.core.designsystem.screenDestination
 import kotlinx.serialization.Serializable
 
 /**
@@ -27,7 +27,7 @@ internal data class RecordDetailDestination(val recordId: String)
  * 않았다. 눌러도 아무 일이 없는 줄을 두지 않는다(#79).
  */
 internal fun NavGraphBuilder.recordDetailDestination(onBackClick: () -> Unit) {
-    composable<RecordDetailDestination> { entry ->
+    screenDestination<RecordDetailDestination> { entry ->
         RecordDetailRoute(
             recordId = entry.toRoute<RecordDetailDestination>().recordId,
             onBackClick = onBackClick,

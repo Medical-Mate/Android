@@ -19,9 +19,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.screenDestination
 import com.mist.medicalmate.navigation.ConsumeResult
 import com.mist.medicalmate.navigation.NavResult
 import kotlinx.coroutines.delay
@@ -79,7 +79,7 @@ internal class BriefCardScheduleRoutes(
 )
 
 internal fun NavGraphBuilder.briefCardDestination(routes: BriefCardRoutes) {
-    composable<BriefCardDestination> { entry ->
+    screenDestination<BriefCardDestination> { entry ->
         val route = entry.toRoute<BriefCardDestination>()
         BriefCardRoute(
             entry = entry,

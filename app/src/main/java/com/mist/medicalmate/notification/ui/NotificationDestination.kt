@@ -17,8 +17,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.mist.medicalmate.R
+import com.mist.medicalmate.core.designsystem.screenDestination
 import com.mist.medicalmate.core.model.VisitNotification
 import com.mist.medicalmate.core.model.VisitNotificationType
 import kotlinx.coroutines.delay
@@ -44,7 +44,7 @@ internal fun NavGraphBuilder.notificationDestination(
     onSettings: () -> Unit,
     onOpenDay: (LocalDate, Long, Boolean) -> Unit,
 ) {
-    composable<NotificationDestination> {
+    screenDestination<NotificationDestination> {
         NotificationRoute(onBack = onBack, onSettings = onSettings, onOpenDay = onOpenDay)
     }
 }
