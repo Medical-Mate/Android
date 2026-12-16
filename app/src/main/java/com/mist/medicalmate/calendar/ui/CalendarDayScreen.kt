@@ -79,7 +79,7 @@ fun CalendarDayScreen(
                 .background(MedicalMateTheme.colors.bgSurface),
         ) {
             MedicalMateNavBar(
-                title = state.date.format(dayFormat),
+                title = state.date.format(dayTitleFormat),
                 onLeadingClick = callbacks.onBackClick,
                 actionLabel = stringResource(navActionLabel(state)),
                 onActionClick = { onNavAction(state, callbacks) },
@@ -126,15 +126,27 @@ fun CalendarDayScreen(
         }
     }
 
-    if (state.deleteRequested) ScheduleDeleteDialog(callbacks)
+    if (state.deleteRequested) ScheduleDeleteDialog(withRecord = state.visited, callbacks = callbacks)
 }
 
-/** 일정 삭제 확인. 개체를 통째로 지우는 자리라 확인을 받는다. */
+/**
+ * 일정 삭제 확인. 개체를 통째로 지우는 자리라 확인을 받는다.
+ *
+ * 진료를 마친 일정이면([withRecord]) 진료 후 기록도 함께 지워지므로(#302) 그 사실을 한 줄 더 적는다. 시안에 없는
+ * 문구다(사용자 결정).
+ */
 @Composable
-private fun ScheduleDeleteDialog(callbacks: CalendarDayCallbacks) {
+private fun ScheduleDeleteDialog(withRecord: Boolean, callbacks: CalendarDayCallbacks) {
     MedicalMateDialog(
         title = stringResource(R.string.calendar_day_schedule_delete_title),
-        message = stringResource(R.string.calendar_day_schedule_delete_body),
+        message =
+        stringResource(
+            if (withRecord) {
+                R.string.calendar_day_schedule_delete_body_record
+            } else {
+                R.string.calendar_day_schedule_delete_body
+            },
+        ),
         confirmLabel = stringResource(R.string.calendar_day_schedule_delete_confirm),
         onConfirm = callbacks.onScheduleDeleteConfirm,
         dismissLabel = stringResource(R.string.calendar_day_edit_cancel),
@@ -446,4 +458,4 @@ private fun ColumnScope.NextEventSection(state: CalendarDayUiState, callbacks: C
 private const val NEXT_HINT_ALPHA = 0.8f
 
 /** "9월 12일 (금)" 형식. 컴포저블 밖에 둬서 기기 로케일을 직접 읽지 않는다. */
-private val dayFormat = DateTimeFormatter.ofPattern("M월 d일 (E)")
+internal val dayTitleFormat = DateTimeFormatter.ofPattern("M월 d일 (E)")

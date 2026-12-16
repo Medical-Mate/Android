@@ -85,7 +85,7 @@ fun MedicalMateHomeBannerPage(
         modifier =
         modifier
             .fillMaxWidth()
-            .height(if (link == null) BannerHeightWelcome else MedicalMateHomeBannerHeight)
+            .height(if (link == null) MedicalMateHomeBannerHeightWelcome else MedicalMateHomeBannerHeight)
             .clipToBounds()
             .background(MedicalMateTheme.colors.bgInverse),
     ) {
@@ -262,6 +262,6 @@ private fun ShadowSpec.toTextShadow(density: Density): Shadow =
 /** 사진과 CTA 배너의 높이. 상태 바 영역을 포함한다. */
 val MedicalMateHomeBannerHeight = 400.dp
 
-private val BannerHeightWelcome = 358.dp
+val MedicalMateHomeBannerHeightWelcome = 358.dp
 
 private val AvatarSize = 36.dp

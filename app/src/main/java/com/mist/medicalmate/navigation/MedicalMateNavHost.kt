@@ -4,10 +4,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -70,12 +70,15 @@ internal fun MedicalMateNavHost(
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
+    // **시작 목적지는 처음 값으로 고정한다.** 바뀐 값을 넘기면 `NavHost`가 그래프를 다시 세우고 백스택을 비운다.
+    // 온보딩을 마치는 순간 홈이 다시 열려 등록 완료 토스트가 사라졌다. 그 뒤의 경계 이동은 [SessionBoundarySync]가 한다.
+    val startDestination = remember { session.destination(onboardingCompleted) }
 
     // "헤이 메이트"의 화면별 명령과 막대가 그래프를 감싼다(#282).
     VoiceCommandHost(navController, session, onboardingCompleted, modifier) {
         NavHost(
             navController = navController,
-            startDestination = session.destination(onboardingCompleted),
+            startDestination = startDestination,
             modifier = Modifier.fillMaxSize(),
             enterTransition = MedicalMateNavTransitions.enter,
             exitTransition = MedicalMateNavTransitions.exit,
@@ -311,14 +314,14 @@ private fun NavHostController.briefCardRoutes() = BriefCardRoutes(
  * 하단 탭 이동.
  *
  * 탭은 서로의 형제다. 탭을 옮길 때마다 백스택에 쌓으면 뒤로 가기가 탭 방문 이력을 되짚는다.
- * 시작 목적지까지 pop하고 상태를 저장·복원해서, 탭을 오갔다 돌아오면 스크롤과 고른 날이
- * 남아 있게 한다.
+ * 홈까지 pop하고 상태를 저장·복원해서, 탭을 오갔다 돌아오면 스크롤과 고른 날이 남아 있게
+ * 한다. 그래프의 시작 목적지를 쓰지 않는다 — 앱을 켜고 로그인했으면 그것이 로그인 화면이라 백스택에 없다.
  *
  * `launchSingleTop`은 같은 탭을 다시 눌렀을 때 같은 화면이 두 장 쌓이는 것을 막는다.
  */
 internal fun NavHostController.selectTab(tab: MedicalMateTab) {
     navigate(tab.destination()) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo<HomeDestination> { saveState = true }
         launchSingleTop = true
         restoreState = true
     }

@@ -188,6 +188,13 @@ private fun SubmitFooter(
 @Composable
 private fun SearchHeader(state: HospitalPickUiState, onQueryChange: (String) -> Unit) {
     val before = state.purpose.beforeVisit
+    // 건너뛰라는 말은 건너뛰기가 있을 때만 적는다. 일정 추가에서 열면 그 버튼이 없다. 일정에는 주소가 남지 않아
+    // (일정 응답에 자리가 없다) 주소를 등록한다는 설명도 쓰지 않고 비운다.
+    val description = when {
+        state.canSkipBeforeVisit -> R.string.hospital_pick_description_before
+        state.purpose == HospitalPickPurpose.SCHEDULE -> null
+        else -> R.string.hospital_pick_description
+    }
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = MedicalMateSize.gutter),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s20),
@@ -197,9 +204,7 @@ private fun SearchHeader(state: HospitalPickUiState, onQueryChange: (String) -> 
             title = stringResource(
                 if (before) R.string.hospital_pick_question_before else R.string.hospital_pick_question,
             ),
-            description = stringResource(
-                if (before) R.string.hospital_pick_description_before else R.string.hospital_pick_description,
-            ),
+            description = description?.let { stringResource(it) },
         )
         MedicalMateSearchField(
             value = state.query,

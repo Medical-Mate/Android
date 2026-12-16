@@ -258,8 +258,13 @@ private fun CalendarDayRoute(
         ),
     )
 
+    val day = state
+    if (day == null) {
+        CalendarDayLoading(date = date, onBackClick = onExit, modifier = modifier)
+        return
+    }
     CalendarDayScreen(
-        state = state ?: return,
+        state = day,
         callbacks =
         CalendarDayCallbacks(
             onBackClick = onExit,

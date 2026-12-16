@@ -33,7 +33,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.toRoute
@@ -238,7 +237,7 @@ private fun NavHostController.openOn(tab: MedicalMateTab, destination: Any, targ
  */
 private fun NavHostController.openTabRoot(tab: MedicalMateTab) {
     navigate(tab.destination()) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo<HomeDestination> { saveState = true }
         launchSingleTop = true
     }
 }

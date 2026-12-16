@@ -164,7 +164,11 @@ private fun ColumnScope.FormContent(state: ScheduleAddUiState, callbacks: Schedu
             ),
     ) {
         ShareReadNotice(state.shareRead)
-        FieldLabel(stringResource(R.string.schedule_add_hospital), topSpacing = false)
+        // 안내가 위에 서면 다른 묶음처럼 띄운다.
+        FieldLabel(
+            stringResource(R.string.schedule_add_hospital),
+            topSpacing = state.shareRead != ScheduleAddShareRead.NONE,
+        )
         VoiceFocusFrame(focus, ScheduleAddFocusTarget.Hospital, MedicalMateRadius.md) {
             MedicalMateSelectField(
                 value = state.hospital,

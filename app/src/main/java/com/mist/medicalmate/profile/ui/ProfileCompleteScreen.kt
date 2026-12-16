@@ -8,7 +8,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +35,9 @@ import com.mist.medicalmate.core.designsystem.MedicalMateLogo
 import com.mist.medicalmate.core.designsystem.MedicalMateScreenPreviews
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
+import com.mist.medicalmate.core.designsystem.MedicalMateStatusBarIcons
 import com.mist.medicalmate.core.designsystem.MedicalMateTheme
+import com.mist.medicalmate.core.designsystem.backgroundBehindSystemBars
 import com.mist.medicalmate.core.designsystem.medicalMateBottomInset
 import com.mist.medicalmate.core.designsystem.rememberMedicalMateMotionEnabled
 import kotlinx.coroutines.delay
@@ -57,11 +58,13 @@ fun ProfileCompleteScreen(onFinished: () -> Unit, modifier: Modifier = Modifier)
         onFinished()
     }
 
+    // 파란 면이 상태 바와 내비게이션 바 뒤까지 이어지고 상태 바 글자는 흰색이다. 내용은 그 사이에 선다.
+    MedicalMateStatusBarIcons(light = true)
     Column(
         modifier =
         modifier
             .fillMaxSize()
-            .background(MedicalMateTheme.colors.bgPrimary),
+            .backgroundBehindSystemBars(MedicalMateTheme.colors.bgPrimary),
     ) {
         Column(
             modifier =
