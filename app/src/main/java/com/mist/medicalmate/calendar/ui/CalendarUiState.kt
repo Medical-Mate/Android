@@ -39,6 +39,8 @@ data class CalendarUiState(
     val cardSheet: DayCard? = null,
     val appointments: List<Appointment> = emptyList(),
     val cards: List<CardListItem> = emptyList(),
+    /** 진료 후 기록까지 마친 일정의 id. 그 줄은 D-day 대신 "진료 완료"이고 예정 점도 찍지 않는다. */
+    val visitedIds: Set<Long> = emptySet(),
     val scheduleLoadFailed: Boolean = false,
 )
 
@@ -50,6 +52,7 @@ data class CalendarUiState(
  */
 /** [time]이 없으면 시간 미정이다. 화면이 그 자리에 "시간 미정"을 적는다(#202). */
 /**
+ * @param visited 월 화면의 줄이 "진료 완료"인지. 일자 화면은 [CalendarDayUiState.visited]를 본다.
  * @param followUp 진료 후 기록의 재방문으로 잡힌 일정인지. 시안 `1r-2`의 카드 제목이 "서울OO병원
  *   내과 재진"이라 병원 뒤에 초진·재진을 붙이는데 그 둘을 가르는 값이 서버의 `origin`이다.
  */
@@ -60,6 +63,7 @@ data class CalendarSchedule(
     val detail: String,
     val dday: Long,
     val followUp: Boolean = false,
+    val visited: Boolean = false,
 )
 
 /**

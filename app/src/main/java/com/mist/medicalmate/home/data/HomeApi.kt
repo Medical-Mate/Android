@@ -101,7 +101,7 @@ internal data class InProgressSessionResponse(
 internal data class CardSummaryResponse(
     val cardId: Long,
     val title: String? = null,
-    /** 주 호소. 배너가 "복부 통증 카드가 기다리고 있어요"라고 부를 때 쓴다. */
+    /** 주 호소. 환자가 처음 한 말이 그대로 들어 있다. 카드 제목이 없을 때만 배너가 쓴다. */
     val chiefComplaint: String? = null,
     val status: String? = null,
     val visited: Boolean = false,

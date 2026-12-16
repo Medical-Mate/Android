@@ -205,7 +205,7 @@ private fun bannerCopy(banner: HomeBanner): BannerCopy = when (banner) {
     is HomeBanner.CardReady ->
         BannerCopy(
             stringResource(R.string.home_banner_card_title),
-            stringResource(R.string.home_banner_card_body, banner.symptom),
+            stringResource(R.string.home_banner_card_body, banner.title),
             stringResource(R.string.home_banner_card_link),
         )
 

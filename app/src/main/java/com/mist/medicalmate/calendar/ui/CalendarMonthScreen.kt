@@ -283,6 +283,13 @@ private fun ColumnScope.SelectedDay(state: CalendarUiState, onScheduleClick: (St
     // 아래 + 버튼이 이미 말하고 있어서 "일정이 없어요"를 한 줄 더 적을 자리가 아니다.
     if (state.schedules.isEmpty()) return
     state.schedules.forEach { schedule ->
+        // 기록까지 마친 진료는 일자 화면처럼 "진료 완료"다. 오늘이어도 D-day로 두지 않는다.
+        val badge =
+            if (schedule.visited) {
+                stringResource(R.string.calendar_day_visited)
+            } else {
+                schedule.dday.takeIf { it >= 0 }?.let { ddayLabel(it) }
+            }
         MedicalMateListRow(
             title = schedule.title,
             meta =
@@ -290,13 +297,9 @@ private fun ColumnScope.SelectedDay(state: CalendarUiState, onScheduleClick: (St
                 schedule.time ?: stringResource(R.string.calendar_time_unset),
                 schedule.detail.takeIf { it.isNotBlank() },
             ).joinToString(" · "),
-            badge =
-            schedule.dday
-                .takeIf { it >= 0 }
-                ?.let { ddayLabel(it) },
-            badgeTone = MedicalMateBadgeTone.BRAND,
-            type =
-            if (schedule.dday >= 0) MedicalMateListRowType.BADGE else MedicalMateListRowType.DEFAULT,
+            badge = badge,
+            badgeTone = if (schedule.visited) MedicalMateBadgeTone.SUCCESS else MedicalMateBadgeTone.BRAND,
+            type = if (badge != null) MedicalMateListRowType.BADGE else MedicalMateListRowType.DEFAULT,
             onClick = { onScheduleClick(schedule.id) },
         )
     }

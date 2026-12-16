@@ -40,14 +40,14 @@ sealed interface HomeLead {
     /** 카드도 일정도 진료도 없는 사람. */
     data object FirstVisit : HomeLead
 
-    /** 오늘 카드가 걸린 진료가 있고 아직 기록하지 않았다. [clinic]은 "서울OO병원 내과"처럼 합친 이름이다. */
+    /** 오늘 카드가 걸린 진료가 있고, 시각이 지났고, 아직 기록하지 않았다. [clinic]은 "서울OO병원 내과"처럼 합친 이름이다. */
     data class TodayVisit(val clinic: String?, val visit: HomeVisitLink) : HomeLead
 
     /** 내일 카드가 걸린 진료가 있다. */
     data class TomorrowVisit(val time: LocalTime?, val clinic: String?, val cardId: String) : HomeLead
 
-    /** 가장 최근 카드가 아직 진료 전이고 그 카드로 잡은 일정이 없다. [symptom]은 "복부 통증"이다. */
-    data class CardReady(val cardId: String, val symptom: String) : HomeLead
+    /** 가장 최근 카드가 아직 진료 전이고 그 카드로 잡은 일정이 없다. [title]은 카드 제목이다. */
+    data class CardReady(val cardId: String, val title: String) : HomeLead
 
     data object Other : HomeLead
 }
@@ -71,7 +71,7 @@ sealed interface HomeBanner {
     data class Tomorrow(val time: LocalTime?, val clinic: String?, val cardId: String) : HomeBanner
 
     /** Banner=1. 일정 없는 카드 — "진료 일정 잡기". */
-    data class CardReady(val cardId: String, val symptom: String) : HomeBanner
+    data class CardReady(val cardId: String, val title: String) : HomeBanner
 
     /** Banner=2. 예약 문자. */
     data object Message : HomeBanner

@@ -2,6 +2,7 @@ package com.mist.medicalmate.home.data
 
 import com.mist.medicalmate.core.model.CurrentUserProvider
 import com.mist.medicalmate.core.model.IntakeStep
+import com.mist.medicalmate.core.model.ReminderSettings
 import com.mist.medicalmate.core.network.ApiResult
 import com.mist.medicalmate.home.ui.HomeCardStatus
 import com.mist.medicalmate.home.ui.HomeLead
@@ -51,12 +52,30 @@ class HomeRepositoryTest {
     }
 
     @Test
-    fun `오늘 진료는 시각 전이어도 진료 후 기록이다`() = runTest {
-        // 서버가 날짜로만 견줘 오늘 일정이 하루 종일 남는다. 시각을 보지 않는다(사용자 결정).
-        val snapshot =
-            load(HomeResponse(nextAppointment = appointment.copy(scheduledOn = TODAY, scheduledTime = "18:00:00")))
+    fun `오늘 진료는 시각이 지난 뒤에만 다녀왔는지 묻는다`() = runTest {
+        // 서버가 날짜로만 견줘 오늘 일정이 하루 종일 남는다(2026-12-16 사용자 결정).
+        val home = HomeResponse(nextAppointment = appointment.copy(scheduledOn = TODAY, scheduledTime = "18:00:00"))
 
-        assertTrue(snapshot.lead is HomeLead.TodayVisit)
+        assertEquals(HomeLead.Other, load(home, at = LocalTime.of(17, 59)).lead)
+        assertTrue(load(home, at = LocalTime.of(18, 0)).lead is HomeLead.TodayVisit)
+    }
+
+    @Test
+    fun `시간 미정인 오늘 진료는 진료 후 알림 시각부터 묻는다`() = runTest {
+        val home = HomeResponse(nextAppointment = appointment.copy(scheduledOn = TODAY, scheduledTime = null))
+        val eight = ApiResult.Success(ReminderSettings(afterVisitTime = LocalTime.of(20, 0)))
+
+        assertEquals(HomeLead.Other, load(home, at = LocalTime.of(19, 59), settings = eight).lead)
+        assertTrue(load(home, at = LocalTime.of(20, 0), settings = eight).lead is HomeLead.TodayVisit)
+    }
+
+    @Test
+    fun `알림 시각을 못 읽으면 오후 7시부터 묻는다`() = runTest {
+        val home = HomeResponse(nextAppointment = appointment.copy(scheduledOn = TODAY, scheduledTime = null))
+        val failed = ApiResult.NetworkUnavailable(IOException())
+
+        assertEquals(HomeLead.Other, load(home, at = LocalTime.of(18, 59), settings = failed).lead)
+        assertTrue(load(home, at = LocalTime.of(19, 0), settings = failed).lead is HomeLead.TodayVisit)
     }
 
     @Test
@@ -110,16 +129,16 @@ class HomeRepositoryTest {
     fun `가장 최근 카드에 일정이 없으면 일정을 잡게 한다`() = runTest {
         val snapshot = load(HomeResponse(recentCards = listOf(draftCard, visitedCard)), cardHasAppointment = false)
 
-        assertEquals(HomeLead.CardReady(cardId = "2", symptom = "두통"), snapshot.lead)
+        assertEquals(HomeLead.CardReady(cardId = "2", title = "두통 · 잦은 어지러움"), snapshot.lead)
     }
 
     @Test
-    fun `주 호소가 없으면 카드 제목으로 부른다`() = runTest {
-        val untitled = draftCard.copy(chiefComplaint = null)
+    fun `카드 제목이 없으면 주 호소로 부른다`() = runTest {
+        val untitled = draftCard.copy(title = " ")
 
         val snapshot = load(HomeResponse(recentCards = listOf(untitled)), cardHasAppointment = false)
 
-        assertEquals(HomeLead.CardReady(cardId = "2", symptom = "두통 · 잦은 어지러움"), snapshot.lead)
+        assertEquals(HomeLead.CardReady(cardId = "2", title = "두통"), snapshot.lead)
     }
 
     @Test
@@ -280,9 +299,10 @@ class HomeRepositoryTest {
                 api = FakeHomeApi(HomeResponse()),
                 currentUser = CurrentUserProvider { ApiResult.NetworkUnavailable(IOException()) },
                 json = Json,
+                reminders = { ApiResult.Success(ReminderSettings()) },
             )
 
-        val result = repository.load(LocalDate.parse(TODAY))
+        val result = repository.load(LocalDate.parse(TODAY).atTime(EVENING))
 
         assertTrue(result is ApiResult.Success)
         assertEquals("", (result as ApiResult.Success).value.userInitial)
@@ -295,20 +315,34 @@ class HomeRepositoryTest {
                 api = FakeHomeApi(HomeResponse(), homeFails = true),
                 currentUser = { ApiResult.Success("김지훈") },
                 json = Json,
+                reminders = { ApiResult.Success(ReminderSettings()) },
             )
 
-        assertTrue(repository.load(LocalDate.parse(TODAY)) is ApiResult.NetworkUnavailable)
+        assertTrue(repository.load(LocalDate.parse(TODAY).atTime(EVENING)) is ApiResult.NetworkUnavailable)
     }
 
     private suspend fun load(
         response: HomeResponse,
         name: String? = "김지훈",
         cardHasAppointment: Boolean = true,
-    ): HomeSnapshot = load(FakeHomeApi(response, cardHasAppointment = cardHasAppointment), name)
+        at: LocalTime = EVENING,
+        settings: ApiResult<ReminderSettings> = ApiResult.Success(ReminderSettings()),
+    ): HomeSnapshot = load(FakeHomeApi(response, cardHasAppointment = cardHasAppointment), name, at, settings)
 
-    private suspend fun load(api: FakeHomeApi, name: String? = "김지훈"): HomeSnapshot {
-        val repository = DefaultHomeRepository(api = api, currentUser = { ApiResult.Success(name) }, json = Json)
-        return (repository.load(LocalDate.parse(TODAY)) as ApiResult.Success).value
+    private suspend fun load(
+        api: FakeHomeApi,
+        name: String? = "김지훈",
+        at: LocalTime = EVENING,
+        settings: ApiResult<ReminderSettings> = ApiResult.Success(ReminderSettings()),
+    ): HomeSnapshot {
+        val repository =
+            DefaultHomeRepository(
+                api = api,
+                currentUser = { ApiResult.Success(name) },
+                json = Json,
+                reminders = { settings },
+            )
+        return (repository.load(LocalDate.parse(TODAY).atTime(at)) as ApiResult.Success).value
     }
 
     /** 홈 응답을 그대로 주고, 카드를 읽으면 그 id를 남긴다. */
@@ -337,6 +371,9 @@ class HomeRepositoryTest {
     private companion object {
         const val TODAY = "2026-09-11"
         const val TOMORROW = "2026-09-12"
+
+        /** 오늘 진료의 시각(10:30)도 시간 미정의 기본 시각(19:00)도 지난 때. */
+        val EVENING: LocalTime = LocalTime.of(20, 0)
 
         val appointment =
             AppointmentResponse(
