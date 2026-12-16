@@ -81,7 +81,7 @@ internal constructor(
             val schedules = state.appointments.filter { it.on == date }
             state.copy(
                 selected = date,
-                schedules = schedules.map { it.toSchedule(state.today) },
+                schedules = schedules.map { it.toSchedule(state.today, state.visitedIds) },
                 // 일정이 없고 카드만 쓴 날은 갈 화면이 없다. 그 자리에서 시트로 보여준다.
                 cardSheet = if (schedules.isEmpty()) state.cards.cardOn(date, state.appointments) else null,
             )
@@ -137,11 +137,15 @@ internal constructor(
         val appointmentResult = repository.month(month) as? ApiResult.Success
         val cards = (cardRepository.cards() as? ApiResult.Success)?.value.orEmpty()
         // 확정하지 않은 재방문도 달력에 찍는다. 뽑아 두기만 한 날은 일정에 없다(#186).
-        val revisits = (visitRepository.visits() as? ApiResult.Success)?.value.orEmpty()
+        val visits = (visitRepository.visits() as? ApiResult.Success)?.value.orEmpty()
+        val loaded = appointmentResult?.value?.let { it to visitRepository.visitedIds(it, visits) }
         mutableUiState.update { state ->
             if (state.month != month) return@update state
-            val appointments = appointmentResult?.value ?: state.appointments.filter { YearMonth.from(it.on) == month }
-            state.withMonth(appointments, cards, revisits, month, today)
+            // 일정을 못 읽으면 들고 있던 것을 그대로 쓴다. 어느 일정이 끝났는지도 함께 남긴다.
+            val (appointments, visitedIds) =
+                loaded ?: (state.appointments.filter { YearMonth.from(it.on) == month } to state.visitedIds)
+            state.copy(visitedIds = visitedIds)
+                .withMonth(appointments, cards, visits, month, today)
                 .copy(scheduleLoadFailed = appointmentResult == null)
         }
         // 떠 있던 시트를 새 값으로 다시 세웠다. 그 항목 수도 다시 채운다.
@@ -169,8 +173,8 @@ private fun CalendarUiState.withMonth(
             .filter { YearMonth.from(it) == month }
             .map { it.dayOfMonth }
             .toSet(),
-        plannedDays = plannedDays(live, visits, month, today),
-        schedules = onSelected.map { it.toSchedule(today) },
+        plannedDays = plannedDays(live.filterNot { it.id in visitedIds }, visits, month, today),
+        schedules = onSelected.map { it.toSchedule(today, visitedIds) },
         // **시트는 날을 눌렀을 때만 뜬다**(#302). 달을 다시 읽을 때 새로 띄우면, 시트에서 카드나 일정으로
         // 갔다가 돌아올 때마다 다시 떠서 지나온 화면으로 또 보내려는 것처럼 보였다. 떠 있던 시트만 새 값으로
         // 맞춘다 — 그 사이 일정이 생겼으면 닫힌다.
@@ -184,7 +188,7 @@ private fun CalendarUiState.withMonth(
  * 잡아 둔 일정과 **아직 확정하지 않은 재방문**을 합친다(#186). 재방문은 진료 후 기록에서 AI가
  * 뽑아 둔 날이고 일정으로는 아직 없다. 그 날이 달력에 안 보이면 환자가 확정하러 갈 길이 없다.
  *
- * 지난 날은 빼고 그 달의 것만 남긴다.
+ * 지난 날과 기록까지 마친 일정은 빼고 그 달의 것만 남긴다.
  */
 private fun plannedDays(
     appointments: List<Appointment>,
@@ -228,12 +232,13 @@ private fun emptyState(today: LocalDate) = CalendarUiState(
  * 보조 문구는 가져갈 카드다. 없으면 비운다. 서버가 그 줄을 만들어 주지 않고, 카드 제목이
  * 그 자리에 들어가는 유일한 값이다.
  */
-private fun Appointment.toSchedule(today: LocalDate) = CalendarSchedule(
+private fun Appointment.toSchedule(today: LocalDate, visitedIds: Set<Long>) = CalendarSchedule(
     id = id.toString(),
     title = title,
     time = time?.format(TIME_FORMAT),
     detail = cards.firstOrNull()?.title.orEmpty(),
     dday = on.toEpochDay() - today.toEpochDay(),
+    visited = id in visitedIds,
 )
 
 /** 시안의 "오전 10:30". 기기 언어가 한국어가 아니어도 한 줄 안에서 언어가 갈리지 않게 한다. */

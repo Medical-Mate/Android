@@ -84,17 +84,17 @@ class HomeViewModelTest {
     @Test
     fun `오늘 날짜를 저장소에 넘긴다`() {
         // D-day와 "며칠 지났어요"가 이 날짜로 계산된다. 시스템 시계를 직접 읽으면 검증할 수 없다.
-        var received: LocalDate? = null
+        var received: LocalDateTime? = null
         val viewModel = viewModel(
-            repository = { today ->
-                received = today
+            repository = { now ->
+                received = now
                 ApiResult.Success(snapshot)
             },
         )
 
         viewModel.refresh()
 
-        assertEquals(LocalDate.of(2026, 9, 11), received)
+        assertEquals(LocalDate.of(2026, 9, 11), received?.toLocalDate())
     }
 
     @Test
@@ -200,13 +200,13 @@ class HomeViewModelTest {
     }
 
     private fun viewModel(
-        repository: suspend (LocalDate) -> ApiResult<HomeSnapshot> = {
+        repository: suspend (LocalDateTime) -> ApiResult<HomeSnapshot> = {
             ApiResult.Success(snapshot)
         },
         notifications: VisitNotificationHistory = FakeVisitNotificationHistory(),
     ) = HomeViewModel(
         repository = object : HomeRepository {
-            override suspend fun load(today: LocalDate) = repository(today)
+            override suspend fun load(now: LocalDateTime) = repository(now)
         },
         clock = Clock.fixed(Instant.parse("2026-09-11T09:00:00Z"), ZoneId.of("Asia/Seoul")),
         notifications = notifications,

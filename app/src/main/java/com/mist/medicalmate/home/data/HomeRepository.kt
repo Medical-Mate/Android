@@ -1,7 +1,9 @@
 package com.mist.medicalmate.home.data
 
 import com.mist.medicalmate.core.model.CurrentUserProvider
+import com.mist.medicalmate.core.model.DEFAULT_UNTIMED_REMINDER
 import com.mist.medicalmate.core.model.IntakeStep
+import com.mist.medicalmate.core.model.VisitReminderSetting
 import com.mist.medicalmate.core.network.ApiResult
 import com.mist.medicalmate.core.network.apiCall
 import com.mist.medicalmate.home.ui.HomeCardStatus
@@ -15,6 +17,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.OffsetDateTime
 
@@ -30,8 +33,8 @@ import java.time.OffsetDateTime
  * 홈 본문이 실패한 경우만 실패다.
  */
 interface HomeRepository {
-    /** @param today 배너 첫 장과 D-day를 가르는 기준일. 화면이 열린 날을 넘긴다. */
-    suspend fun load(today: LocalDate): ApiResult<HomeSnapshot>
+    /** @param now 배너 첫 장을 가르는 지금. 오늘 진료는 시각이 지났는지까지 본다. */
+    suspend fun load(now: LocalDateTime): ApiResult<HomeSnapshot>
 }
 
 internal class DefaultHomeRepository
@@ -40,14 +43,15 @@ constructor(
     private val api: HomeApi,
     private val currentUser: CurrentUserProvider,
     private val json: Json,
+    private val reminders: VisitReminderSetting,
 ) : HomeRepository {
-    override suspend fun load(today: LocalDate): ApiResult<HomeSnapshot> = coroutineScope {
+    override suspend fun load(now: LocalDateTime): ApiResult<HomeSnapshot> = coroutineScope {
         val nameCall = async { currentUser.displayName() }
 
         when (val home = apiCall(json) { api.home() }) {
             is ApiResult.Success -> {
                 val name = (nameCall.await() as? ApiResult.Success)?.value
-                val lead = home.value.lead(today) ?: cardReady(home.value) ?: home.value.rest()
+                val lead = lead(home.value, now) ?: cardReady(home.value) ?: home.value.rest()
                 ApiResult.Success(home.value.toSnapshot(name = name, lead = lead))
             }
 
@@ -55,6 +59,22 @@ constructor(
             is ApiResult.NetworkUnavailable -> home
         }
     }
+
+    /**
+     * 오늘 · 내일 진료. **오늘 진료는 시각이 지난 뒤에만 묻는다**(2026-12-16 사용자 결정). 서버가 주는 다음 일정은
+     * 날짜로만 견줘 하루 종일 남아서, 그대로 두면 진료 전에 "진료 잘 다녀오셨나요?"가 떴다.
+     */
+    private suspend fun lead(home: HomeResponse, now: LocalDateTime): HomeLead? {
+        val lead = home.lead(now.toLocalDate())
+        val early = lead is HomeLead.TodayVisit && now.toLocalTime() < askFrom(home.nextAppointment)
+        return lead.takeUnless { early }
+    }
+
+    /** 다녀왔는지 묻기 시작하는 시각. 시간 미정이면 진료 후 기록 알림과 같은 시각이고, 못 읽으면 기본값이다. */
+    private suspend fun askFrom(appointment: AppointmentResponse?): LocalTime =
+        appointment?.scheduledTime?.let(::parseTime)
+            ?: (reminders.settings() as? ApiResult.Success)?.value?.afterVisitTime
+            ?: DEFAULT_UNTIMED_REMINDER
 
     /**
      * 가장 최근 카드가 아직 진료 전이고 그 카드로 잡은 일정이 없으면 "카드는 준비됐어요"다. 일정이 있는지는
@@ -65,7 +85,7 @@ constructor(
         val latest = home.recentCards.firstOrNull()?.takeUnless { it.visited }
         val card = latest?.let { (apiCall(json) { api.card(it.cardId) } as? ApiResult.Success)?.value }
         return if (latest != null && card != null && card.appointment == null) {
-            HomeLead.CardReady(cardId = latest.cardId.toString(), symptom = latest.symptom())
+            HomeLead.CardReady(cardId = latest.cardId.toString(), title = latest.bannerTitle())
         } else {
             null
         }
@@ -94,8 +114,7 @@ private fun HomeResponse.toSnapshot(name: String?, lead: HomeLead): HomeSnapshot
  * 오늘 · 내일 진료(#312). 카드가 걸린 일정만 본다 — 진료 후 기록은 카드에 붙고 "카드 다시 보기"도 카드가
  * 있어야 갈 곳이 있다. 오늘 진료를 이미 기록했으면(마지막 진료일이 오늘) 오늘 배너를 띄우지 않는다.
  *
- * 서버가 주는 다음 일정은 날짜로만 견줘서 오늘 일정이 하루 종일 남는다. 그래서 시각이 지났는지는 보지
- * 않는다 — 오늘 진료가 있으면 "진료 잘 다녀오셨나요?"다(사용자 결정).
+ * 날짜만 본다. 오늘 진료의 시각이 지났는지는 저장소가 본다.
  */
 private fun HomeResponse.lead(today: LocalDate): HomeLead? {
     val appointment = nextAppointment
@@ -189,5 +208,8 @@ private fun CardSummaryResponse.toSummary() = SavedCardSummary(
     clinic = clinicName,
 )
 
-/** 배너가 부르는 카드 이름. 주 호소가 없으면 제목이다. */
-private fun CardSummaryResponse.symptom(): String = chiefComplaint?.takeIf { it.isNotBlank() } ?: title.orEmpty()
+/**
+ * 배너가 부르는 카드 이름. 최근 브리핑 카드 줄과 같은 제목이다(2026-12-16 사용자 결정). 주 호소에는 환자가 처음 한 말이
+ * 그대로 들어 있어, 제목이 없을 때만 쓴다.
+ */
+private fun CardSummaryResponse.bannerTitle(): String = title?.takeIf { it.isNotBlank() } ?: chiefComplaint.orEmpty()

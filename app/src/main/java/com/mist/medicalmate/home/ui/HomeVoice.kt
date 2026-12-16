@@ -107,7 +107,7 @@ internal fun HomeVoiceTarget(uiState: StateFlow<HomeUiState>, callbacks: HomeCal
 private fun HomeUiState.Content.bannerAnswer(voice: HomeVoice, callbacks: HomeCallbacks): VoiceReply? = when (voice) {
     HomeVoice.CARD_SCHEDULE -> banners.filterIsInstance<HomeBanner.CardReady>().firstOrNull()?.let {
         callbacks.onScheduleAddClick(it.cardId)
-        VoiceReply.Done(R.string.voice_home_card_schedule, listOf(it.symptom))
+        VoiceReply.Done(R.string.voice_home_card_schedule, listOf(it.title))
     } ?: VoiceReply.NotMine
 
     HomeVoice.TODAY_RECORD -> banners.filterIsInstance<HomeBanner.Today>().firstOrNull()?.let {

@@ -13,13 +13,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.Clock
-import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.random.Random
 
 /**
  * 홈 화면 상태 보유자.
  *
- * [Clock]을 받는다. 배너 첫 장과 D-day가 오늘이 며칠인지에 달려 있어서, 시스템 시계를 직접 읽으면 그 계산을
+ * [Clock]을 받는다. 배너 첫 장이 지금이 언제인지에 달려 있어서, 시스템 시계를 직접 읽으면 그 계산을
  * 테스트할 수 없다.
  */
 @HiltViewModel
@@ -53,7 +53,7 @@ constructor(
         viewModelScope.launch {
             val unread = hasUnreadNotification()
             mutableUiState.value =
-                when (val result = repository.load(LocalDate.now(clock))) {
+                when (val result = repository.load(LocalDateTime.now(clock))) {
                     is ApiResult.Success -> result.value.toContent(unread)
                     is ApiResult.Rejected, is ApiResult.NetworkUnavailable -> HomeUiState.Failed
                 }
@@ -93,7 +93,7 @@ constructor(
                 HomeLead.FirstVisit -> return listOf(HomeBanner.Welcome)
                 is HomeLead.TodayVisit -> HomeBanner.Today(lead.clinic, lead.visit)
                 is HomeLead.TomorrowVisit -> HomeBanner.Tomorrow(lead.time, lead.clinic, lead.cardId)
-                is HomeLead.CardReady -> HomeBanner.CardReady(lead.cardId, lead.symptom)
+                is HomeLead.CardReady -> HomeBanner.CardReady(lead.cardId, lead.title)
                 HomeLead.Other -> rest[randomIndex ?: random.nextInt(rest.size).also { randomIndex = it }]
             }
         return listOf(first) + rest

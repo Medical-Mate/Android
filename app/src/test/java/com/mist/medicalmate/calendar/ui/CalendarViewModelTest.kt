@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -270,6 +271,38 @@ class CalendarViewModelTest {
     }
 
     @Test
+    fun `기록까지 마친 오늘 진료는 진료 완료이고 예정 점이 없다`() {
+        val today = LocalDate.of(2026, 9, 11)
+
+        val state = monthViewModel(listOf(monthAppointment.copy(on = today)), listOf(visitOn(today))).uiState.value
+
+        assertTrue(state.schedules.single().visited)
+        assertEquals(MedicalMateDateMarker.RECORD, state.markerOn(today.dayOfMonth))
+    }
+
+    @Test
+    fun `같은 날 다른 카드의 기록은 이 일정을 마친 것이 아니다`() {
+        // 일자 화면과 같은 규칙이다(#302).
+        val today = LocalDate.of(2026, 9, 11)
+        val other = visitOn(today).copy(cardId = 7)
+
+        val state = monthViewModel(listOf(monthAppointment.copy(on = today)), listOf(other)).uiState.value
+
+        assertFalse(state.schedules.single().visited)
+        assertEquals(MedicalMateDateMarker.BOTH, state.markerOn(today.dayOfMonth))
+    }
+
+    @Test
+    fun `날을 골라도 마친 진료는 진료 완료로 선다`() {
+        val past = LocalDate.of(2026, 9, 8)
+        val viewModel = monthViewModel(listOf(monthAppointment.copy(on = past)), listOf(visitOn(past)))
+
+        viewModel.onDaySelect(past)
+
+        assertTrue(viewModel.uiState.value.schedules.single().visited)
+    }
+
+    @Test
     fun `말로 연 날에 볼 것이 있는지 가린다`() = kotlinx.coroutines.test.runTest {
         // 일정이 없는 날을 말로 열면 빈 일자 화면이 떴다(#320). 없으면 열지 않고 없다고 답한다.
         val viewModel = monthViewModel()
@@ -290,6 +323,10 @@ private fun monthViewModel(
     visitRepository = FakeVisitRepository(list = ApiResult.Success(visits)),
     clock = Clock.fixed(Instant.parse("2026-09-11T00:00:00Z"), ZoneId.of("Asia/Seoul")),
 ).apply { load() }
+
+/** [monthAppointment]의 카드로 그 날 남긴 기록. */
+private fun visitOn(date: LocalDate) =
+    VisitListItem(id = "9", cardId = 1, cardTitle = "복부 통증 · 3주", clinic = "서울OO병원", visitedOn = date)
 
 /** 9월 4일에 쓴 카드 한 장. 그 날 일정은 없다. */
 private val monthCards =
