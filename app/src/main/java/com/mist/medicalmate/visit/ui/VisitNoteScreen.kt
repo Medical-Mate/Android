@@ -5,21 +5,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -47,6 +46,7 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateVoiceInputMat
 import com.mist.medicalmate.core.designsystem.component.MedicalMateVoiceState
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
+import kotlinx.coroutines.flow.collectLatest
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -115,38 +115,38 @@ data class VisitNoteCallbacks(
  * 적는 칸이 글에 따라 자란다.
  *
  * **자란 끝을 따라간다**(#183). 키보드가 올라오면 보이는 높이가 줄고, 칸이 아래로 자라면
- * 방금 친 글자가 키보드 뒤로 들어간다. 칸 바로 아래 줄을 시야로 불러 칸의 아랫변이 늘 보이게
- * 한다 — 칸 자체를 부르면 칸이 화면보다 길어졌을 때 윗변에 맞춰져 커서가 도로 가린다.
+ * 방금 친 글자가 저장하기 뒤로 들어간다. 글이 아니라 **스크롤 길이와 보이는 높이가 바뀐 뒤에** 끝으로 보낸다.
+ * 글이 바뀐 때에 맞추면 칸이 자라기 전의 자리를 보고 끝나서 늘 한 줄이 가렸다.
+ *
+ * 마이크 FAB가 떠 있는 동안은 끝에 그만큼 빈자리를 둔다. 없으면 FAB가 적는 칸을 덮는다.
  */
 @Composable
 private fun NoteContent(state: VisitNoteUiState, callbacks: VisitNoteCallbacks) {
-    val bottomOfBox = remember { BringIntoViewRequester() }
-    val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
+    val scroll = rememberVoiceScrollState()
+    val typing by rememberUpdatedState(WindowInsets.ime.getBottom(LocalDensity.current) > 0)
+    val micShown = state.voice == null && state.voiceAvailable
 
-    LaunchedEffect(state.note, imeBottom) {
-        if (imeBottom > 0) bottomOfBox.bringIntoView()
+    LaunchedEffect(scroll) {
+        snapshotFlow { Triple(typing, scroll.maxValue, scroll.viewportSize) }
+            .collectLatest { (typing, end, _) -> if (typing) scroll.scrollTo(end) }
     }
 
     Column(
         modifier =
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberVoiceScrollState()).voicePanelSpace()
+            .verticalScroll(scroll).voicePanelSpace()
             .padding(
                 start = MedicalMateSize.gutter,
                 end = MedicalMateSize.gutter,
                 top = MedicalMateSize.contentTop,
-                bottom = MedicalMateSize.contentBottom,
+                bottom = if (micShown) MedicalMateSize.fabClearance else MedicalMateSize.contentBottom,
             ),
         verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s16),
     ) {
         Heading()
         VisitCard(state.visit)
-        // 칸의 아랫변 바로 아래를 시야로 부르는 표지. 칸 사이 간격을 더하지 않도록 칸과 한 묶음에 둔다.
-        Column {
-            NoteArea(state = state, callbacks = callbacks)
-            Spacer(modifier = Modifier.bringIntoViewRequester(bottomOfBox))
-        }
+        NoteArea(state = state, callbacks = callbacks)
         // 받아쓰는 중에는 적던 글 아래에 `Voice Input · Mate`가 선다(1p-T, #318). 글은 시안대로 "선생님이 뭐라고
         // 하셨나요?" · "듣고 있어요"로 고정이고 눌러도 아무 일이 없다(사용자 결정). 마이크 FAB는 그동안 감춘다.
         state.voice?.let { voice ->

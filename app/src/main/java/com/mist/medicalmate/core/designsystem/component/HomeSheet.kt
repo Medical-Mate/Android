@@ -25,7 +25,11 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
  */
 // figma: 5310:15034 Home Sheet
 @Composable
-fun MedicalMateHomeSheet(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun MedicalMateHomeSheet(
+    modifier: Modifier = Modifier,
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(MedicalMateSpace.s12),
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val shape = MedicalMateRadius.sheetTop
     Column(
         modifier =
@@ -42,7 +46,7 @@ fun MedicalMateHomeSheet(modifier: Modifier = Modifier, content: @Composable Col
                 top = MedicalMateSize.sheetTop,
                 bottom = MedicalMateSize.gutter,
             ),
-        verticalArrangement = Arrangement.spacedBy(MedicalMateSpace.s12),
+        verticalArrangement = verticalArrangement,
         content = content,
     )
 }
@@ -53,17 +57,14 @@ fun MedicalMateHomeSheet(modifier: Modifier = Modifier, content: @Composable Col
  */
 private fun Modifier.overlapUp(by: Dp): Modifier = layout { measurable, constraints ->
     val extra = by.roundToPx()
+    // 스크롤 안이라 높이가 열려 있어도 최소 높이는 늘린다. 그대로 두면 줄인 만큼 바닥이 빈다.
     val grown =
-        if (constraints.hasBoundedHeight) {
-            Constraints(
-                minWidth = constraints.minWidth,
-                maxWidth = constraints.maxWidth,
-                minHeight = constraints.minHeight + extra,
-                maxHeight = constraints.maxHeight + extra,
-            )
-        } else {
-            constraints
-        }
+        Constraints(
+            minWidth = constraints.minWidth,
+            maxWidth = constraints.maxWidth,
+            minHeight = constraints.minHeight + extra,
+            maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight + extra else Constraints.Infinity,
+        )
     val placeable = measurable.measure(grown)
     layout(placeable.width, (placeable.height - extra).coerceAtLeast(0)) { placeable.place(0, -extra) }
 }

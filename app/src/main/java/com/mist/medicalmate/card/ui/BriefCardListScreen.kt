@@ -161,43 +161,27 @@ private fun DeleteBar(count: Int, onDeleteClick: () -> Unit) {
 /** 불러오지 못했을 때. 빈 목록과 다르게 다시 시도를 준다. */
 @Composable
 private fun ColumnScope.FailedContent(onRetryClick: () -> Unit) {
-    Column(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .weight(1f)
-            .padding(horizontal = MedicalMateSize.gutter),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        MedicalMateEmptyState(
-            type = MedicalMateEmptyStateType.NO_RESULT,
-            title = stringResource(R.string.brief_card_list_failed_title),
-            description = stringResource(R.string.brief_card_list_failed_description),
-            actionLabel = stringResource(R.string.brief_card_list_retry),
-            onActionClick = onRetryClick,
-        )
-    }
+    MedicalMateEmptyState(
+        type = MedicalMateEmptyStateType.NO_RESULT,
+        title = stringResource(R.string.brief_card_list_failed_title),
+        description = stringResource(R.string.brief_card_list_failed_description),
+        actionLabel = stringResource(R.string.brief_card_list_retry),
+        onActionClick = onRetryClick,
+        modifier = Modifier.weight(1f).padding(horizontal = MedicalMateSize.gutter),
+    )
 }
 
-/** 카드가 하나도 없을 때. 1j-2와 같은 자리에 같은 짜임이다. */
+/** 카드가 하나도 없을 때. 기록 탭(1j-2)처럼 상단 바 아래 남은 높이의 가운데에 선다. */
 @Composable
 private fun ColumnScope.EmptyContent(onStartIntakeClick: () -> Unit) {
-    Column(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .weight(1f)
-            .padding(horizontal = MedicalMateSize.gutter),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        MedicalMateEmptyState(
-            type = MedicalMateEmptyStateType.NO_RECORD,
-            title = stringResource(R.string.brief_card_list_empty_title),
-            description = stringResource(R.string.brief_card_list_empty_description),
-            actionLabel = stringResource(R.string.brief_card_list_empty_action),
-            onActionClick = onStartIntakeClick,
-        )
-    }
+    MedicalMateEmptyState(
+        type = MedicalMateEmptyStateType.NO_RECORD,
+        title = stringResource(R.string.brief_card_list_empty_title),
+        description = stringResource(R.string.brief_card_list_empty_description),
+        actionLabel = stringResource(R.string.brief_card_list_empty_action),
+        onActionClick = onStartIntakeClick,
+        modifier = Modifier.weight(1f).padding(horizontal = MedicalMateSize.gutter),
+    )
 }
 
 @MedicalMateScreenPreviews

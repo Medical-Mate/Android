@@ -299,6 +299,23 @@ class CalendarDayViewModelTest {
     }
 
     @Test
+    fun `카드를 지운 일정도 남은 기록으로 다녀온 날이 된다`() {
+        // 카드를 지우면 서버가 일정과 기록에서 카드 연결만 끊는다. 다른 카드의 기록은 이 일정의 것이 아니다.
+        val today = LocalDate.of(2026, 9, 11)
+        val left = testVisit.copy(id = "7", cardId = null, visitedOn = today)
+        val other = testVisit.copy(id = "9", cardId = 9L, visitedOn = today)
+        // 카드를 지운 다른 병원의 기록도 아니다. 일정을 지울 때 함께 지워지면 안 된다.
+        val elsewhere = testVisit.copy(id = "10", cardId = null, clinic = "킴벨피부과병원", visitedOn = today)
+        val appointment = testAppointment.copy(on = today, cards = emptyList(), clinic = "서울OO병원 내과")
+        val viewModel = dayViewModel(listOf(appointment), visits = listOf(left, other, elsewhere))
+
+        viewModel.load(today)
+
+        assertTrue(viewModel.state().visited)
+        assertEquals(listOf("7"), viewModel.state().records.map { it.id })
+    }
+
+    @Test
     fun `카드를 고쳐 id가 바뀐 기록도 이 일정의 기록이다`() {
         // 일정은 고치기 전 카드(1)를, 기록 목록은 고친 뒤 카드(5)를 든다(Backend#114). 모아 주는 목록이 둘을 묶는다.
         val today = LocalDate.of(2026, 9, 11)

@@ -3,19 +3,20 @@ package com.mist.medicalmate.home.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.dp
 import com.mist.medicalmate.R
 import com.mist.medicalmate.core.designsystem.MedicalMateSize
 import com.mist.medicalmate.core.designsystem.MedicalMateSpace
@@ -24,6 +25,8 @@ import com.mist.medicalmate.core.designsystem.MedicalMateTheme
 import com.mist.medicalmate.core.designsystem.component.MedicalMateActionCard
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyState
 import com.mist.medicalmate.core.designsystem.component.MedicalMateEmptyStateType
+import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeBannerHeight
+import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeBannerHeightWelcome
 import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeBannerPage
 import com.mist.medicalmate.core.designsystem.component.MedicalMateHomeSheet
 import com.mist.medicalmate.core.designsystem.component.MedicalMateResumeCard
@@ -33,6 +36,8 @@ import com.mist.medicalmate.core.designsystem.component.MedicalMateTabBar
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToast
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastHost
 import com.mist.medicalmate.core.designsystem.component.MedicalMateToastTone
+import com.mist.medicalmate.core.designsystem.statusBarTop
+import com.mist.medicalmate.core.designsystem.underStatusBar
 import com.mist.medicalmate.core.model.IntakeStep
 import com.mist.medicalmate.core.voice.rememberVoiceScrollState
 import com.mist.medicalmate.core.voice.voicePanelSpace
@@ -44,7 +49,8 @@ import java.time.LocalDate
  * 맨 위 사진 배너(400, 처음 홈은 358) 아래로 흰 시트가 28 겹쳐 올라온다. 시트에는 증상 정리 시작하기 · 이어서
  * 하기 · 최근 브리핑 카드 · 다가오는 일정이 차례로 선다. 탭바만 바닥에 고정되고 배너와 시트가 함께 스크롤한다.
  *
- * 처음 온 사람(1n-2)은 스크롤하지 않는다. 시트가 남은 높이를 전부 받고 그 안에서 빈 상태가 가운데에 선다.
+ * 처음 온 사람(1n-2)은 시트가 남은 높이를 전부 받고 그 안에서 빈 상태가 가운데에 선다. 글자를 키웠거나 이어서
+ * 하기가 있어 다 들어가지 않을 때만 스크롤한다.
  *
  * [today]를 받는 이유는 D-day를 화면이 열린 날 기준으로 계산해야 하기 때문이다. 기본값을 `LocalDate.now()`로
  * 두면 Preview와 테스트에서 값을 고정할 수 없다.
@@ -178,9 +184,7 @@ private fun HomeContent(
 ) {
     val statusBar = statusBarTop()
     val scroll = rememberVoiceScrollState()
-    val photoLimit = with(LocalDensity.current) { PhotoUnderStatusBarScroll.roundToPx() }
-    val onPhoto by remember { derivedStateOf { scroll.value < photoLimit } }
-    MedicalMateStatusBarIcons(light = onPhoto)
+    HomeStatusBarIcons(scroll, MedicalMateHomeBannerHeight)
     Column(
         modifier = Modifier.underStatusBar(statusBar).fillMaxSize().verticalScroll(scroll).voicePanelSpace(),
     ) {
@@ -224,19 +228,43 @@ private fun HomeContent(
 @Composable
 private fun FirstHomeContent(content: HomeUiState.Content, callbacks: HomeCallbacks, entrance: HomeEntryMotion) {
     val statusBar = statusBarTop()
-    MedicalMateStatusBarIcons(light = true)
-    Column(modifier = Modifier.underStatusBar(statusBar).fillMaxSize()) {
-        HomeBannerPager(content = content, callbacks = callbacks, entrance = entrance, statusBar = statusBar)
-        MedicalMateHomeSheet(modifier = Modifier.weight(1f).then(entrance.sheet)) {
-            SheetTop(content = content, callbacks = callbacks, entrance = entrance)
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+    val scroll = rememberVoiceScrollState()
+    HomeStatusBarIcons(scroll, MedicalMateHomeBannerHeightWelcome)
+    BoxWithConstraints(modifier = Modifier.underStatusBar(statusBar).fillMaxSize()) {
+        val sheetHeight = (maxHeight - MedicalMateHomeBannerHeightWelcome).coerceAtLeast(0.dp)
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(scroll).voicePanelSpace()) {
+            HomeBannerPager(content = content, callbacks = callbacks, entrance = entrance, statusBar = statusBar)
+            MedicalMateHomeSheet(
+                modifier = Modifier.heightIn(min = sheetHeight).then(entrance.sheet),
+                verticalArrangement = LastInRemainingCenter,
+            ) {
+                SheetTop(content = content, callbacks = callbacks, entrance = entrance)
                 MedicalMateEmptyState(
-                    modifier = entrance.resumeOrEmpty,
+                    modifier = Modifier.fillMaxWidth().then(entrance.resumeOrEmpty),
                     type = MedicalMateEmptyStateType.NO_RECORD,
                     title = stringResource(R.string.home_empty_title),
                     description = stringResource(R.string.home_empty_description),
                 )
             }
+        }
+    }
+}
+
+/**
+ * 위에서부터 12 간격으로 쌓고 마지막 것만 남은 높이의 가운데에 둔다.
+ *
+ * `weight`를 쓰지 않는다. 스크롤 안에서 `weight`는 최소 높이만 나눠 가져서, 내용이 그보다 길면 늘어나지 않고
+ * 잘린다.
+ */
+private object LastInRemainingCenter : Arrangement.Vertical {
+    override val spacing = MedicalMateSpace.s12
+
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
+        var y = 0
+        sizes.forEachIndexed { index, size ->
+            val rest = totalSize - y - size
+            outPositions[index] = if (index == sizes.lastIndex) y + (rest / 2).coerceAtLeast(0) else y
+            y += size + spacing.roundToPx()
         }
     }
 }

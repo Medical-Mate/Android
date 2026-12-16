@@ -124,6 +124,26 @@ class VisitNoteViewModelTest {
     }
 
     @Test
+    fun `마이크를 켜지 않았으면 다음 화면에 다녀와도 패널이 뜨지 않는다`() {
+        val viewModel = viewModel(FakeSpeechToText(keepOpen = true))
+
+        viewModel.onScreenHidden()
+
+        assertNull(viewModel.uiState.value.voice)
+    }
+
+    @Test
+    fun `듣던 중에 화면이 가려지면 패널도 닫는다`() {
+        // 남겨 두면 돌아왔을 때 듣지 않으면서 "듣고 있어요"라고 한다.
+        val viewModel = viewModel(FakeSpeechToText(keepOpen = true))
+        viewModel.onVoiceClick()
+
+        viewModel.onScreenHidden()
+
+        assertNull(viewModel.uiState.value.voice)
+    }
+
+    @Test
     fun `말소리가 들어오면 듣고 있어요가 된다`() {
         val speech = FakeSpeechToText(chunks = listOf(SpeechChunk.Partial("위염")), keepOpen = true)
         val viewModel = viewModel(speech)
